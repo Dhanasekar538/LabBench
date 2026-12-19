@@ -1,0 +1,54 @@
+import { createServerClient } from "@/utils/supabase/server";
+
+export default async function Header() {
+  const supabase = await createServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  let displayName = "";
+  let role = "";
+
+  if (user) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("display_name, role")
+      .eq("auth_user_id", user.id)
+      .maybeSingle();
+    displayName = profile?.display_name ?? "";
+    role = profile?.role ?? "";
+  }
+
+  return (
+    <header
+      className="app-header"
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        justifyContent: "space-between",
+        alignItems: "center",
+        gap: 8,
+        background: "#10203a",
+        color: "#fff",
+      }}
+    >
+      <span style={{ fontWeight: 700 }}>LabBench</span>
+      <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
+        <span className="sr-only">Signed in as </span>
+        <span data-testid="header-display-name">{displayName}</span>
+        <span className="sr-only">Role: </span>
+        <span
+          data-testid="header-role"
+          style={{
+            padding: "2px 10px",
+            border: "1px solid #fff",
+            borderRadius: 999,
+            fontSize: "0.85rem",
+          }}
+        >
+          {role}
+        </span>
+      </div>
+    </header>
+  );
+}

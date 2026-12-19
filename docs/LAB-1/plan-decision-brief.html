@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-1: Sign in with a lab role, plan decision</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1f2937;--muted:#5b6472;--line:#e3e6eb;--accent:#3b5bdb;--accent-soft:#eef4ff;
+  --ok:#1a7f37;--ok-soft:#e6f4ea;--warn:#9a6700;--warn-soft:#fff4e5;--bad:#cf222e;--bad-soft:#fdecee;--radius:12px}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a21;--fg:#e8eaed;--muted:#9aa3af;--line:#2a2f3a;
+  --accent:#8ea2ff;--accent-soft:#1d2440;--ok-soft:#13261a;--warn-soft:#2b2210;--bad-soft:#2d1518}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg)}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 64px}
+header.hero{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:var(--radius);padding:24px 28px}
+.eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.2;margin:0 0 12px}
+h2{font-size:clamp(20px,2.6vw,28px);line-height:1.3;margin:0 0 12px}
+h3{font-size:17px;margin:0 0 8px}
+.decision{font-size:19px;margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.chip{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--fg);border:1px solid var(--line)}
+.chip.wait{background:var(--warn-soft)}
+.reply{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.reply div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.reply code{font-weight:700}
+nav.toc{position:sticky;top:0;z-index:2;background:var(--bg);padding:12px 0;margin:8px 0;display:flex;gap:6px;flex-wrap:wrap}
+nav.toc a{font-size:14px;color:var(--fg);text-decoration:none;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--accent);outline:none}
+section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 26px;margin:16px 0;scroll-margin-top:64px}
+.lead{color:var(--muted);margin-top:-4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+tr.chosen td:first-child{font-weight:700}
+tr.chosen td:first-child::after{content:" (chosen)";color:var(--ok);font-weight:600}
+.table-scroll{overflow-x:auto}
+[data-status]{border-left:4px solid var(--line)}
+[data-status=confirmed],[data-status=tested]{border-left-color:var(--ok)}
+[data-status=proposed],[data-status=inference]{border-left-color:var(--warn)}
+[data-status=assumption],[data-status=unknown]{border-left-color:var(--bad)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px}
+.pill.confirmed,.pill.tested{background:var(--ok-soft);color:var(--ok)}
+.pill.proposed,.pill.inference{background:var(--warn-soft);color:var(--warn)}
+.pill.assumption,.pill.unknown{background:var(--bad-soft);color:var(--bad)}
+figure.diagram-card{margin:18px 0 0;border:1px solid var(--line);border-radius:10px;background:#fff;padding:14px;overflow-x:auto}
+figure.diagram-card svg{display:block;min-width:560px;margin:0 auto}
+figcaption{font-weight:600;color:#1f2937;margin-bottom:8px}
+figcaption span{display:block;font-weight:400;font-size:14px;color:#5b6472}
+.scroll-hint{display:none;font-size:13px;color:var(--muted)}
+ul.risks{list-style:none;padding:0;margin:0}
+ul.risks li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--bg)}
+.sev{font-size:12px;font-weight:700;margin-right:6px}
+ol.steps{padding-left:20px}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
+@media (max-width:680px){.wrap{padding:12px 10px 40px}header.hero,section{padding:18px 16px;scroll-margin-top:112px}.scroll-hint{display:block}}
+@media print{nav.toc{display:none}body{background:#fff}section,header.hero{break-inside:avoid;border-color:#ccc}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero" id="decision">
+  <p class="eyebrow">LAB-1 · Plan decision</p>
+  <h1>Sign in with a lab role</h1>
+  <p class="decision">Decide whether to build e-mail sign-in, the shared server-side role guard and the BR-013 role matrix on three stub endpoints, with a new <code>profiles</code> table, its database permissions and library-default cookies.</p>
+  <ul class="chips">
+    <li class="chip wait">Awaiting your decision</li>
+    <li class="chip">AC-001, AC-002, AC-003, AC-004 covered</li>
+    <li class="chip">Tiers: unit · api · e2e</li>
+    <li class="chip">Includes THARUN sign-off items</li>
+  </ul>
+  <div class="reply">
+    <div><code>APPROVED</code><br>Build it as planned, including the database permissions and cookie defaults.</div>
+    <div><code>SUGGESTIONS: ...</code><br>Change the plan first.</div>
+    <div><code>REJECTED</code><br>Stop this run.</div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#problem">Problem</a><a href="#plan">Plan</a><a href="#matrix">Role matrix</a><a href="#signoff">Sign-off</a><a href="#tradeoffs">Trade-offs</a>
+  <a href="#evidence">Evidence</a><a href="#risks">Risks</a><a href="#next">Next</a>
+</nav>
+
+<section id="problem">
+  <h2>Problem and outcome</h2>
+  <p class="lead">Lab members need to sign in and be limited to what their role allows, so equipment, credits and tickets are protected (FR-001, NFR-005).</p>
+  <div class="grid2">
+    <div class="card"><h3>Today</h3><p>The <code>frontend/</code> folder is empty. There is no sign-in, no roles and no server-side check on who may change data.</p></div>
+    <div class="card"><h3>After this change</h3><p>A visitor who is not signed in is sent to /login and sees no equipment (AC-001). U-01 signs in and the header shows "Rina Shah" and "Researcher" (AC-002). An Auditor gets 403 FORBIDDEN_ROLE on all three stubs with nothing written (AC-003). A Technician gets 403 FORBIDDEN_ROLE on POST /bookings (AC-004). Allowed roles get 501 NOT_IMPLEMENTED until the real logic arrives.</p></div>
+  </div>
+  <h3 style="margin-top:16px">Facts to confirm before APPROVED</h3>
+  <div class="table-scroll"><table>
+    <tr><th>Fact</th><th>Value</th><th>Reason</th></tr>
+    <tr><td>has_ui</td><td>true</td><td>Login page, header with name and role, /equipment shell.</td></tr>
+    <tr><td>has_schema</td><td>true</td><td>New <code>profiles</code> table, grants and RLS (additive).</td></tr>
+    <tr><td>has_phi</td><td><strong>false</strong></td><td>Synthetic data only (NFR-001). The PHI scan and HIPAA audit are skipped, per project rules.</td></tr>
+    <tr><td>has_figma</td><td>false</td><td>No Figma link on the ticket.</td></tr>
+  </table></div>
+</section>
+
+<section id="plan">
+  <h2>Plan</h2>
+  <p class="lead">One shared <code>requireRole</code> guard plus three thin stub routes. The auth proxy only authenticates. Each handler authorizes on the server. This also scaffolds <code>frontend/</code> as the first task.</p>
+  <ol class="steps">
+    <li>Scaffold <code>frontend/</code>: <code>package.json</code>, lockfile, <code>tsconfig.json</code>, <code>next.config.ts</code>, ESLint, <code>.prettierrc</code> (lf), <code>vitest.config.ts</code>, <code>vitest.api.config.ts</code>, <code>playwright_tests/playwright.config.ts</code> (2 workers), <code>.env.example</code>. Install the whole project package set once.</li>
+    <li>Route constants and envelope helper: <code>src/utils/routes.ts</code>, <code>src/utils/api-envelope.ts</code> (401, 403, 501 errors, <code>X-Request-Id</code>, <code>meta.requestId</code>).</li>
+    <li>Supabase clients with <code>@supabase/ssr</code> defaults: <code>src/utils/supabase/server.ts</code>, <code>browser.ts</code>, <code>proxy-client.ts</code>.</li>
+    <li>Migration <code>supabase/migrations/20261219000001_profiles.sql</code>: table, RLS on, select-own-row policy created through a DO-block existence guard (no DROP), <code>REVOKE ALL</code> from anon and authenticated, then <code>GRANT SELECT</code> to authenticated. Dry run read first, then applied.</li>
+    <li>Seed script <code>scripts/seed-users.ts</code>: auth users and profiles U-01..U-07 from <code>profiles.csv</code>, password from <code>SEED_USER_PASSWORD</code>, idempotent, never overwrites.</li>
+    <li>Auth proxy <code>src/proxy.ts</code>: pages without a session redirect to /login; /api without a session returns the 401 envelope.</li>
+    <li>Guard <code>src/utils/require-role.ts</code>: reads the role from <code>profiles</code> by the authenticated user, allow list, anything not listed is denied.</li>
+    <li>Stubs: <code>api/bookings/route.ts</code>, <code>api/equipment/[equipmentId]/faults/route.ts</code>, <code>api/tickets/[ticketId]/status/route.ts</code>. They write nothing.</li>
+    <li>UI: <code>(public)/login/page.tsx</code> with <code>components/login/index.tsx</code> (zod validated form, generic error "Invalid e-mail or password"), <code>components/hoc/header.tsx</code>, <code>(private)/equipment/page.tsx</code> shell.</li>
+    <li>Tests: <code>tests/unit/require-role.test.ts</code>, <code>api-envelope.test.ts</code>, <code>tests/api/role-guard.api.test.ts</code>, <code>playwright_tests/e2e/login.spec.ts</code>, titles tagged <code>[TC-nnn][AC-nnn]</code>.</li>
+  </ol>
+  <p class="lead">Not built: sign-out, password reset, session tuning, real booking, fault and ticket logic, <code>activity_log</code> writes (stubs write nothing), equipment data, ownership rules.</p>
+  <p class="scroll-hint">Swipe diagrams sideways to see all of them →</p>
+  <figure class="diagram-card" id="fig-flow"><figcaption>Flow<span>What happens, step by step.</span></figcaption>
+    <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plan flow diagram" data-diagram="flow" viewBox="0 0 366 2538" width="100%" style="max-width:366px;height:auto">
+<title>Plan flow diagram</title>
+<defs><marker id="arrow-flow" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3B5BDB"/></marker></defs>
+<line data-edge="A-B" x1="158.0" y1="114.0" x2="158.0" y2="279.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="B-C" x1="158.0" y1="333.0" x2="158.0" y2="493.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="C-D" x1="158.0" y1="547.0" x2="158.0" y2="707.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="D-E" x1="158.0" y1="761.0" x2="158.0" y2="876.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="E-F" x1="158.0" y1="1020.0" x2="158.0" y2="1135.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="F-G" x1="158.0" y1="1189.0" x2="158.0" y2="1354.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="G-H" x1="158.0" y1="1398.0" x2="158.0" y2="1563.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="H-I" x1="158.0" y1="1617.0" x2="158.0" y2="1777.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="I-J" x1="158.0" y1="1831.0" x2="158.0" y2="1982.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="J-K" x1="158.0" y1="2054.0" x2="158.0" y2="2199.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="K-L" x1="158.0" y1="2265.0" x2="158.0" y2="2424.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<text x="164.0" y="2340.5" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">yes</text>
+<path data-edge="K-H" d="M263.0,2232.0 L320.0,2232.0 L320.0,1590.0 L298.0,1590.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-flow)"/>
+<text x="326.0" y="1907.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">no</text>
+<g data-node="A"><rect x="40.0" y="70.0" width="236" height="44" rx="22" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="158.0" y="96.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="158.0" dy="0">Lab member opens LabBench</tspan></text></g>
+<g data-node="B"><rect x="20.0" y="279.0" width="276" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="158.0" y="301.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="158.0" dy="0">Scaffold frontend with package</tspan><tspan x="158.0" dy="18">set and test configs</tspan></text></g>
+<g data-node="C"><rect x="48.0" y="493.0" width="220" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="158.0" y="515.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="158.0" dy="0">Add route constants and</tspan><tspan x="158.0" dy="18">envelope helper</tspan></text></g>
+<g data-node="D"><rect x="44.0" y="707.0" width="228" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="158.0" y="729.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="158.0" dy="0">Add Supabase clients for</tspan><tspan x="158.0" dy="18">server browser and proxy</tspan></text></g>
+<g data-node="E"><rect x="24.0" y="876.0" width="268" height="144" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="158.0" y="898.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="158.0" dy="0">Database migration, additive</tspan><tspan x="158.0" dy="18">with no DROP TRUNCATE or</tspan><tspan x="158.0" dy="18">DELETE: profiles with user_id</tspan><tspan x="158.0" dy="18">text and auth_user_id uuid,</tspan><tspan x="158.0" dy="18">DO-block policy guard, REVOKE</tspan><tspan x="158.0" dy="18">ALL then GRANT SELECT, then</tspan><tspan x="158.0" dy="18">seed users</tspan></text></g>
+<g data-node="F"><rect x="36.0" y="1135.0" width="244" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="158.0" y="1157.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="158.0" dy="0">Add proxy redirect and 401</tspan><tspan x="158.0" dy="18">envelope</tspan></text></g>
+<g data-node="G"><rect x="56.0" y="1354.0" width="204" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="158.0" y="1380.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="158.0" dy="0">Add requireRole guard</tspan></text></g>
+<g data-node="H"><rect x="20.0" y="1563.0" width="276" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="158.0" y="1585.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="158.0" dy="0">Add stub handlers for bookings</tspan><tspan x="158.0" dy="18">faults and tickets</tspan></text></g>
+<g data-node="I"><rect x="24.0" y="1777.0" width="268" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="158.0" y="1799.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="158.0" dy="0">Add login page and header and</tspan><tspan x="158.0" dy="18">equipment shell</tspan></text></g>
+<g data-node="J"><rect x="24.0" y="1982.0" width="268" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="158.0" y="2004.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="158.0" dy="0">Tests with titles carrying TC</tspan><tspan x="158.0" dy="18">and AC and fixed clock: unit</tspan><tspan x="158.0" dy="18">api e2e</tspan></text></g>
+<g data-node="K"><polygon points="158.0,2199.0 263.0,2232.0 158.0,2265.0 53.0,2232.0" fill="#FFF4E5" stroke="#3B5BDB" stroke-width="1.6"/><text x="158.0" y="2236.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="158.0" dy="0">All AC tests pass?</tspan></text></g>
+<g data-node="L"><rect x="52.0" y="2424.0" width="212" height="44" rx="22" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="158.0" y="2450.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="158.0" dy="0">Story ready for review</tspan></text></g>
+</svg></figure>
+  <figure class="diagram-card" id="fig-sequence"><figcaption>Sequence<span>Who talks to whom on the main path.</span></figcaption>
+    <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sequence diagram" data-diagram="sequence" viewBox="0 0 1106 478" width="100%" style="max-width:1106px;height:auto">
+<title>Sequence diagram</title>
+<defs><marker id="arrow-sequence" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3B5BDB"/></marker></defs>
+<line x1="85.0" y1="64.0" x2="85.0" y2="468.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="U"><rect x="20.0" y="20" width="130" height="44" rx="22" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="85.0" y="46.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="85.0" dy="0">Lab member</tspan></text></g>
+<line x1="306.0" y1="64.0" x2="306.0" y2="468.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="P"><rect x="190.0" y="20" width="232" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="306.0" y="38.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="306.0" dy="0">frontend/src/components/</tspan><tspan x="306.0" dy="16">login/index.tsx</tspan></text></g>
+<line x1="566.0" y1="64.0" x2="566.0" y2="468.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="PX"><rect x="462.0" y="20" width="208" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="566.0" y="46.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="566.0" dy="0">frontend/src/proxy.ts</tspan></text></g>
+<line x1="802.0" y1="64.0" x2="802.0" y2="468.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="API"><rect x="710.0" y="20" width="184" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="802.0" y="46.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="802.0" dy="0">POST /api/bookings</tspan></text></g>
+<line x1="1010.0" y1="64.0" x2="1010.0" y2="468.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="DB"><rect x="934.0" y="20" width="152" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="1010.0" y="46.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="1010.0" dy="0">profiles table</tspan></text></g>
+<line data-edge="U-P" x1="85.0" y1="100.0" x2="304.0" y2="100.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="194.5" y="93.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">1. Submit e-mail and password</text>
+<line data-edge="P-PX" x1="306.0" y1="146.0" x2="564.0" y2="146.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="435.0" y="139.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">2. Open /equipment with session cookie</text>
+<line data-edge="PX-P" x1="566.0" y1="192.0" x2="308.0" y2="192.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="437.0" y="185.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">3. Page allowed</text>
+<line data-edge="P-API" x1="306.0" y1="238.0" x2="800.0" y2="238.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="553.0" y="231.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">4. POST /api/bookings</text>
+<line data-edge="API-DB" x1="802.0" y1="284.0" x2="1008.0" y2="284.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="905.0" y="277.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">5. Select role by auth_user_id</text>
+<line data-edge="DB-API" x1="1010.0" y1="330.0" x2="804.0" y2="330.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="907.0" y="323.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">6. role</text>
+<line data-edge="API-P" x1="802.0" y1="376.0" x2="308.0" y2="376.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="555.0" y="369.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">7. 403 FORBIDDEN_ROLE for Auditor, 501 NOT_IMPLEMENTED for an allowed role</text>
+<line data-edge="P-U" x1="306.0" y1="422.0" x2="87.0" y2="422.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="196.5" y="415.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">8. Equipment page with header name and role</text>
+</svg></figure>
+  <figure class="diagram-card" id="fig-component"><figcaption>Components<span>Files and routes by layer, and the tests that cover them.</span></figcaption>
+    <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Component architecture diagram" data-diagram="component" viewBox="0 0 2174 1256" width="100%" style="max-width:2174px;height:auto">
+<title>Component architecture diagram</title>
+<defs><marker id="arrow-component" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3B5BDB"/></marker></defs>
+<rect x="10" y="143.0" width="2154.0" height="154.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="167.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">UI layer</text>
+<rect x="10" y="347.0" width="2154.0" height="154.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="371.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">API layer</text>
+<rect x="10" y="551.0" width="2154.0" height="154.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="575.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">Service layer</text>
+<rect x="10" y="755.0" width="2154.0" height="154.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="779.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">Database</text>
+<rect x="10" y="959.0" width="2154.0" height="154.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="983.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">Test coverage</text>
+<line data-edge="LOGINPAGE-LOGINFORM" x1="636.0" y1="233.0" x2="664.0" y2="233.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="LOGINFORM-SBBROWSER" x1="834.8" y1="260.0" x2="1265.2" y2="614.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="PRIVLAYOUT-HEADER" x1="1220.0" y1="233.0" x2="1248.0" y2="233.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="HEADER-SBSERVER" x1="1353.6" y1="260.0" x2="1034.4" y2="614.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="EQPAGE-ROUTES" x1="1599.8" y1="260.0" x2="772.7" y2="619.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="PROXY-SBPROXY" x1="758.1" y1="459.0" x2="1463.2" y2="614.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="PROXY-ENVELOPE" x1="637.7" y1="459.0" x2="494.9" y2="614.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="BOOKINGS-GUARD" x1="837.1" y1="464.0" x2="342.9" y2="614.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="FAULTS-GUARD" x1="1092.0" y1="461.4" x2="348.0" y2="620.9" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="TICKETS-GUARD" x1="1348.0" y1="459.9" x2="348.0" y2="625.4" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="GUARD-ENVELOPE" x1="348.0" y1="641.0" x2="376.0" y2="641.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="GUARD-SBSERVER" x1="348.0" y1="641.0" x2="880.0" y2="641.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="SBSERVER-PROFILES" x1="1002.1" y1="668.0" x2="958.2" y2="817.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="SEED-PROFILES" x1="1781.5" y1="663.0" x2="1024.0" y2="828.8" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="MIGRATION-PROFILES" x1="1052.0" y1="845.0" x2="1024.0" y2="845.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<path data-edge="UNITGUARD-GUARD" d="M706.0,1076.0 L706.0,1109.0 L2044.0,1109.0 L2044.0,581.0 L254.0,581.0 L254.0,612.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="2050.0" y="841.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<path data-edge="UNITENV-ENVELOPE" d="M930.0,1076.0 L930.0,1123.0 L2058.0,1123.0 L2058.0,567.0 L470.0,567.0 L470.0,612.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="2064.0" y="841.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<path data-edge="APITEST-BOOKINGS" d="M1162.0,1076.0 L1162.0,1137.0 L2072.0,1137.0 L2072.0,349.0 L926.0,349.0 L926.0,408.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="2078.0" y="739.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<path data-edge="APITEST-FAULTS" d="M1162.0,1076.0 L1162.0,1151.0 L2086.0,1151.0 L2086.0,335.0 L1206.0,335.0 L1206.0,381.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="2092.0" y="739.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<path data-edge="APITEST-TICKETS" d="M1162.0,1076.0 L1162.0,1165.0 L2100.0,1165.0 L2100.0,437.0 L1626.0,437.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="1637.0" y="1161.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<path data-edge="E2E-PROXY" d="M1572.0,1049.0 L2114.0,1049.0 L2114.0,307.0 L658.0,307.0 L658.0,413.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="2120.0" y="674.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<path data-edge="E2E-LOGINFORM" d="M1572.0,1049.0 L2128.0,1049.0 L2128.0,89.0 L802.0,89.0 L802.0,204.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="2134.0" y="565.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<g data-node="LOGINPAGE"><rect x="392.0" y="206.0" width="244" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="514.0" y="228.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="514.0" dy="0">frontend/src/app/(public)/</tspan><tspan x="514.0" dy="18">login/page.tsx</tspan></text></g>
+<g data-node="LOGINFORM"><rect x="664.0" y="206.0" width="276" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="802.0" y="228.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="802.0" dy="0">frontend/src/components/login/</tspan><tspan x="802.0" dy="18">index.tsx</tspan></text></g>
+<g data-node="PRIVLAYOUT"><rect x="968.0" y="206.0" width="252" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="1094.0" y="228.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="1094.0" dy="0">frontend/src/app/(private)/</tspan><tspan x="1094.0" dy="18">layout.tsx</tspan></text></g>
+<g data-node="HEADER"><rect x="1248.0" y="206.0" width="260" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="1378.0" y="228.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="1378.0" dy="0">frontend/src/components/hoc/</tspan><tspan x="1378.0" dy="18">header.tsx</tspan></text></g>
+<g data-node="EQPAGE"><rect x="1536.0" y="206.0" width="252" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="1662.0" y="228.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="1662.0" dy="0">frontend/src/app/(private)/</tspan><tspan x="1662.0" dy="18">equipment/page.tsx</tspan></text></g>
+<g data-node="PROXY"><rect x="556.0" y="415.0" width="204" height="44" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="658.0" y="441.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="658.0" dy="0">frontend/src/proxy.ts</tspan></text></g>
+<g data-node="BOOKINGS"><rect x="788.0" y="410.0" width="276" height="54" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.6"/><text x="926.0" y="432.5" text-anchor="middle" font-size="13" fill="#3b0764" font-family="system-ui,sans-serif"><tspan x="926.0" dy="0">POST /api/bookings (frontend/</tspan><tspan x="926.0" dy="18">src/app/api/bookings/route.ts)</tspan></text></g>
+<g data-node="FAULTS"><rect x="1092.0" y="383.0" width="228" height="108" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.6"/><text x="1206.0" y="405.5" text-anchor="middle" font-size="13" fill="#3b0764" font-family="system-ui,sans-serif"><tspan x="1206.0" dy="0">POST /api/equipment/</tspan><tspan x="1206.0" dy="18">{equipmentId}/faults</tspan><tspan x="1206.0" dy="18">(frontend/src/app/api/</tspan><tspan x="1206.0" dy="18">equipment/[equipmentId]/</tspan><tspan x="1206.0" dy="18">faults/route.ts)</tspan></text></g>
+<g data-node="TICKETS"><rect x="1348.0" y="392.0" width="276" height="90" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.6"/><text x="1486.0" y="414.5" text-anchor="middle" font-size="13" fill="#3b0764" font-family="system-ui,sans-serif"><tspan x="1486.0" dy="0">PATCH /api/tickets/{ticketId}/</tspan><tspan x="1486.0" dy="18">status (frontend/src/app/api/</tspan><tspan x="1486.0" dy="18">tickets/[ticketId]/status/</tspan><tspan x="1486.0" dy="18">route.ts)</tspan></text></g>
+<g data-node="GUARD"><rect x="160.0" y="614.0" width="188" height="54" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/><text x="254.0" y="636.5" text-anchor="middle" font-size="13" fill="#7f1d1d" font-family="system-ui,sans-serif"><tspan x="254.0" dy="0">frontend/src/utils/</tspan><tspan x="254.0" dy="18">require-role.ts</tspan></text></g>
+<g data-node="ENVELOPE"><rect x="376.0" y="614.0" width="188" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="470.0" y="636.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="470.0" dy="0">frontend/src/utils/</tspan><tspan x="470.0" dy="18">api-envelope.ts</tspan></text></g>
+<g data-node="ROUTES"><rect x="592.0" y="619.0" width="260" height="44" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="722.0" y="645.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="722.0" dy="0">frontend/src/utils/routes.ts</tspan></text></g>
+<g data-node="SBSERVER"><rect x="880.0" y="614.0" width="260" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="1010.0" y="636.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="1010.0" dy="0">frontend/src/utils/supabase/</tspan><tspan x="1010.0" dy="18">server.ts</tspan></text></g>
+<g data-node="SBBROWSER"><rect x="1168.0" y="614.0" width="260" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="1298.0" y="636.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="1298.0" dy="0">frontend/src/utils/supabase/</tspan><tspan x="1298.0" dy="18">browser.ts</tspan></text></g>
+<g data-node="SBPROXY"><rect x="1456.0" y="614.0" width="260" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="1586.0" y="636.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="1586.0" dy="0">frontend/src/utils/supabase/</tspan><tspan x="1586.0" dy="18">proxy-client.ts</tspan></text></g>
+<g data-node="SEED"><rect x="1744.0" y="619.0" width="276" height="44" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="1882.0" y="645.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="1882.0" dy="0">frontend/scripts/seed-users.ts</tspan></text></g>
+<g data-node="PROFILES"><path d="M876.0,824.0 A74.0,7 0 0 1 1024.0,824.0 L1024.0,866.0 A74.0,7 0 0 1 876.0,866.0 Z" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.6"/><path d="M876.0,824.0 A74.0,7 0 0 0 1024.0,824.0" fill="none" stroke="#9333ea" stroke-width="1.6"/><text x="950.0" y="849.5" text-anchor="middle" font-size="13" fill="#581c87" font-family="system-ui,sans-serif"><tspan x="950.0" dy="0">profiles table</tspan></text></g>
+<g data-node="MIGRATION"><rect x="1052.0" y="818.0" width="252" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="1178.0" y="840.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="1178.0" dy="0">supabase/migrations/</tspan><tspan x="1178.0" dy="18">20261219000001_profiles.sql</tspan></text></g>
+<g data-node="UNITGUARD"><rect x="608.0" y="1022.0" width="196" height="54" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="706.0" y="1044.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="706.0" dy="0">frontend/tests/unit/</tspan><tspan x="706.0" dy="18">require-role.test.ts</tspan></text></g>
+<g data-node="UNITENV"><rect x="832.0" y="1022.0" width="196" height="54" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="930.0" y="1044.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="930.0" dy="0">frontend/tests/unit/</tspan><tspan x="930.0" dy="18">api-envelope.test.ts</tspan></text></g>
+<g data-node="APITEST"><rect x="1056.0" y="1022.0" width="212" height="54" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="1162.0" y="1044.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="1162.0" dy="0">frontend/tests/api/</tspan><tspan x="1162.0" dy="18">role-guard.api.test.ts</tspan></text></g>
+<g data-node="E2E"><rect x="1296.0" y="1022.0" width="276" height="54" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="1434.0" y="1044.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="1434.0" dy="0">frontend/playwright_tests/e2e/</tspan><tspan x="1434.0" dy="18">login.spec.ts</tspan></text></g>
+</svg></figure>
+  <figure class="diagram-card" id="fig-journey"><figcaption>User journey<span>What the user does, ending in the acceptance criteria.</span></figcaption>
+    <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="User journey diagram" data-diagram="journey" viewBox="0 0 580 1250" width="100%" style="max-width:580px;height:auto">
+<title>User journey diagram</title>
+<defs><marker id="arrow-journey" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3B5BDB"/></marker></defs>
+<line data-edge="Start-Visit" x1="290.0" y1="92.0" x2="290.0" y2="198.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="Visit-Redirect" x1="290.0" y1="252.0" x2="290.0" y2="358.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="Redirect-Login" x1="290.0" y1="412.0" x2="290.0" y2="518.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="Login-Land" x1="290.0" y1="572.0" x2="290.0" y2="669.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="Land-Role" x1="290.0" y1="741.0" x2="290.0" y2="832.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="Role-Deny" x1="258.6" y1="898.0" x2="172.2" y2="989.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<text x="221.4" y="939.5" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">Yes</text>
+<line data-edge="Role-Stub" x1="317.2" y1="898.0" x2="392.3" y2="989.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<text x="360.8" y="939.5" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">No</text>
+<line data-edge="Stub-AC" x1="392.3" y1="1061.0" x2="327.1" y2="1140.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="Deny-AC" x1="172.2" y1="1061.0" x2="247.2" y2="1140.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<g data-node="Start"><rect x="184.0" y="38.0" width="212" height="54" rx="22" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="290.0" y="60.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="290.0" dy="0">As a lab member I open</tspan><tspan x="290.0" dy="18">LabBench equipment</tspan></text></g>
+<g data-node="Visit"><rect x="156.0" y="198.0" width="268" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="290.0" y="220.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="290.0" dy="0">Visitor not signed in opens /</tspan><tspan x="290.0" dy="18">equipment</tspan></text></g>
+<g data-node="Redirect"><rect x="152.0" y="358.0" width="276" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="290.0" y="380.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="290.0" dy="0">System redirects to /login via</tspan><tspan x="290.0" dy="18">proxy</tspan></text></g>
+<g data-node="Login"><rect x="152.0" y="518.0" width="276" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="290.0" y="540.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="290.0" dy="0">Researcher U-01 submits e-mail</tspan><tspan x="290.0" dy="18">and password</tspan></text></g>
+<g data-node="Land"><rect x="152.0" y="669.0" width="276" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="290.0" y="691.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="290.0" dy="0">System lands on /equipment and</tspan><tspan x="290.0" dy="18">header shows Rina Shah and</tspan><tspan x="290.0" dy="18">Researcher</tspan></text></g>
+<g data-node="Role"><polygon points="155.0,832.0 425.0,832.0 443.0,865.0 425.0,898.0 155.0,898.0 137.0,865.0" fill="#FFF4E5" stroke="#3B5BDB" stroke-width="1.6"/><text x="290.0" y="869.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="290.0" dy="0">Role allowed by BR-013 matrix?</tspan></text></g>
+<g data-node="Deny"><rect x="20.0" y="989.0" width="236" height="72" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/><text x="138.0" y="1011.5" text-anchor="middle" font-size="13" fill="#7f1d1d" font-family="system-ui,sans-serif"><tspan x="138.0" dy="0">System returns 403</tspan><tspan x="138.0" dy="18">FORBIDDEN_ROLE and writes</tspan><tspan x="138.0" dy="18">nothing</tspan></text></g>
+<g data-node="Stub"><rect x="284.0" y="989.0" width="276" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="422.0" y="1011.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="422.0" dy="0">Allowed role gets 501</tspan><tspan x="422.0" dy="18">NOT_IMPLEMENTED and nothing is</tspan><tspan x="422.0" dy="18">written</tspan></text></g>
+<g data-node="AC"><rect x="152.0" y="1140.0" width="276" height="90" rx="22" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="290.0" y="1162.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="290.0" dy="0">AC verified: AC-001 redirect,</tspan><tspan x="290.0" dy="18">AC-002 header, AC-003 Auditor</tspan><tspan x="290.0" dy="18">denied, AC-004 Technician</tspan><tspan x="290.0" dy="18">denied, matrix rows 403 vs 501</tspan></text></g>
+</svg></figure>
+</section>
+
+<section id="matrix">
+  <h2>BR-013 role matrix on the stubs</h2>
+  <p class="lead">This replaces the earlier answer "enforce only the stated rules". Each cell is the result of calling the stub as that role.</p>
+  <div class="table-scroll"><table>
+    <tr><th>Endpoint</th><th>Researcher</th><th>Lab Manager</th><th>Lab Technician</th><th>Auditor</th></tr>
+    <tr><td>POST /bookings</td><td>501 allowed</td><td>501 allowed</td><td>403 denied (AC-004)</td><td>403 denied (AC-003)</td></tr>
+    <tr><td>POST /equipment/{id}/faults</td><td>501 allowed</td><td>501 allowed</td><td>501 allowed</td><td>403 denied (AC-003)</td></tr>
+    <tr><td>PATCH /tickets/{id}/status</td><td>403 denied</td><td>501 allowed (assumed)</td><td>501 allowed</td><td>403 denied (AC-003)</td></tr>
+  </table></div>
+  <div class="table-scroll"><table>
+    <tr><th>Response</th><th>When</th><th>Code string</th></tr>
+    <tr><td>401</td><td>No session. Checked before the role.</td><td><code>UNAUTHENTICATED</code> (proposed, not in the package)</td></tr>
+    <tr><td>403</td><td>Role not on the endpoint allow list. Nothing written.</td><td><code>FORBIDDEN_ROLE</code> (in the package)</td></tr>
+    <tr><td>501</td><td>Role allowed, but the stub does nothing yet. Removed when each real handler lands.</td><td><code>NOT_IMPLEMENTED</code> (proposed, not in the package)</td></tr>
+  </table></div>
+  <p>Allow lists in code: bookings = Researcher, Lab Manager; faults = Researcher, Lab Manager, Lab Technician; tickets = Lab Technician, Lab Manager. A role not listed is denied, so a new role is denied by default. All responses carry <code>X-Request-Id</code> and <code>meta.requestId</code>.</p>
+  <h3>Data model: <code>profiles</code></h3>
+  <p><code>user_id</code> text primary key (the package id, for example <code>U-01</code>), <code>auth_user_id</code> uuid not null unique, foreign key to <code>auth.users</code>, plus <code>email</code>, <code>display_name</code>, <code>role</code> and nullable <code>group_id</code>. <code>data_model.md</code> says <code>user_id</code> equals the auth user. This plan keeps the text id in <code>user_id</code> and adds <code>auth_user_id</code> for the auth link, a small additive deviation. Later tables join on the text <code>user_id</code>.</p>
+</section>
+
+<section id="signoff">
+  <h2>THARUN sign-off items</h2>
+  <p class="lead">Covered by plan approval, not separate stops.</p>
+  <div class="table-scroll"><table>
+    <tr><th>Item</th><th>Exact change</th></tr>
+    <tr><td>Row-level security policy</td><td>RLS enabled on <code>public.profiles</code>. One policy: a signed-in user can select their own row, <code>auth_user_id = auth.uid()</code>. Created inside a DO block that checks <code>pg_policies</code> first. No <code>DROP POLICY</code>, so no destructive approval is needed and the migration can be re-run.</td></tr>
+    <tr><td>Grants</td><td><code>REVOKE ALL ON public.profiles FROM anon, authenticated</code>, then <code>GRANT SELECT ON public.profiles TO authenticated</code>. Anon has no access. App users have no insert, update or delete.</td></tr>
+    <tr><td>Session and cookies</td><td><code>@supabase/ssr</code> library defaults. No custom cookie flags or lifetime.</td></tr>
+  </table></div>
+  <h3 style="margin-top:16px">Open points to confirm</h3>
+  <ul>
+    <li>Lab Manager moving tickets (PATCH /tickets): BR-013 is silent, the plan assumes allowed (501). The strict reading, Technician only, changes one allow list and one test row.</li>
+    <li>The 401 <code>UNAUTHENTICATED</code> and 501 <code>NOT_IMPLEMENTED</code> code strings are not in the package. Confirm or rename.</li>
+    <li>The ticket says "Technician", the data model role is "Lab Technician". The plan uses "Lab Technician" in code and tests.</li>
+  </ul>
+</section>
+
+<section id="tradeoffs">
+  <h2>Trade-offs</h2>
+  <p class="lead">The option chosen and the ones rejected, with the reason.</p>
+  <div class="table-scroll"><table>
+    <tr><th>Option</th><th>Gains</th><th>Costs</th></tr>
+    <tr class="chosen"><td>Option A: Shared guard helper plus thin stub routes</td><td>The guard is built once and reused from the next story on, so NFR-005 is enforced on the server in one place.</td><td>A little more design now. The stubs are throwaway code that later stories replace.</td></tr>
+    <tr><td>Option B: Role checks inline in each handler</td><td>Least code today.</td><td>Role logic is duplicated and drifts across handlers, weakening the control the story exists to protect.</td></tr>
+    <tr><td>Option C: Middleware-only role enforcement</td><td>Central and simple.</td><td>Breaks the rule that every mutating handler checks the role itself. A misconfigured matcher leaves handlers unprotected.</td></tr>
+  </table></div>
+</section>
+
+<section id="evidence">
+  <h2>Evidence</h2>
+  <p class="lead">Each claim the plan relies on, with where it comes from.</p>
+  <div class="table-scroll"><table>
+    <tr><th>Claim</th><th>Status</th><th>Source</th></tr>
+    <tr data-status="confirmed"><td>Auditor is denied on all three endpoints and Technician on POST /bookings.</td><td><span class="pill confirmed">confirmed</span></td><td>Ticket AC-003 and AC-004</td></tr>
+    <tr data-status="confirmed"><td>BR-013 role matrix is applied on the stubs now.</td><td><span class="pill confirmed">confirmed</span></td><td>Your answers and suggestions on this ticket</td></tr>
+    <tr data-status="confirmed"><td>Profiles use <code>user_id</code> text plus <code>auth_user_id</code> uuid unique; DO-block policy guard, no DROP; REVOKE then GRANT SELECT.</td><td><span class="pill confirmed">confirmed</span></td><td>Your suggestions on this ticket</td></tr>
+    <tr data-status="confirmed"><td>Seed users are U-01..U-07 from <code>profiles.csv</code>.</td><td><span class="pill confirmed">confirmed</span></td><td>Package seed file; CLAUDE.md mentions U-08 but the file has none</td></tr>
+    <tr data-status="proposed"><td>401 <code>UNAUTHENTICATED</code> and 501 <code>NOT_IMPLEMENTED</code> code strings.</td><td><span class="pill proposed">proposed</span></td><td>The contract names 401 but gives no code strings; 501 is not in the contract</td></tr>
+    <tr data-status="assumption"><td>Lab Manager may move tickets (PATCH /tickets returns 501, not 403).</td><td><span class="pill assumption">assumption</span></td><td>BR-013 says the Manager does everything a Researcher can plus reports and activity; it does not list ticket moves</td></tr>
+    <tr data-status="inference"><td>The <code>user_id</code> text plus <code>auth_user_id</code> split is a small deviation from <code>data_model.md</code>.</td><td><span class="pill inference">inference</span></td><td>data_model.md says user_id equals the auth user</td></tr>
+    <tr data-status="inference"><td>Stubs need no <code>activity_log</code> row because they write nothing.</td><td><span class="pill inference">inference</span></td><td>CLAUDE.md rule 2 applies to mutating handlers that write</td></tr>
+    <tr data-status="unknown"><td>The installed Next.js version expects <code>proxy.ts</code> rather than <code>middleware.ts</code>.</td><td><span class="pill unknown">unknown</span></td><td>Checked at scaffold time; the file is renamed if needed</td></tr>
+  </table></div>
+  <p class="lead">Statuses: confirmed, tested, proposed, inference, assumption, unknown.</p>
+</section>
+
+<section id="risks">
+  <h2>Risks</h2>
+  <ul class="risks">
+    <li><span class="sev">P1</span>The scaffold is large and blocks everything. It is its own first task and every later task depends on it.</li>
+    <li><span class="sev">P1</span>API tests need real sessions for four roles on the online Supabase project. The seed step must run first and <code>SEED_USER_PASSWORD</code> must be set.</li>
+    <li><span class="sev">P2</span>If the Manager should not move tickets, the plan is wrong on one cell. Fix is one allow list and one test row.</li>
+    <li><span class="sev">P2</span>Later stories that join on <code>user_id</code> must use the text id, not the auth uuid.</li>
+    <li><span class="sev">P3</span>The 501 stub response is not in the contract. It is removed as each real handler lands.</li>
+    <li><span class="sev">P3</span>The Next.js file name <code>proxy.ts</code> may need to be <code>middleware.ts</code>; the scaffold task adjusts and notes it.</li>
+  </ul>
+</section>
+
+<section id="next">
+  <h2>What happens next</h2>
+  <p>After approval: branch, task list, implementation, tests, checks, review, audits, then the pull request, which needs your approval again.</p>
+</section>
+
+<footer>Plan decision brief · generated by agent-sdlc from docs/LAB-1/plan.md</footer>
+</div>
+</body>
+</html>

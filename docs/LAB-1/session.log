@@ -1,0 +1,13 @@
+The plan-writer is fixing the `tasks.md` dependency conflict. I'll wait for it to finish before launching any implementation task. Then I'll re-run the ledger preflight and start T-001.
+
+T-001 (the frontend scaffold) is with the code-implementer. When it finishes I'll validate its reply, run the scope check and record it. Then I'll start wave 2: T-002, T-003 and T-004.
+
+The run is stopped at the implement stage, and no code has been written. T-001 (the frontend scaffold) is blocked because the code-implementer agent was denied permission to run shell commands.
+
+T-001 needs `npm install`, `npx playwright install chromium`, `npm ci` and `npm run build`. Without them it can't produce the lockfile or check the scaffold. The agent chose not to hand-write the config files, because that would leave the later tasks without a working base. The ledger shows `implement` as failed, so the run can be resumed.
+
+Before this, I fixed one planning problem. T-010 uses the `profiles` table but didn't depend on T-003, the task that creates it. `tasks.md` now fixes that, and preflight passes. The tasks fall into five waves.
+
+To continue, pick one:
+1. **Allow Bash for subagents in this worktree.** For example, allow `npm`, `npx` and `python` in the project's permission settings. Then run `/sdlc --resume LAB-1` and I'll relaunch T-001. This is the better option, because the later waves need a shell for tests and checks too.
+2. **Run the installs yourself.** In `frontend/`, run the npm install of the package set from CLAUDE.md, plus `tailwindcss` and `@axe-core/playwright`, then `npx playwright install chromium`. Then resume, and the agent will write the config files around what you installed. Later waves will still need shell access.

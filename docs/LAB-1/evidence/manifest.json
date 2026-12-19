@@ -1,0 +1,79 @@
+[
+  {
+    "file": "01-ac-001-signed-out-visit-to-equipment-tc-001-ac-001-signed-ou.png",
+    "test": "AC-001 signed-out visit to /equipment [TC-001][AC-001] signed-out visit to /equipment redirects to /login with no equipment data",
+    "tc": [
+      "TC-001"
+    ],
+    "ac": [
+      "AC-001"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "02-ac-002-sign-in-as-u-01-tc-002-ac-002-html-login-form-default.png",
+    "test": "AC-002 sign in as U-01 [TC-002][AC-002][HTML-LOGIN-FORM] default state shows heading, labelled fields and button",
+    "tc": [
+      "TC-002"
+    ],
+    "ac": [
+      "AC-002"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "03-ac-002-sign-in-as-u-01-tc-002-ac-002-u-01-signs-in-lands-on-.png",
+    "test": "AC-002 sign in as U-01 [TC-002][AC-002] U-01 signs in, lands on /equipment, header shows Rina Shah and Researcher",
+    "tc": [
+      "TC-002"
+    ],
+    "ac": [
+      "AC-002"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "04-ac-002-sign-in-as-u-01-tc-002-ac-002-html-login-error-invali.png",
+    "test": "AC-002 sign in as U-01 [TC-002][AC-002][HTML-LOGIN-ERROR] invalid credentials show the generic alert",
+    "tc": [
+      "TC-002"
+    ],
+    "ac": [
+      "AC-002"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "05-ac-002-sign-in-as-u-01-tc-002-ac-002-html-login-validation-e.png",
+    "test": "AC-002 sign in as U-01 [TC-002][AC-002][HTML-LOGIN-VALIDATION] empty fields show both field messages",
+    "tc": [
+      "TC-002"
+    ],
+    "ac": [
+      "AC-002"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "06-ac-002-sign-in-as-u-01-tc-002-ac-002-html-login-validation-m.png",
+    "test": "AC-002 sign in as U-01 [TC-002][AC-002][HTML-LOGIN-VALIDATION] malformed e-mail shows the e-mail message only",
+    "tc": [
+      "TC-002"
+    ],
+    "ac": [
+      "AC-002"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "07-ac-002-sign-in-as-u-01-tc-002-ac-002-signed-in-visit-to-logi.png",
+    "test": "AC-002 sign in as U-01 [TC-002][AC-002] signed-in visit to /login redirects to /equipment",
+    "tc": [
+      "TC-002"
+    ],
+    "ac": [
+      "AC-002"
+    ],
+    "status": "expected"
+  }
+]

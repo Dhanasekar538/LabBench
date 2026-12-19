@@ -1,0 +1,8 @@
+{"TICKET_KEY":"LAB-1","TICKET_URL":"https://bitcot-team-fxa09g1l.atlassian.net/browse/LAB-1","CLOUD_ID":"69ff8680-5937-4551-951b-d75133d6616d","STORY_ID":"US-001","STORY_TITLE":"Sign in with a lab role","STORY_PERSONA":"As a lab member I want to sign in and be limited to what my role allows so that equipment, credits and tickets are protected.","STORY_PRIORITY":"High","ISSUE_TYPE":"Story","TICKET_STATUS":"To Do","LABELS":["auth","foundation"],"ASSIGNEE_ACCOUNT_ID":null,"LINKED_REQUIREMENTS":["FR-001","NFR-005"],
+"ACCEPTANCE_CRITERIA":[
+{"id":"AC-001","text":"[E2E] Given a visitor is not signed in, when they open /equipment, then they are redirected to /login and no equipment data is rendered.","requirement":"FR-001"},
+{"id":"AC-002","text":"[E2E] Given seeded user U-01 (Researcher) with correct credentials, when they submit the login form, then they land on /equipment and the header shows 'Rina Shah' and the role 'Researcher'.","requirement":"FR-001"},
+{"id":"AC-003","text":"[API] Given the user has role Auditor, when they send POST /bookings, POST /equipment/{id}/faults or PATCH /tickets/{id}/status, then each returns 403 FORBIDDEN_ROLE and nothing is written.","requirement":"NFR-005"},
+{"id":"AC-004","text":"[API] Given the user has role Technician, when they send POST /bookings, then the API returns 403 FORBIDDEN_ROLE.","requirement":"NFR-005"}],
+"TEST_CASES":[{"id":"TC-001","text":"AC-001"},{"id":"TC-002","text":"AC-002"},{"id":"TC-003","text":"AC-003"},{"id":"TC-004","text":"AC-004"}],
+"CODE_ARTIFACTS":[],"REMOTE_LINKS":[],"API_SPECS":[],"CROSS_PROJECT_LINKS":[],"DEPENDENCIES":[],"CURRENT_USER_ACCOUNT_ID":"712020:cb9b8025-9000-4856-a689-64291a3ae97a"}
