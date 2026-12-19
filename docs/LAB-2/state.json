@@ -5,7 +5,7 @@
   "branch": "feature/LAB-2-browse-the-equipment-catalog",
   "base_branch": "main",
   "created": "2026-12-19T08:42:36Z",
-  "updated": "2026-12-19T17:51:04Z",
+  "updated": "2026-12-19T18:02:05Z",
   "context": {
     "TICKET_KEY": "LAB-2",
     "TICKET_URL": "https://bitcot-team-fxa09g1l.atlassian.net/browse/LAB-2",
@@ -152,6 +152,10 @@
       "status": "done",
       "at": "2026-12-19T17:51:03Z",
       "next_agent": "main:shipping-pr"
+    },
+    "ship": {
+      "status": "running",
+      "at": "2026-12-19T17:59:29Z"
     }
   },
   "next_agent": {
@@ -163,57 +167,57 @@
     "CHECKS_PASSED": {
       "status": "pass",
       "reason": "",
-      "at": "2026-12-19T17:50:58Z"
+      "at": "2026-12-19T18:02:05Z"
     },
     "BUILD_PASSED": {
       "status": "pass",
       "reason": "",
-      "at": "2026-12-19T17:50:58Z"
+      "at": "2026-12-19T18:02:05Z"
     },
     "CODE_REVIEW_PASSED": {
       "status": "pass",
       "reason": "",
-      "at": "2026-12-19T17:50:58Z"
+      "at": "2026-12-19T18:02:05Z"
     },
     "UNIT_TESTS_PASSED": {
       "status": "pass",
       "reason": "49/49 passed",
-      "at": "2026-12-19T17:50:58Z"
+      "at": "2026-12-19T18:02:05Z"
     },
     "API_TESTS_PASSED": {
       "status": "pass",
       "reason": "26/26 passed",
-      "at": "2026-12-19T17:50:58Z"
+      "at": "2026-12-19T18:02:05Z"
     },
     "E2E_PASSED": {
       "status": "pass",
       "reason": "10/10 passed",
-      "at": "2026-12-19T17:50:58Z"
+      "at": "2026-12-19T18:02:05Z"
     },
     "TRACEABILITY_PASSED": {
       "status": "pass",
       "reason": "",
-      "at": "2026-12-19T17:50:58Z"
+      "at": "2026-12-19T18:02:05Z"
     },
     "AUDITS_PASSED": {
       "status": "pass",
       "reason": "",
-      "at": "2026-12-19T17:50:58Z"
+      "at": "2026-12-19T18:02:05Z"
     },
     "FIGMA_CHECK_PASSED": {
       "status": "na",
       "reason": "no Figma link",
-      "at": "2026-12-19T17:50:58Z"
+      "at": "2026-12-19T18:02:05Z"
     },
     "PR_REVIEW_PASSED": {
       "status": "pending",
       "reason": "the opened PR has not been reviewed yet",
-      "at": "2026-12-19T17:50:58Z"
+      "at": "2026-12-19T18:02:05Z"
     },
     "DOCS_PUBLISHED": {
       "status": "pending",
       "reason": "docs not published",
-      "at": "2026-12-19T17:50:58Z"
+      "at": "2026-12-19T18:02:05Z"
     }
   },
   "waivers": [],
