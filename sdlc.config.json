@@ -1,0 +1,44 @@
+{
+  "base_branch": "main",
+  "jira": {
+    "project_key": "LAB",
+    "site_url": "https://bitcot-team-fxa09g1l.atlassian.net",
+    "atlassian_tool_prefix": "mcp__claude_ai_Atlassian_MCP__"
+  },
+  "fingerprint_ignore": [
+    "playwright-report/",
+    "test-results/",
+    "coverage/",
+    ".nyc_output/",
+    "*.tsbuildinfo",
+    "*.pyc",
+    "next-env.d.ts"
+  ],
+  "tiers": {
+    "api": {
+      "tier": "api",
+      "cwd": "{frontend_dir}",
+      "format": "jest-json",
+      "cmd": [
+        "npx",
+        "vitest",
+        "run",
+        "--config",
+        "vitest.api.config.ts",
+        "--reporter=json",
+        "--outputFile={out}"
+      ],
+      "requires": ["js_unit"]
+    }
+  },
+  "limits": {
+    "max_fix_rounds": 7
+  },
+  "worktrees": {
+    "max_concurrency": 2,
+    "dir_pattern": ".worktrees/{key}",
+    "test_db": false,
+    "copy_files": [".env", ".claude/settings.local.json", "frontend/.env", "supabase/.temp"],
+    "post_create": [{ "cwd": "frontend", "cmd": ["npm", "ci"] }]
+  }
+}
