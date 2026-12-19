@@ -1,0 +1,80 @@
+{
+  "audits": {
+    "security": {
+      "verdict": "CLEAR",
+      "findings": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "code_hash": "d4c8856b4be68f685c0c1f1b91d4c9551de6047806dce9bbaad48b7a10383547",
+      "dropped_without_evidence": 0,
+      "dropped_findings": []
+    },
+    "a11y": {
+      "verdict": "CLEAR",
+      "findings": [
+        {
+          "id": "088ed540",
+          "severity": "P2",
+          "file": "frontend/src/app/globals.css",
+          "line": 19,
+          "claim": "WCAG 1.4.11: the global focus indicator colour #f59e0b on the page background #f5f7fa (--background, line 2) has a contrast of about 2.1:1, below the 3:1 needed for focus indicators. It shows on the login inputs and button, which sit on the page background because the form has no background of its own.",
+          "evidence": "outline: 3px solid #f59e0b;",
+          "fix": "Use a darker focus colour (for example #b45309 or the primary #1d4ed8) so it reaches 3:1 or more on #f5f7fa, or use a two-tone outline (dark outline plus light box-shadow) so it works on both the light page and the dark header (#10203a).",
+          "_from": "audit-a11y"
+        },
+        {
+          "id": "5971b135",
+          "severity": "P3",
+          "file": "frontend/src/app/(private)/equipment/page.tsx",
+          "line": 6,
+          "claim": "role=\"status\" is put on static placeholder text that never changes. A live region is not needed here and some screen readers may announce it again for no reason.",
+          "evidence": "role=\"status\"",
+          "fix": "Remove role=\"status\" from the static placeholder, or keep it only for content that updates.",
+          "_from": "audit-a11y"
+        }
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 1,
+      "p3": 1,
+      "code_hash": "d4c8856b4be68f685c0c1f1b91d4c9551de6047806dce9bbaad48b7a10383547",
+      "dropped_without_evidence": 0,
+      "dropped_findings": []
+    },
+    "design": {
+      "verdict": "CLEAR",
+      "findings": [
+        {
+          "id": "ef4ca847",
+          "severity": "P3",
+          "file": "frontend/src/components/login/index.tsx",
+          "line": 26,
+          "claim": "The login card has no surface background. In the mockup the card sits inside a white frame (--surface:#fff), so here it shows on the page background #f5f7fa and looks a little different from the approved mockup.",
+          "evidence": "form: {\n    maxWidth: 400,\n    border: `1px solid ${colors.border}`,\n    borderRadius: 8,",
+          "fix": "Add background: \"#fff\" (the mockup's --surface) to styles.form, or add --surface to globals.css and use it.",
+          "_from": "audit-design"
+        }
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 1,
+      "code_hash": "d4c8856b4be68f685c0c1f1b91d4c9551de6047806dce9bbaad48b7a10383547",
+      "dropped_without_evidence": 0,
+      "dropped_findings": []
+    },
+    "hipaa": {
+      "verdict": "CLEAR",
+      "findings": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "code_hash": "d4c8856b4be68f685c0c1f1b91d4c9551de6047806dce9bbaad48b7a10383547",
+      "dropped_without_evidence": 0,
+      "dropped_findings": []
+    }
+  }
+}

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-1 mockup: Sign in with a lab role</title>
+<style>
+:root{--bg:#f5f7fa;--surface:#fff;--text:#1a2433;--muted:#4b5a6e;--primary:#1d4ed8;--primary-text:#fff;--border:#c3ccd8;--error:#b42318;--error-bg:#fef3f2;--radius:8px;--s1:4px;--s2:8px;--s3:16px;--s4:24px;--s5:32px;font-family:system-ui,Segoe UI,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);line-height:1.5}
+.tabs{display:flex;flex-wrap:wrap;gap:var(--s2);padding:var(--s3);background:#e6ebf2;border-bottom:1px solid var(--border)}
+.tabs button{padding:var(--s2) var(--s3);border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);cursor:pointer;font:inherit;color:var(--text)}
+.tabs button[aria-selected=true]{background:var(--primary);color:var(--primary-text);border-color:var(--primary)}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.screen{display:none}.screen.on{display:block}
+.frame{max-width:1280px;margin:var(--s3) auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);min-height:420px;overflow:hidden}
+.note{max-width:1280px;margin:var(--s3) auto;padding:0 var(--s3);color:var(--muted);font-size:.9rem}
+.login{max-width:400px;margin:var(--s5) auto;padding:var(--s4);border:1px solid var(--border);border-radius:var(--radius)}
+.login h1{margin:0 0 var(--s3);font-size:1.4rem}
+label{display:block;font-weight:600;margin:var(--s3) 0 var(--s1)}
+input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);font:inherit}
+input[aria-invalid=true]{border:2px solid var(--error)}
+.btn{margin-top:var(--s4);width:100%;padding:12px;border:0;border-radius:var(--radius);background:var(--primary);color:var(--primary-text);font:inherit;font-weight:600;cursor:pointer}
+.btn[disabled]{opacity:.7;cursor:progress}
+.err{margin-top:var(--s3);padding:var(--s2) var(--s3);background:var(--error-bg);color:var(--error);border:1px solid var(--error);border-radius:var(--radius)}
+.err::before{content:"Error: ";font-weight:700}
+.field-err{color:var(--error);font-size:.9rem;margin-top:var(--s1)}
+header.app{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--s2);padding:var(--s3) var(--s4);background:#10203a;color:#fff}
+header.app .brand{font-weight:700}
+header.app .who{display:flex;gap:var(--s3);align-items:center}
+.role{padding:2px 10px;border:1px solid #fff;border-radius:999px;font-size:.85rem}
+main{padding:var(--s4)}
+main h1{margin-top:0}
+.shell{padding:var(--s4);border:2px dashed var(--border);border-radius:var(--radius);color:var(--muted)}
+.redirect{padding:var(--s4)}
+@media (max-width:767px){.login{margin:var(--s3);padding:var(--s3)}header.app{padding:var(--s3)}main{padding:var(--s3)}}
+</style>
+</head>
+<body>
+<div class="tabs" role="tablist" aria-label="Mockup states">
+<button role="tab" aria-selected="true" data-t="s1">/login default</button>
+<button role="tab" aria-selected="false" data-t="s2">/login loading</button>
+<button role="tab" aria-selected="false" data-t="s3">/login error</button>
+<button role="tab" aria-selected="false" data-t="s4">/login field validation</button>
+<button role="tab" aria-selected="false" data-t="s5">/equipment (signed in)</button>
+<button role="tab" aria-selected="false" data-t="s6">Signed out visit</button>
+</div>
+
+<section class="screen on" id="s1"><div class="frame"><form class="login" onsubmit="event.preventDefault();show('s2');setTimeout(function(){show('s3')},900)">
+<h1>Sign in to LabBench</h1>
+<label for="e1">E-mail</label><input id="e1" type="email" autocomplete="username" value="rina.shah@labbench.test">
+<label for="p1">Password</label><input id="p1" type="password" autocomplete="current-password" value="password">
+<button class="btn" type="submit">Sign in</button></form></div>
+<p class="note">Default. Submitting here demos loading, then the error state. Synthetic e-mail (@labbench.test).</p></section>
+
+<section class="screen" id="s2"><div class="frame"><form class="login" aria-busy="true">
+<h1>Sign in to LabBench</h1>
+<label for="e2">E-mail</label><input id="e2" type="email" value="rina.shah@labbench.test" readonly>
+<label for="p2">Password</label><input id="p2" type="password" value="password" readonly>
+<button class="btn" type="button" disabled>Signing in...</button></form></div>
+<p class="note">Loading: button disabled and labelled with text, form marked aria-busy.</p></section>
+
+<section class="screen" id="s3"><div class="frame"><form class="login">
+<h1>Sign in to LabBench</h1>
+<label for="e3">E-mail</label><input id="e3" type="email" value="rina.shah@labbench.test" aria-describedby="err3">
+<label for="p3">Password</label><input id="p3" type="password" aria-describedby="err3">
+<div class="err" id="err3" role="alert">Invalid e-mail or password</div>
+<button class="btn" type="submit">Sign in</button></form></div>
+<p class="note">Error: one generic message for any failed sign-in; it does not say which field was wrong. Prefixed "Error:" so it is not colour only.</p></section>
+
+<section class="screen" id="s4"><div class="frame"><form class="login">
+<h1>Sign in to LabBench</h1>
+<label for="e4">E-mail</label><input id="e4" type="email" aria-invalid="true" aria-describedby="fe4" value="rina.shah">
+<div class="field-err" id="fe4">Enter a valid e-mail address</div>
+<label for="p4">Password</label><input id="p4" type="password" aria-invalid="true" aria-describedby="fp4">
+<div class="field-err" id="fp4">Enter your password</div>
+<button class="btn" type="submit">Sign in</button></form></div>
+<p class="note">Client-side zod validation before any request is sent. Field message wording is a proposal for plan approval.</p></section>
+
+<section class="screen" id="s5"><div class="frame">
+<header class="app"><span class="brand">LabBench</span><div class="who"><span id="dn">Rina Shah</span><span class="role" id="rl">Researcher</span></div></header>
+<main><h1>Equipment</h1><div class="shell" role="status">Equipment list arrives in a later story. This page is a guarded shell only.</div></main></div>
+<p class="note">Header shows display name and role as separate text, read from profiles. No time shown in this story (no UTC label needed). Switch user:
+<button onclick="u('Rina Shah','Researcher')">U-01</button>
+<button onclick="u('Marco Lee','Lab Manager')">Lab Manager</button>
+<button onclick="u('Tess Ortiz','Lab Technician')">Technician</button>
+<button onclick="u('Ana Auditor','Auditor')">Auditor</button> (names other than Rina Shah are placeholders; real ones come from profiles.csv).</p></section>
+
+<section class="screen" id="s6"><div class="frame"><div class="redirect"><h1>Signed-out visit to /equipment</h1>
+<p>The proxy redirects to /login before any page renders. No equipment content is in the response.</p>
+<p>/equipment (no session) &rarr; <strong>302 /login</strong></p>
+<p>/api/... (no session) &rarr; <strong>401 UNAUTHENTICATED</strong> envelope</p>
+<p>/login (signed in) &rarr; <strong>redirect to /equipment</strong></p></div></div></section>
+
+<script>
+function show(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('on',s.id===id)});
+document.querySelectorAll('.tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.t===id?'true':'false')})}
+document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.t)})});
+function u(n,r){document.getElementById('dn').textContent=n;document.getElementById('rl').textContent=r}
+</script>
+</body>
+</html>

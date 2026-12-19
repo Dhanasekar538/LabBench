@@ -1,0 +1,74 @@
+# Tasks: LAB-1
+
+<!-- Format is machine-checked by skills/task-breakdown/scripts/check_tasks.py. [P] = safe to run in parallel with siblings.
+     Produces/Consumes are optional: name the functions, components, routes or tables a task creates or uses from another task. -->
+
+- [ ] T-001 Scaffold frontend/ with full package set and tool configs
+  - Files: frontend/package.json, frontend/package-lock.json, frontend/tsconfig.json, frontend/next.config.ts, frontend/eslint.config.mjs, frontend/.prettierrc, frontend/vitest.config.ts, frontend/vitest.api.config.ts, frontend/.env.example, frontend/src/app/layout.tsx, frontend/src/app/globals.css
+  - Covers: AC-001
+  - Acceptance: `npm ci` succeeds in frontend/ with the lockfile; package.json lists next, react, react-dom, typescript, @types/node, @types/react, @types/react-dom, @supabase/supabase-js, @supabase/ssr, zod, vitest, @playwright/test, eslint, eslint-config-next, prettier, tailwindcss, @axe-core/playwright; .prettierrc has endOfLine lf; vitest.config.ts targets frontend/tests/unit and vitest.api.config.ts targets frontend/tests/api; .env.example holds variable names only; `npm run build` passes
+  - Produces: frontend scaffold, vitest unit config, vitest API config
+- [ ] T-002 [P] (depends: T-001) Route constants and API envelope helper
+  - Files: frontend/src/utils/routes.ts, frontend/src/utils/api-envelope.ts
+  - Covers: AC-003, AC-004
+  - Acceptance: PUBLIC_PATH.LOGIN and AUTHENTICATED_PATH.EQUIPMENT exported; envelope helpers return success and error bodies per api_contract.yaml with X-Request-Id header and meta.requestId, with helpers for 401 UNAUTHENTICATED, 403 FORBIDDEN_ROLE and 501 NOT_IMPLEMENTED
+  - Produces: PUBLIC_PATH, AUTHENTICATED_PATH, errorResponse, unauthenticated, forbiddenRole, notImplemented
+- [ ] T-003 [P] (depends: T-001) profiles migration with RLS and grants
+  - Files: supabase/migrations/20261219000001_profiles.sql
+  - Covers: AC-002
+  - Acceptance: migration creates profiles (user_id text pk, auth_user_id uuid not null unique references auth.users, email, display_name, role enum of four roles, group_id nullable), enables RLS, creates the select-own-row policy inside a pg_policies-guarded DO block, runs REVOKE ALL from anon and authenticated then GRANT SELECT to authenticated; contains no DROP, TRUNCATE or DELETE; `supabase db push --dry-run` is read, then applied
+  - Produces: table profiles
+- [ ] T-004 [P] (depends: T-001) Supabase client helpers
+  - Files: frontend/src/utils/supabase/server.ts, frontend/src/utils/supabase/browser.ts, frontend/src/utils/supabase/proxy-client.ts
+  - Covers: AC-001, AC-002
+  - Acceptance: server, browser and proxy clients use @supabase/ssr cookie defaults with no custom flags or lifetime and typecheck
+  - Produces: createServerClient helper, createBrowserClient helper, createProxyClient helper
+- [ ] T-005 (depends: T-003) Seed auth users and profiles U-01..U-07
+  - Files: frontend/scripts/seed-users.ts
+  - Covers: AC-002, AC-003, AC-004
+  - Acceptance: script reads ../LABBENCH_PACKAGE/seed/profiles.csv, creates auth users with SEED_USER_PASSWORD and service role key from environment, inserts profiles rows with user_id U-01.. and auth_user_id; a second run skips existing rows and overwrites nothing; no secret is committed
+  - Consumes: table profiles
+- [ ] T-006 (depends: T-002, T-004, T-003) Shared requireRole guard
+  - Files: frontend/src/utils/require-role.ts
+  - Covers: AC-003, AC-004
+  - Acceptance: requireRole(allowedRoles) resolves the session user, reads profiles.role by auth_user_id, returns the user with text user_id, or a 401 UNAUTHENTICATED (checked first) or 403 FORBIDDEN_ROLE envelope; allow list so unlisted roles are denied; pure decision function exported
+  - Produces: requireRole, decideRole
+  - Consumes: errorResponse, unauthenticated, forbiddenRole, createServerClient helper, table profiles
+- [ ] T-007 [P] (depends: T-002, T-004) Auth proxy
+  - Files: frontend/src/proxy.ts
+  - Covers: AC-001
+  - Acceptance: signed-out page request redirects to /login; signed-out /api request returns 401 UNAUTHENTICATED envelope; signed-in visit to /login redirects to /equipment; matcher excludes _next and static assets
+  - Consumes: PUBLIC_PATH, AUTHENTICATED_PATH, unauthenticated, createProxyClient helper
+- [ ] T-008 [P] (depends: T-006) Guarded stub handlers per BR-013 matrix
+  - Files: frontend/src/app/api/bookings/route.ts, frontend/src/app/api/equipment/[equipmentId]/faults/route.ts, frontend/src/app/api/tickets/[ticketId]/status/route.ts
+  - Covers: AC-003, AC-004
+  - Acceptance: POST /api/bookings allows Researcher and Lab Manager; POST faults allows Researcher, Lab Manager and Lab Technician; PATCH ticket status allows Lab Technician and Lab Manager; denied roles get 403 FORBIDDEN_ROLE, allowed roles get 501 NOT_IMPLEMENTED envelope; nothing is written; every response carries X-Request-Id and meta.requestId
+  - Produces: POST /api/bookings handler, POST /api/equipment/{equipmentId}/faults handler, PATCH /api/tickets/{ticketId}/status handler
+  - Consumes: requireRole, notImplemented
+- [ ] T-009 [P] (depends: T-002, T-004) Login page and form
+  - Files: frontend/src/app/(public)/login/page.tsx, frontend/src/components/login/index.tsx
+  - Covers: AC-002
+  - Acceptance: zod-validated e-mail and password form signs in through Supabase, redirects to /equipment on success, shows exactly "Invalid e-mail or password" on failure
+  - Produces: LoginForm
+  - Consumes: PUBLIC_PATH, AUTHENTICATED_PATH, createBrowserClient helper
+- [ ] T-010 [P] (depends: T-004, T-003) Authenticated shell, header and equipment page
+  - Files: frontend/src/app/(private)/layout.tsx, frontend/src/components/hoc/header.tsx, frontend/src/app/(private)/equipment/page.tsx
+  - Covers: AC-001, AC-002
+  - Acceptance: header shows display name and role as separate text from profiles looked up by auth_user_id (U-01 shows "Rina Shah" and "Researcher"); /equipment is a shell with no equipment data; layout holds structure only
+  - Produces: Header, equipment shell page
+  - Consumes: createServerClient helper, table profiles
+- [ ] T-011 (depends: T-006, T-002) Unit tests for guard and envelope
+  - Files: frontend/tests/unit/require-role.test.ts, frontend/tests/unit/api-envelope.test.ts
+  - Covers: AC-003, AC-004
+  - Acceptance: titles carry [TC-nnn][AC-nnn]; all 12 role x endpoint decisions asserted; envelope tests assert exact 401, 403 and 501 codes, X-Request-Id header and meta.requestId; `vitest run` passes
+  - Consumes: decideRole, errorResponse
+- [ ] T-012 (depends: T-008, T-005, T-007) API tests for the role matrix
+  - Files: frontend/tests/api/role-guard.api.test.ts
+  - Covers: AC-003, AC-004
+  - Acceptance: tests tagged [TC-003][AC-003] and [TC-004][AC-004] assert Auditor U-06 and Technician U-05 get 403 FORBIDDEN_ROLE on the stated endpoints, Researcher 403 on PATCH tickets, allowed roles 501 NOT_IMPLEMENTED, unauthenticated 401 UNAUTHENTICATED, each with exact code, X-Request-Id and unchanged row counts; passes under vitest.api.config.ts
+  - Consumes: POST /api/bookings handler, POST /api/equipment/{equipmentId}/faults handler, PATCH /api/tickets/{ticketId}/status handler
+- [ ] T-013 (depends: T-007, T-009, T-010, T-005) E2E login tests
+  - Files: frontend/playwright_tests/e2e/login.spec.ts
+  - Covers: AC-001, AC-002
+  - Acceptance: [TC-001][AC-001] signed-out /equipment lands on /login with no equipment content in the DOM; [TC-002][AC-002] U-01 signs in, URL is /equipment, header shows exactly "Rina Shah" and "Researcher"; run as configured, a timeout is re-run once
+  - Consumes: LoginForm, Header, equipment shell page
