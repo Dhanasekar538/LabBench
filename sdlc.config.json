@@ -28,7 +28,18 @@
         "--reporter=json",
         "--outputFile={out}"
       ],
+      "needs_server": "backend",
       "requires": ["js_unit"]
+    }
+  },
+  "ports": {
+    "backend": 3101
+  },
+  "servers": {
+    "backend": {
+      "cwd": "{frontend_dir}",
+      "cmd": ["node", "node_modules/next/dist/bin/next", "dev", "-p", "{port}"],
+      "timeout": 180
     }
   },
   "limits": {

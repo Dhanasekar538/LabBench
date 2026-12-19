@@ -1,0 +1,270 @@
+{
+  "schema": 1,
+  "key": "LAB-2",
+  "mode": "jira",
+  "branch": "feature/LAB-2-browse-the-equipment-catalog",
+  "base_branch": "main",
+  "created": "2026-12-19T08:42:36Z",
+  "updated": "2026-12-19T17:51:04Z",
+  "context": {
+    "TICKET_KEY": "LAB-2",
+    "TICKET_URL": "https://bitcot-team-fxa09g1l.atlassian.net/browse/LAB-2",
+    "CLOUD_ID": "69ff8680-5937-4551-951b-d75133d6616d",
+    "STORY_ID": "US-002",
+    "STORY_TITLE": "Browse the equipment catalog",
+    "STORY_PERSONA": "As a researcher I want to browse, filter and search lab equipment so that I can find an instrument I can use.",
+    "STORY_PRIORITY": "High",
+    "ISSUE_TYPE": "Story",
+    "TICKET_STATUS": "To Do",
+    "LABELS": [
+      "catalog",
+      "ui"
+    ],
+    "ASSIGNEE_ACCOUNT_ID": null,
+    "LINKED_REQUIREMENTS": [
+      "FR-002"
+    ],
+    "ACCEPTANCE_CRITERIA": [
+      {
+        "id": "AC-005",
+        "text": "[E2E] Given the seed data is loaded, when a signed-in user opens /equipment, then eight items show name, category, location, credits per 30 min, a status badge, and a 'Certification required' badge where applicable.",
+        "requirement": "FR-002"
+      },
+      {
+        "id": "AC-006",
+        "text": "[E2E] Given the catalog shows all equipment, when the user selects category = Imaging, then only E-101 and E-102 are shown.",
+        "requirement": "FR-002"
+      },
+      {
+        "id": "AC-007",
+        "text": "[API] Given equipment E-302 is Out of Service and E-402 is named Laser Cutter, when the API is called with status=Out of Service, then with q=laser (any case), then the first call returns only E-302 and the second returns only E-402.",
+        "requirement": "FR-002"
+      },
+      {
+        "id": "AC-008",
+        "text": "[E2E] Given no equipment matches the filters, when the user filters category = Imaging and searches 'laser', then the text 'No equipment matches your filters' and a 'Clear filters' button are shown.",
+        "requirement": "FR-002"
+      }
+    ],
+    "TEST_CASES": [
+      {
+        "id": "TC-005",
+        "text": "AC-005"
+      },
+      {
+        "id": "TC-006",
+        "text": "AC-006"
+      },
+      {
+        "id": "TC-007",
+        "text": "AC-007"
+      },
+      {
+        "id": "TC-008",
+        "text": "AC-008"
+      }
+    ],
+    "CODE_ARTIFACTS": [],
+    "REMOTE_LINKS": [],
+    "API_SPECS": [],
+    "CROSS_PROJECT_LINKS": [],
+    "DEPENDENCIES": [
+      "LAB-1"
+    ],
+    "CURRENT_USER_ACCOUNT_ID": "712020:cb9b8025-9000-4856-a689-64291a3ae97a"
+  },
+  "facts": {
+    "scope": "bounded",
+    "has_ui": true,
+    "has_schema": true,
+    "has_phi": false,
+    "has_figma": false,
+    "tiers_not_applicable": []
+  },
+  "stages": {
+    "context": {
+      "status": "done",
+      "at": "2026-12-19T08:43:00Z",
+      "next_agent": "plan-writer:brainstorming"
+    },
+    "brainstorm": {
+      "status": "done",
+      "at": "2026-12-19T09:29:02Z",
+      "next_agent": "plan-writer:planning"
+    },
+    "plan": {
+      "status": "done",
+      "at": "2026-12-19T09:30:56Z",
+      "next_agent": "plan-writer:building-mockups"
+    },
+    "mockup": {
+      "status": "done",
+      "at": "2026-12-19T09:31:51Z",
+      "next_agent": "plan-writer:decision-brief"
+    },
+    "decision": {
+      "status": "done",
+      "at": "2026-12-19T09:37:35Z",
+      "next_agent": "main:branch"
+    },
+    "branch": {
+      "status": "done",
+      "at": "2026-12-19T09:37:42Z",
+      "note": "parallel mode: branch feature/LAB-2-browse-the-equipment-catalog is created by worktree_setup in Phase B",
+      "next_agent": "plan-writer:task-breakdown"
+    },
+    "tasks": {
+      "status": "done",
+      "at": "2026-12-19T09:38:22Z",
+      "next_agent": "code-implementer:implementing-tasks"
+    },
+    "implement": {
+      "status": "done",
+      "at": "2026-12-19T16:59:13Z",
+      "next_agent": "main:migrate"
+    },
+    "migrate": {
+      "status": "done",
+      "at": "2026-12-19T17:25:35Z",
+      "next_agent": "test-writer:writing-tests"
+    },
+    "tests": {
+      "status": "done",
+      "at": "2026-12-19T17:36:05Z",
+      "next_agent": "main:running-checks"
+    },
+    "checks": {
+      "status": "done",
+      "at": "2026-12-19T17:36:41Z",
+      "next_agent": "code-reviewer:code-review"
+    },
+    "review": {
+      "status": "done",
+      "at": "2026-12-19T17:47:28Z",
+      "next_agent": "code-reviewer:auditing"
+    },
+    "audits": {
+      "status": "done",
+      "at": "2026-12-19T17:49:33Z",
+      "next_agent": "main:pr-gate"
+    },
+    "pr_gate": {
+      "status": "done",
+      "at": "2026-12-19T17:51:03Z",
+      "next_agent": "main:shipping-pr"
+    }
+  },
+  "next_agent": {
+    "agent": "main:shipping-pr",
+    "after": "pr_gate",
+    "at": "2026-12-19T17:51:04Z"
+  },
+  "flags": {
+    "CHECKS_PASSED": {
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-19T17:50:58Z"
+    },
+    "BUILD_PASSED": {
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-19T17:50:58Z"
+    },
+    "CODE_REVIEW_PASSED": {
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-19T17:50:58Z"
+    },
+    "UNIT_TESTS_PASSED": {
+      "status": "pass",
+      "reason": "49/49 passed",
+      "at": "2026-12-19T17:50:58Z"
+    },
+    "API_TESTS_PASSED": {
+      "status": "pass",
+      "reason": "26/26 passed",
+      "at": "2026-12-19T17:50:58Z"
+    },
+    "E2E_PASSED": {
+      "status": "pass",
+      "reason": "10/10 passed",
+      "at": "2026-12-19T17:50:58Z"
+    },
+    "TRACEABILITY_PASSED": {
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-19T17:50:58Z"
+    },
+    "AUDITS_PASSED": {
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-19T17:50:58Z"
+    },
+    "FIGMA_CHECK_PASSED": {
+      "status": "na",
+      "reason": "no Figma link",
+      "at": "2026-12-19T17:50:58Z"
+    },
+    "PR_REVIEW_PASSED": {
+      "status": "pending",
+      "reason": "the opened PR has not been reviewed yet",
+      "at": "2026-12-19T17:50:58Z"
+    },
+    "DOCS_PUBLISHED": {
+      "status": "pending",
+      "reason": "docs not published",
+      "at": "2026-12-19T17:50:58Z"
+    }
+  },
+  "waivers": [],
+  "signoffs": [],
+  "approvals": {
+    "plan-approval": {
+      "source": "user-prompt",
+      "note": "SUGGESTIONS: LAB-1 apply BR-013 role matrix on the three stubs (Researcher denied on PATCH /tickets); profiles.user_id text 'U-01' plus auth_user_id uuid unique; policy via DO-block guard, no DROP; REVOKE ALL from anon/authenticated then GRANT SELECT to authenticated; allowed roles get 501 NOT_IMPLE",
+      "at": "2026-12-19T09:37:16+00:00",
+      "input_keys": [
+        "cwd",
+        "hook_event_name",
+        "permission_mode",
+        "prompt",
+        "prompt_id",
+        "scratchpad_dir",
+        "session_id",
+        "transcript_path"
+      ]
+    },
+    "APPLY": {
+      "source": "user-prompt",
+      "note": "SDLC_HEADLESS=1 claude -p \"//sdlc --resume LAB-2 APPROVED LAB-2. The migration is already applied; do not re-apply it.\"\n\nYes go with recommended",
+      "at": "2026-12-19T17:25:00+00:00",
+      "input_keys": [
+        "cwd",
+        "hook_event_name",
+        "permission_mode",
+        "prompt",
+        "prompt_id",
+        "scratchpad_dir",
+        "session_id",
+        "transcript_path"
+      ]
+    },
+    "pr-gate": {
+      "source": "user-prompt",
+      "note": "SDLC_HEADLESS=1 claude -p \"//sdlc --resume LAB-2 APPROVED LAB-2\"",
+      "at": "2026-12-19T17:50:32+00:00",
+      "input_keys": [
+        "cwd",
+        "hook_event_name",
+        "permission_mode",
+        "prompt",
+        "prompt_id",
+        "scratchpad_dir",
+        "session_id",
+        "transcript_path"
+      ]
+    }
+  },
+  "deviations": [],
+  "decisions": []
+}

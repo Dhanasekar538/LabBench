@@ -1,0 +1,23 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    {
+      "id": "74b1cce5",
+      "severity": "P3",
+      "file": "frontend/src/app/(private)/equipment/page.tsx",
+      "line": 34,
+      "claim": "The page calls listEquipment with no error handling. listEquipment throws on a database error, so a failed read shows the generic Next.js error page instead of a message the user can act on. The API route catches the same error and returns INTERNAL_ERROR, so the two callers behave differently.",
+      "evidence": "  const equipment = await listEquipment(filters);",
+      "fix": "Add frontend/src/app/(private)/equipment/error.tsx with a short role=\"alert\" message and a retry button. Or wrap the call in try/catch and show an inline error state.",
+      "_from": "review-quality"
+    }
+  ],
+  "blocking_open": 0,
+  "p0": 0,
+  "p1": 0,
+  "p2": 0,
+  "p3": 1,
+  "code_hash": "41e0b8bda09108b9e4d11de71da09bedf7c25487843de6e845c9999942475bb1",
+  "dropped_without_evidence": 0,
+  "dropped_findings": []
+}
