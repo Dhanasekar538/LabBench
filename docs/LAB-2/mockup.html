@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-2 Equipment catalog mockup</title>
+<style>
+:root{--bg:#f6f7f9;--surface:#fff;--text:#1a202c;--muted:#4a5568;--border:#cbd5e0;--primary:#1d4ed8;--ok-bg:#e6f4ea;--ok:#14532d;--oos-bg:#fdecea;--oos:#7f1d1d;--cert-bg:#fff4d6;--cert:#6b4500;--r:6px}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.4}
+.proto{background:#2d3748;color:#fff;padding:8px 16px;font-size:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.proto button{background:#4a5568;color:#fff;border:1px solid #a0aec0;border-radius:var(--r);padding:4px 10px;cursor:pointer}
+.proto button[aria-pressed=true]{background:#fff;color:#1a202c;font-weight:600}
+header.app{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+header.app strong{font-size:18px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:8px 0 16px}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.filters{display:grid;grid-template-columns:1fr;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px;margin-bottom:16px}
+.filters label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.filters select,.filters input{width:100%;padding:8px;border:1px solid #718096;border-radius:var(--r);font-size:16px;background:#fff;color:var(--text)}
+.filters .clear{align-self:end}
+button.btn{padding:9px 14px;border:1px solid var(--primary);background:var(--primary);color:#fff;border-radius:var(--r);font-size:16px;cursor:pointer}
+button.btn.sec{background:#fff;color:var(--primary)}
+ul.list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:12px}
+li.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px}
+li.card h2{font-size:18px;margin:0 0 4px}
+.meta{margin:0;color:var(--muted);font-size:14px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.badge{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid currentColor}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.oos{background:var(--oos-bg);color:var(--oos)}
+.badge.cert{background:var(--cert-bg);color:var(--cert)}
+.cost{font-weight:600;margin-top:8px}
+.state{display:none}.state.on{display:block}
+.empty,.error{background:var(--surface);border:1px dashed #718096;border-radius:var(--r);padding:32px 16px;text-align:center}
+.error{border:1px solid var(--oos);color:var(--oos)}
+.skel{background:linear-gradient(90deg,#e2e8f0,#edf2f7,#e2e8f0);background-size:200% 100%;animation:sh 1.4s infinite;border-radius:var(--r);height:112px}
+@keyframes sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.skel{animation:none}}
+.note{font-size:13px;color:var(--muted);margin-top:24px}
+@media (min-width:768px){.filters{grid-template-columns:1fr 1fr 2fr auto}ul.list{grid-template-columns:1fr 1fr}}
+@media (min-width:1280px){ul.list{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="proto" role="group" aria-label="Mockup state switcher (not part of the app)">
+  <span>Page state:</span>
+  <button type="button" data-s="default" aria-pressed="true">Default (8 items)</button>
+  <button type="button" data-s="loading" aria-pressed="false">Loading</button>
+  <button type="button" data-s="empty" aria-pressed="false">Empty</button>
+  <button type="button" data-s="error" aria-pressed="false">Error</button>
+</div>
+<header class="app"><strong>LabBench</strong><span>Signed in as researcher@labbench.test</span></header>
+<main>
+  <h1>Equipment</h1>
+  <form class="filters" id="filters" role="search" aria-label="Filter equipment" onsubmit="return false">
+    <div><label for="f-cat">Category</label>
+      <select id="f-cat"><option value="">All</option><option>Imaging</option><option>Chromatography</option><option>Spectrometry</option><option>Sample Prep</option><option>Fabrication</option></select></div>
+    <div><label for="f-status">Status</label>
+      <select id="f-status"><option value="">All</option><option>Available</option><option>Out of Service</option></select></div>
+    <div><label for="f-q">Search by name</label>
+      <input id="f-q" type="search" placeholder="e.g. laser" autocomplete="off"></div>
+    <button type="button" class="btn sec clear" id="clear-top">Clear filters</button>
+  </form>
+  <p class="meta" id="url" aria-live="polite">URL: /equipment</p>
+
+  <section class="state on" id="s-default" aria-label="Equipment results">
+    <ul class="list" id="list" aria-label="Equipment list"></ul>
+  </section>
+
+  <section class="state" id="s-loading" aria-label="Loading equipment" aria-busy="true">
+    <p role="status">Loading equipment...</p>
+    <ul class="list"><li class="skel"></li><li class="skel"></li><li class="skel"></li><li class="skel"></li><li class="skel"></li><li class="skel"></li></ul>
+  </section>
+
+  <section class="state" id="s-empty">
+    <div class="empty" role="status">
+      <p><strong>No equipment matches your filters</strong></p>
+      <button type="button" class="btn" id="clear-empty">Clear filters</button>
+    </div>
+  </section>
+
+  <section class="state" id="s-error">
+    <div class="error" role="alert">
+      <p><strong>Equipment could not be loaded.</strong></p>
+      <p>Something went wrong. Try again.</p>
+      <button type="button" class="btn sec" id="retry">Retry</button>
+    </div>
+  </section>
+
+  <p class="note">Mockup notes: synthetic seed data (E-101..E-402). Filters combine with AND; search is a case-insensitive name substring (plan assumption). Credits are per 30 min. Status and certification are shown as text badges, never colour alone (NFR-011). The error state wording is a proposal; the package does not state it. Try: Imaging + "laser" gives the empty state.</p>
+</main>
+<script>
+var DATA=[
+["E-101","Confocal Microscope","Imaging","Room B12",6,true,"Available"],
+["E-102","Fluorescence Microscope","Imaging","Room B12",3,false,"Available"],
+["E-201","HPLC System","Chromatography","Room C03",4,true,"Available"],
+["E-202","Mass Spectrometer","Spectrometry","Room C05",10,true,"Available"],
+["E-301","Ultracentrifuge","Sample Prep","Room A01",1,false,"Available"],
+["E-302","PCR Thermocycler","Sample Prep","Room A02",2,false,"Out of Service"],
+["E-401","3D Printer","Fabrication","Workshop W01",1,false,"Available"],
+["E-402","Laser Cutter","Fabrication","Workshop W01",2,true,"Available"]];
+var $=function(i){return document.getElementById(i)};
+var forced=null;
+function show(s){["default","loading","empty","error"].forEach(function(n){$("s-"+n).classList.toggle("on",n===s)});
+ document.querySelectorAll(".proto button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.s===(forced||s)))})}
+function render(){
+ var c=$("f-cat").value,st=$("f-status").value,q=$("f-q").value.trim().toLowerCase();
+ var p=[];if(c)p.push("category="+encodeURIComponent(c));if(st)p.push("status="+encodeURIComponent(st));if(q)p.push("q="+encodeURIComponent(q));
+ $("url").textContent="URL: /equipment"+(p.length?"?"+p.join("&"):"");
+ var rows=DATA.filter(function(r){return(!c||r[2]===c)&&(!st||r[6]===st)&&(!q||r[1].toLowerCase().indexOf(q)>-1)});
+ $("list").innerHTML=rows.map(function(r){return '<li class="card"><h2>'+r[1]+'</h2><p class="meta">'+r[2]+' &middot; '+r[3]+'</p><p class="cost">'+r[4]+' credits per 30 min</p><div class="badges"><span class="badge '+(r[6]==="Available"?"ok":"oos")+'">Status: '+r[6]+'</span>'+(r[5]?'<span class="badge cert">Certification required</span>':'')+'</div></li>'}).join("");
+ if(!forced)show(rows.length?"default":"empty");
+}
+function clearAll(){forced=null;$("f-cat").value="";$("f-status").value="";$("f-q").value="";render()}
+document.querySelectorAll(".proto button").forEach(function(b){b.onclick=function(){
+ if(b.dataset.s==="default"){forced=null;render();show(document.querySelectorAll("#list li").length?"default":"empty")}
+ else if(b.dataset.s==="empty"){forced="empty";show("empty")}
+ else{forced=b.dataset.s;show(b.dataset.s)}}});
+["f-cat","f-status"].forEach(function(i){$(i).onchange=function(){forced=null;render()}});
+$("f-q").oninput=function(){forced=null;render()};
+$("clear-top").onclick=clearAll;$("clear-empty").onclick=clearAll;$("retry").onclick=clearAll;
+render();
+</script>
+</body>
+</html>

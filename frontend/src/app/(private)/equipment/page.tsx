@@ -1,18 +1,34 @@
-export default function EquipmentPage() {
+import { EquipmentList } from "@/components/equipment";
+import { equipmentQuerySchema, type EquipmentQuery } from "@/utils/equipment-query";
+import { listEquipment } from "@/utils/equipment-service";
+
+type SearchParams = Record<string, string | string[] | undefined>;
+
+function firstValue(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+export default async function EquipmentPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  const raw = await searchParams;
+  // Keep every valid field and drop only the invalid ones, so the list
+  // matches the URL as far as it is valid.
+  const filters: EquipmentQuery = {};
+  for (const key of ["category", "status", "q"] as const) {
+    const field = equipmentQuerySchema.shape[key].safeParse(firstValue(raw[key]));
+    if (field.success && field.data !== undefined) {
+      Object.assign(filters, { [key]: field.data });
+    }
+  }
+  const equipment = await listEquipment(filters);
+
   return (
     <main className="app-main">
       <h1 style={{ marginTop: 0 }}>Equipment</h1>
-      <div
-        role="status"
-        style={{
-          padding: 24,
-          border: "2px dashed #c3ccd8",
-          borderRadius: 8,
-          color: "#4b5a6e",
-        }}
-      >
-        Equipment list arrives in a later story. This page is a guarded shell only.
-      </div>
+      <EquipmentList equipment={equipment} filters={filters} />
     </main>
   );
 }

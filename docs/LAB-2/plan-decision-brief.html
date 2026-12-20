@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-2: Browse the equipment catalog, plan decision</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1f2937;--muted:#5b6472;--line:#e3e6eb;--accent:#3b5bdb;--accent-soft:#eef4ff;
+  --ok:#1a7f37;--ok-soft:#e6f4ea;--warn:#9a6700;--warn-soft:#fff4e5;--bad:#cf222e;--bad-soft:#fdecee;--radius:12px}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a21;--fg:#e8eaed;--muted:#9aa3af;--line:#2a2f3a;
+  --accent:#8ea2ff;--accent-soft:#1d2440;--ok-soft:#13261a;--warn-soft:#2b2210;--bad-soft:#2d1518}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg)}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 64px}
+header.hero{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:var(--radius);padding:24px 28px}
+.eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.2;margin:0 0 12px}
+h2{font-size:clamp(20px,2.6vw,28px);line-height:1.3;margin:0 0 12px}
+h3{font-size:17px;margin:0 0 8px}
+.decision{font-size:19px;margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.chip{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--fg);border:1px solid var(--line)}
+.chip.wait{background:var(--warn-soft)}
+.reply{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.reply div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.reply code{font-weight:700}
+nav.toc{position:sticky;top:0;z-index:2;background:var(--bg);padding:12px 0;margin:8px 0;display:flex;gap:6px;flex-wrap:wrap}
+nav.toc a{font-size:14px;color:var(--fg);text-decoration:none;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--accent);outline:none}
+section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 26px;margin:16px 0;scroll-margin-top:64px}
+.lead{color:var(--muted);margin-top:-4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+tr.chosen td:first-child{font-weight:700}
+tr.chosen td:first-child::after{content:" (chosen)";color:var(--ok);font-weight:600}
+.table-scroll{overflow-x:auto}
+[data-status]{border-left:4px solid var(--line)}
+[data-status=confirmed],[data-status=tested]{border-left-color:var(--ok)}
+[data-status=proposed],[data-status=inference]{border-left-color:var(--warn)}
+[data-status=assumption],[data-status=unknown]{border-left-color:var(--bad)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px}
+.pill.confirmed,.pill.tested{background:var(--ok-soft);color:var(--ok)}
+.pill.proposed,.pill.inference{background:var(--warn-soft);color:var(--warn)}
+.pill.assumption,.pill.unknown{background:var(--bad-soft);color:var(--bad)}
+figure.diagram-card{margin:18px 0 0;border:1px solid var(--line);border-radius:10px;background:#fff;padding:14px;overflow-x:auto}
+figure.diagram-card svg{display:block;min-width:560px;margin:0 auto}
+figcaption{font-weight:600;color:#1f2937;margin-bottom:8px}
+figcaption span{display:block;font-weight:400;font-size:14px;color:#5b6472}
+.scroll-hint{display:none;font-size:13px;color:var(--muted)}
+ul.risks{list-style:none;padding:0;margin:0}
+ul.risks li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--bg)}
+.sev{font-size:12px;font-weight:700;margin-right:6px}
+ol.steps{padding-left:20px}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
+@media (max-width:680px){.wrap{padding:12px 10px 40px}header.hero,section{padding:18px 16px;scroll-margin-top:112px}.scroll-hint{display:block}}
+@media print{nav.toc{display:none}body{background:#fff}section,header.hero{break-inside:avoid;border-color:#ccc}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero" id="decision">
+  <p class="eyebrow">LAB-2 · Plan decision</p>
+  <h1>Researchers can browse, filter and search the equipment catalog</h1>
+  <p class="decision">Approve building the /equipment page and GET /equipment with server-side filtering, including the new equipment table, read policy, grant and seed rows that LAB-2 owns, and record THARUN's sign-off on those new database permissions.</p>
+  <ul class="chips">
+    <li class="chip wait">Awaiting your decision</li>
+    <li class="chip">AC-005, AC-006, AC-007, AC-008 covered</li>
+    <li class="chip">Tiers: unit · api · e2e</li><li class="chip wait">THARUN sign-off on new permissions</li>
+  </ul>
+  <div class="reply">
+    <div><code>APPROVED</code><br>Build it as planned.</div>
+    <div><code>SUGGESTIONS: …</code><br>Change the plan first.</div>
+    <div><code>REJECTED</code><br>Stop this run.</div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#problem">Problem</a><a href="#plan">Plan</a><a href="#tradeoffs">Trade-offs</a>
+  <a href="#evidence">Evidence</a><a href="#risks">Risks</a><a href="#next">Next</a>
+</nav>
+
+<section id="problem">
+  <h2>Problem and outcome</h2>
+  <p class="lead">Who is affected, what they cannot do today, and what changes for them.</p>
+  <div class="grid2">
+    <div class="card"><h3>Today</h3><p>/equipment is only an empty shell from LAB-1. There is no equipment table, no seed data and no list endpoint, so a researcher cannot find an instrument.</p></div>
+    <div class="card"><h3>After this change</h3><p>A signed-in user sees the eight seeded instruments with name, category, location, credits per 30 min, status badge and "Certification required" badge (AC-005). Category filter shows only E-101 and E-102 for Imaging (AC-006). The API filters by status and name (AC-007). No match shows "No equipment matches your filters" and a "Clear filters" button (AC-008).</p></div>
+  </div>
+</section>
+
+<section id="plan">
+  <h2>Plan</h2>
+  <p>Server-side filtering (Option A). The /equipment server page and <code>GET /equipment</code> call one service function, so filter logic exists once. Filters live in the URL as <code>?category=&amp;status=&amp;q=</code>. Depends on LAB-1 for scaffold, Supabase client, session and envelope helper.</p>
+  <h3>Facts to confirm before APPROVED</h3>
+  <table><tr><th>Fact</th><th>Value</th><th>Reason</th></tr>
+  <tr><td>has_ui</td><td>true</td><td>The /equipment page, filter bar, badges and empty state.</td></tr>
+  <tr><td>has_schema</td><td>true</td><td>New <code>equipment</code> table, RLS select policy and seed rows. LAB-1 does not create them.</td></tr>
+  <tr><td>has_phi</td><td>false</td><td>Synthetic equipment data only, so no HIPAA audit and no PHI scan.</td></tr>
+  <tr><td>has_figma</td><td>false</td><td>No Figma link on the ticket, so no design-fidelity check.</td></tr></table>
+  <h3>Decisions for the approver</h3>
+  <ul>
+  <li><strong>Ownership.</strong> LAB-2 owns the equipment table, the RLS select policy, the grant and the seed rows E-101..E-402. LAB-1 ships only <code>profiles</code> and the /equipment shell. The earlier brainstorm assumed otherwise; the plan corrects it.</li>
+  <li><strong>THARUN sign-off.</strong> The select policy for authenticated users and the grant on <code>equipment</code> are new database permissions. CLAUDE.md requires THARUN's sign-off, answered as part of this plan approval.</li>
+  <li><strong>Split rule.</strong> CLAUDE.md splits a story that adds a table, permissions and screens together. The plan keeps one story with the migration as the first task, because the table is tiny and read-only and the screen is unusable without it. If you want a split, reply SUGGESTIONS and the migration becomes its own story before LAB-2.</li></ul>
+  <h3>Steps</h3>
+  <ol class="steps">
+  <li>Migration <code>supabase/migrations/20261219000000_us002_equipment.sql</code>: table, RLS, select policy, grant, eight seed rows. Additive only; dry run read first.</li>
+  <li><code>frontend/src/types/equipment-type.ts</code>: Equipment type.</li>
+  <li><code>frontend/src/utils/equipment-query.ts</code>: zod query schema, category and status lists.</li>
+  <li><code>frontend/src/utils/equipment-service.ts</code>: <code>listEquipment</code> with AND filters and escaped name search.</li>
+  <li><code>frontend/src/app/api/equipment/route.ts</code>: GET handler, 401 and 400 envelopes, X-Request-Id.</li>
+  <li><code>frontend/src/components/ui/badge.tsx</code>: text badge so state is never colour alone.</li>
+  <li><code>frontend/src/components/equipment/index.tsx</code>: filter bar, list, empty state, URL updates (search debounced about 300 ms, Enter applies).</li>
+  <li><code>frontend/src/app/(private)/equipment/page.tsx</code>: server page reading searchParams.</li>
+  <li>Tests: <code>frontend/tests/unit/equipment-query.test.ts</code>, <code>frontend/tests/api/equipment.test.ts</code>, <code>frontend/playwright_tests/e2e/equipment.spec.ts</code>, titles tagged [TC-nnn][AC-nnn].</li></ol>
+  <p class="scroll-hint">Swipe diagrams sideways to see all of them →</p>
+  <figure class="diagram-card" id="fig-flow"><figcaption>Flow<span>What happens, step by step.</span></figcaption>
+    <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plan flow diagram" data-diagram="flow" viewBox="0 0 572 1722" width="100%" style="max-width:572px;height:auto">
+<title>Plan flow diagram</title>
+<defs><marker id="arrow-flow" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3B5BDB"/></marker></defs>
+<line data-edge="A-B" x1="286.0" y1="85.0" x2="286.0" y2="168.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="B-C" x1="286.0" y1="240.0" x2="286.0" y2="323.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="C-D" x1="286.0" y1="377.0" x2="286.0" y2="460.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="D-E" x1="286.0" y1="532.0" x2="286.0" y2="615.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="E-F" x1="286.0" y1="669.0" x2="286.0" y2="761.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="F-G" x1="286.0" y1="815.0" x2="286.0" y2="912.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="G-H" x1="286.0" y1="956.0" x2="286.0" y2="1044.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="H-I" x1="286.0" y1="1116.0" x2="286.0" y2="1199.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="I-J" x1="286.0" y1="1253.0" x2="286.0" y2="1350.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="J-K" x1="286.0" y1="1394.0" x2="286.0" y2="1480.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="K-L" x1="257.9" y1="1549.0" x2="173.9" y2="1642.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<text x="221.9" y="1591.5" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">yes</text>
+<line data-edge="K-M" x1="316.8" y1="1548.4" x2="406.6" y2="1637.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<text x="367.7" y="1588.7" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">no</text>
+<g data-node="A"><rect x="164.0" y="31.0" width="244" height="54" rx="22" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="286.0" y="53.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="286.0" dy="0">Researcher opens equipment</tspan><tspan x="286.0" dy="18">catalog</tspan></text></g>
+<g data-node="B"><rect x="160.0" y="168.0" width="252" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="286.0" y="190.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="286.0" dy="0">Add migration for equipment</tspan><tspan x="286.0" dy="18">table, read policy and seed</tspan><tspan x="286.0" dy="18">rows</tspan></text></g>
+<g data-node="C"><rect x="184.0" y="323.0" width="204" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="286.0" y="345.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="286.0" dy="0">Add Equipment type in</tspan><tspan x="286.0" dy="18">equipment-type.ts</tspan></text></g>
+<g data-node="D"><rect x="164.0" y="460.0" width="244" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="286.0" y="482.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="286.0" dy="0">Add equipment-query.ts zod</tspan><tspan x="286.0" dy="18">schema, category list and</tspan><tspan x="286.0" dy="18">status list</tspan></text></g>
+<g data-node="E"><rect x="172.0" y="615.0" width="228" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="286.0" y="637.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="286.0" dy="0">Add equipment-service.ts</tspan><tspan x="286.0" dy="18">listEquipment filters</tspan></text></g>
+<g data-node="F"><rect x="172.0" y="761.0" width="228" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="286.0" y="783.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="286.0" dy="0">Add GET /equipment route</tspan><tspan x="286.0" dy="18">returning envelope</tspan></text></g>
+<g data-node="G"><rect x="160.0" y="912.0" width="252" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="286.0" y="938.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="286.0" dy="0">Add text badge in badge.tsx</tspan></text></g>
+<g data-node="H"><rect x="156.0" y="1044.0" width="260" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="286.0" y="1066.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="286.0" dy="0">Add equipment component with</tspan><tspan x="286.0" dy="18">filter bar, list and empty</tspan><tspan x="286.0" dy="18">state</tspan></text></g>
+<g data-node="I"><rect x="152.0" y="1199.0" width="268" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="286.0" y="1221.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="286.0" dy="0">Modify equipment page to read</tspan><tspan x="286.0" dy="18">search params</tspan></text></g>
+<g data-node="J"><rect x="176.0" y="1350.0" width="220" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="286.0" y="1376.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="286.0" dy="0">Add tests for equipment</tspan></text></g>
+<g data-node="K"><polygon points="286.0,1480.0 439.0,1518.0 286.0,1556.0 133.0,1518.0" fill="#FFF4E5" stroke="#3B5BDB" stroke-width="1.6"/><text x="286.0" y="1513.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="286.0" dy="0">Did the migration dry run read</tspan><tspan x="286.0" dy="18">clean?</tspan></text></g>
+<g data-node="L"><rect x="20.0" y="1642.0" width="268" height="44" rx="22" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="154.0" y="1668.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="154.0" dy="0">Apply migration and run tests</tspan></text></g>
+<g data-node="M"><rect x="316.0" y="1637.0" width="236" height="54" rx="22" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="434.0" y="1659.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="434.0" dy="0">Fix migration and dry run</tspan><tspan x="434.0" dy="18">again</tspan></text></g>
+</svg>
+</figure>
+  <figure class="diagram-card" id="fig-sequence"><figcaption>Sequence<span>Who talks to whom on the main path.</span></figcaption>
+    <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sequence diagram" data-diagram="sequence" viewBox="0 0 850 386" width="100%" style="max-width:850px;height:auto">
+<title>Sequence diagram</title>
+<defs><marker id="arrow-sequence" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3B5BDB"/></marker></defs>
+<line x1="85.0" y1="64.0" x2="85.0" y2="376.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="U"><rect x="20.0" y="20" width="130" height="44" rx="22" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="85.0" y="46.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="85.0" dy="0">Researcher</tspan></text></g>
+<line x1="290.0" y1="64.0" x2="290.0" y2="376.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="P"><rect x="190.0" y="20" width="200" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="290.0" y="30.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="290.0" dy="0">frontend/src/app/</tspan><tspan x="290.0" dy="16">(private)/equipment/</tspan><tspan x="290.0" dy="16">page.tsx</tspan></text></g>
+<line x1="530.0" y1="64.0" x2="530.0" y2="376.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="S"><rect x="430.0" y="20" width="200" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="530.0" y="38.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="530.0" dy="0">frontend/src/utils/</tspan><tspan x="530.0" dy="16">equipment-service.ts</tspan></text></g>
+<line x1="750.0" y1="64.0" x2="750.0" y2="376.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="DB"><rect x="670.0" y="20" width="160" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="750.0" y="46.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="750.0" dy="0">equipment table</tspan></text></g>
+<line data-edge="U-P" x1="85.0" y1="100.0" x2="288.0" y2="100.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="186.5" y="93.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">1. Select category Imaging, search laser</text>
+<line data-edge="P-S" x1="290.0" y1="146.0" x2="528.0" y2="146.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="409.0" y="139.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">2. listEquipment (category, status, q)</text>
+<line data-edge="S-DB" x1="530.0" y1="192.0" x2="748.0" y2="192.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="639.0" y="185.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">3. select equipment columns filtered by category, status, name</text>
+<line data-edge="DB-S" x1="750.0" y1="238.0" x2="532.0" y2="238.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="641.0" y="231.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">4. matching equipment rows</text>
+<line data-edge="S-P" x1="530.0" y1="284.0" x2="292.0" y2="284.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="411.0" y="277.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">5. Equipment list</text>
+<line data-edge="P-U" x1="290.0" y1="330.0" x2="87.0" y2="330.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="188.5" y="323.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">6. Shows items or No equipment matches your filters</text>
+</svg>
+</figure>
+  <figure class="diagram-card" id="fig-component"><figcaption>Components<span>Files and routes by layer, and the tests that cover them.</span></figcaption>
+    <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Component architecture diagram" data-diagram="component" viewBox="0 0 1046 964" width="100%" style="max-width:1046px;height:auto">
+<title>Component architecture diagram</title>
+<defs><marker id="arrow-component" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3B5BDB"/></marker></defs>
+<rect x="10" y="87.0" width="1026.0" height="118.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="111.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">UI layer</text>
+<rect x="10" y="255.0" width="1026.0" height="118.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="279.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">API layer</text>
+<rect x="10" y="423.0" width="1026.0" height="118.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="447.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">Service layer</text>
+<rect x="10" y="591.0" width="1026.0" height="118.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="615.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">Database</text>
+<rect x="10" y="759.0" width="1026.0" height="118.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="783.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">Test coverage</text>
+<line data-edge="PAGE-LIST" x1="412.0" y1="159.0" x2="440.0" y2="159.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="LIST-BADGE" x1="668.0" y1="159.0" x2="696.0" y2="159.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="PAGE-SVC" x1="290.2" y1="186.0" x2="333.8" y2="468.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="ROUTE-SVC" x1="519.3" y1="354.0" x2="372.7" y2="468.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="SVC-QUERY" x1="436.0" y1="495.0" x2="464.0" y2="495.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="QUERY-TYPE" x1="652.0" y1="495.0" x2="680.0" y2="495.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="SVC-TABLE" x1="397.1" y1="522.0" x2="644.7" y2="635.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="MIG-TABLE" x1="600.0" y1="663.0" x2="628.0" y2="663.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<path data-edge="UNIT-QUERY" d="M294.0,858.0 L294.0,901.0 L972.0,901.0 L972.0,425.0 L558.0,425.0 L558.0,466.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="978.0" y="659.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<path data-edge="APIT-ROUTE" d="M526.0,858.0 L526.0,915.0 L986.0,915.0 L986.0,327.0 L690.0,327.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="762.0" y="911.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<path data-edge="E2E-PAGE" d="M924.0,831.0 L1000.0,831.0 L1000.0,61.0 L286.0,61.0 L286.0,130.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="1006.0" y="442.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<g data-node="PAGE"><rect x="160.0" y="132.0" width="252" height="54" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/><text x="286.0" y="154.5" text-anchor="middle" font-size="13" fill="#78350f" font-family="system-ui,sans-serif"><tspan x="286.0" dy="0">frontend/src/app/(private)/</tspan><tspan x="286.0" dy="18">equipment/page.tsx</tspan></text></g>
+<g data-node="LIST"><rect x="440.0" y="132.0" width="228" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="554.0" y="154.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="554.0" dy="0">frontend/src/components/</tspan><tspan x="554.0" dy="18">equipment/index.tsx</tspan></text></g>
+<g data-node="BADGE"><rect x="696.0" y="132.0" width="252" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="822.0" y="154.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="822.0" dy="0">frontend/src/components/ui/</tspan><tspan x="822.0" dy="18">badge.tsx</tspan></text></g>
+<g data-node="ROUTE"><rect x="420.0" y="300.0" width="268" height="54" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.6"/><text x="554.0" y="322.5" text-anchor="middle" font-size="13" fill="#3b0764" font-family="system-ui,sans-serif"><tspan x="554.0" dy="0">GET /equipment (frontend/src/</tspan><tspan x="554.0" dy="18">app/api/equipment/route.ts)</tspan></text></g>
+<g data-node="SVC"><rect x="240.0" y="468.0" width="196" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="338.0" y="490.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="338.0" dy="0">frontend/src/utils/</tspan><tspan x="338.0" dy="18">equipment-service.ts</tspan></text></g>
+<g data-node="QUERY"><rect x="464.0" y="468.0" width="188" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="558.0" y="490.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="558.0" dy="0">frontend/src/utils/</tspan><tspan x="558.0" dy="18">equipment-query.ts</tspan></text></g>
+<g data-node="TYPE"><rect x="680.0" y="468.0" width="188" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="774.0" y="490.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="774.0" dy="0">frontend/src/types/</tspan><tspan x="774.0" dy="18">equipment-type.ts</tspan></text></g>
+<g data-node="MIG"><rect x="324.0" y="627.0" width="276" height="72" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="462.0" y="649.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="462.0" dy="0">supabase/migrations/</tspan><tspan x="462.0" dy="18">20261219000000_us002_equipment</tspan><tspan x="462.0" dy="18">.sql</tspan></text></g>
+<g data-node="TABLE"><path d="M628.0,642.0 A78.0,7 0 0 1 784.0,642.0 L784.0,684.0 A78.0,7 0 0 1 628.0,684.0 Z" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.6"/><path d="M628.0,642.0 A78.0,7 0 0 0 784.0,642.0" fill="none" stroke="#9333ea" stroke-width="1.6"/><text x="706.0" y="667.5" text-anchor="middle" font-size="13" fill="#581c87" font-family="system-ui,sans-serif"><tspan x="706.0" dy="0">equipment table</tspan></text></g>
+<g data-node="UNIT"><rect x="184.0" y="804.0" width="220" height="54" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="294.0" y="826.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="294.0" dy="0">frontend/tests/unit/</tspan><tspan x="294.0" dy="18">equipment-query.test.ts</tspan></text></g>
+<g data-node="APIT"><rect x="432.0" y="804.0" width="188" height="54" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="526.0" y="826.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="526.0" dy="0">frontend/tests/api/</tspan><tspan x="526.0" dy="18">equipment.test.ts</tspan></text></g>
+<g data-node="E2E"><rect x="648.0" y="804.0" width="276" height="54" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="786.0" y="826.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="786.0" dy="0">frontend/playwright_tests/e2e/</tspan><tspan x="786.0" dy="18">equipment.spec.ts</tspan></text></g>
+</svg>
+</figure>
+  <figure class="diagram-card" id="fig-journey"><figcaption>User journey<span>What the user does, ending in the acceptance criteria.</span></figcaption>
+    <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="User journey diagram" data-diagram="journey" viewBox="0 0 556 1090" width="100%" style="max-width:556px;height:auto">
+<title>User journey diagram</title>
+<defs><marker id="arrow-journey" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3B5BDB"/></marker></defs>
+<line data-edge="Start-Step1" x1="278.0" y1="92.0" x2="278.0" y2="189.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="Step1-Step2" x1="278.0" y1="261.0" x2="278.0" y2="363.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="Step2-Step3" x1="278.0" y1="407.0" x2="278.0" y2="518.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="Step3-Branch" x1="278.0" y1="572.0" x2="278.0" y2="667.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="Branch-Shown" x1="314.1" y1="743.0" x2="404.4" y2="838.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<text x="365.2" y="786.5" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">Yes</text>
+<line data-edge="Branch-Empty" x1="249.5" y1="743.0" x2="185.0" y2="829.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<text x="223.2" y="782.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">No</text>
+<line data-edge="Shown-AC" x1="404.4" y1="892.0" x2="320.8" y2="980.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="Empty-AC" x1="185.0" y1="901.0" x2="244.2" y2="980.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<g data-node="Start"><rect x="156.0" y="38.0" width="244" height="54" rx="22" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="278.0" y="60.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="278.0" dy="0">Researcher opens equipment</tspan><tspan x="278.0" dy="18">catalog at /equipment</tspan></text></g>
+<g data-node="Step1"><rect x="152.0" y="189.0" width="252" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="278.0" y="211.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="278.0" dy="0">Sees eight items with name,</tspan><tspan x="278.0" dy="18">category, location, credits</tspan><tspan x="278.0" dy="18">and status badge</tspan></text></g>
+<g data-node="Step2"><rect x="164.0" y="363.0" width="228" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="278.0" y="389.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="278.0" dy="0">Selects category Imaging</tspan></text></g>
+<g data-node="Step3"><rect x="148.0" y="518.0" width="260" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="278.0" y="540.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="278.0" dy="0">Searches laser in the search</tspan><tspan x="278.0" dy="18">input</tspan></text></g>
+<g data-node="Branch"><polygon points="151.0,667.0 405.0,667.0 423.0,705.0 405.0,743.0 151.0,743.0 133.0,705.0" fill="#FFF4E5" stroke="#3B5BDB" stroke-width="1.6"/><text x="278.0" y="700.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="278.0" dy="0">Does any equipment match the</tspan><tspan x="278.0" dy="18">filters?</tspan></text></g>
+<g data-node="Empty"><rect x="20.0" y="829.0" width="276" height="72" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/><text x="158.0" y="851.5" text-anchor="middle" font-size="13" fill="#7f1d1d" font-family="system-ui,sans-serif"><tspan x="158.0" dy="0">Sees No equipment matches your</tspan><tspan x="158.0" dy="18">filters and a Clear filters</tspan><tspan x="158.0" dy="18">button</tspan></text></g>
+<g data-node="Shown"><rect x="324.0" y="838.0" width="212" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="430.0" y="860.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="430.0" dy="0">Sees only the matching</tspan><tspan x="430.0" dy="18">equipment</tspan></text></g>
+<g data-node="AC"><rect x="144.0" y="980.0" width="268" height="90" rx="22" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="278.0" y="1002.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="278.0" dy="0">AC verified: AC-005 eight</tspan><tspan x="278.0" dy="18">items, AC-006 Imaging filter,</tspan><tspan x="278.0" dy="18">AC-007 status and search,</tspan><tspan x="278.0" dy="18">AC-008 empty state</tspan></text></g>
+</svg>
+</figure>
+</section>
+
+<section id="tradeoffs">
+  <h2>Trade-offs</h2>
+  <p class="lead">The option chosen and the ones rejected, with the reason.</p>
+  <div class="table-scroll"><table>
+    <tr><th>Option</th><th>Gains</th><th>Costs</th></tr>
+    <tr class="chosen"><td>A: server-side filtering, URL-driven page</td><td>Meets AC-007 at the API tier; one source of truth; scales past eight rows.</td><td>One request per filter change.</td></tr>
+    <tr><td>B: fetch all once, filter in the browser</td><td>Instant filtering, fewer requests.</td><td>AC-007 needs the API to filter, so logic is built twice or the API test does not hold.</td></tr>
+  </table></div>
+</section>
+
+<section id="evidence">
+  <h2>Evidence</h2>
+  <p class="lead">Each claim the plan relies on, with where it comes from.</p>
+  <div class="table-scroll"><table>
+    <tr><th>Claim</th><th>Status</th><th>Source</th></tr>
+    <tr data-status="confirmed"><td>LAB-1 creates only <code>profiles</code> and a /equipment shell, so LAB-2 owns the equipment table, policy and seed.</td><td><span class="pill confirmed">confirmed</span></td><td>LAB-1 brainstorm; plan.md Risks</td></tr>
+    <tr data-status="confirmed"><td>Four ACs (AC-005..AC-008) with test cases TC-005..TC-008.</td><td><span class="pill confirmed">confirmed</span></td><td>state.json context</td></tr>
+    <tr data-status="confirmed"><td>New RLS policy and grant need THARUN sign-off.</td><td><span class="pill confirmed">confirmed</span></td><td>CLAUDE.md, Decisions already made</td></tr>
+    <tr data-status="confirmed"><td>Table plus permissions plus screen in one story triggers the split rule.</td><td><span class="pill confirmed">confirmed</span></td><td>CLAUDE.md, Before each story</td></tr>
+    <tr data-status="inference"><td>Search is a case-insensitive substring on name; filters combine with AND.</td><td><span class="pill inference">inference</span></td><td>AC-007 and AC-008 wording</td></tr>
+    <tr data-status="assumption"><td>Any signed-in role may read equipment.</td><td><span class="pill assumption">assumption</span></td><td>The package states no restriction</td></tr>
+    <tr data-status="assumption"><td>An unknown category returns an empty list, not 400.</td><td><span class="pill assumption">assumption</span></td><td>Contract types category as a plain string</td></tr>
+    <tr data-status="proposed"><td>Eight seed rows E-101, E-102, E-201, E-202, E-301, E-302, E-401, E-402 come from the package equipment seed.</td><td><span class="pill proposed">proposed</span></td><td>plan.md Data / API changes</td></tr>
+    <tr data-status="unknown"><td>LAB-1 folder and helper names; paths in this plan may move.</td><td><span class="pill unknown">unknown</span></td><td>LAB-1 plan not yet written</td></tr>
+  </table></div>
+  <p class="lead">Statuses: confirmed, tested, proposed, inference, assumption, unknown.</p>
+</section>
+
+<section id="risks">
+  <h2>Risks</h2>
+  <ul class="risks"><li><span class="sev">P1</span>Split rule: one story adds table, permissions and screen. Mitigation: migration is its own first task; split into a prior story if you ask.</li>
+  <li><span class="sev">P1</span>Permissions need THARUN sign-off (select policy, grant). Mitigation: asked in this approval; no write policy is created.</li>
+  <li><span class="sev">P2</span>LAB-1 names unknown. Mitigation: task breakdown binds to the real LAB-1 names.</li>
+  <li><span class="sev">P2</span>Out of scope and not invented: next free slot, Lab Manager booking on behalf of a researcher.</li>
+  <li><span class="sev">P3</span>Debounced search timing in e2e. Mitigation: tests wait for the URL or use Enter; a timeout is re-run once.</li></ul>
+</section>
+
+<section id="next">
+  <h2>What happens next</h2>
+  <p>After approval: branch, task list, implementation, tests, checks, review, audits, then the pull request, which needs your approval again.</p>
+</section>
+
+<footer>Plan decision brief · generated by agent-sdlc from docs/LAB-2/plan.md</footer>
+</div>
+</body>
+</html>
