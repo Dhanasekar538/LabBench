@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-3 Equipment availability - mockup</title>
+<style>
+:root{--background:#f5f7fa;--foreground:#1a2433;--card:#fff;--border:#c9d2de;--muted:#4a5568;--free-bg:#ecfdf3;--free-fg:#05603a;--booked-bg:#e8eefc;--booked-fg:#1b3a8a;--past-bg:#eceff3;--past-fg:#4a5568;--una-bg:#fdecec;--una-fg:#8a1c1c;--focus:#f59e0b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--background);color:var(--foreground);line-height:1.5;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.app-header{padding:16px 24px;background:#1a2433;color:#fff}
+.app-main{padding:24px;max-width:1100px;margin:0 auto}
+.note{background:#fff8e1;border:1px solid #e0c36a;padding:12px 16px;border-radius:6px;margin-bottom:16px;font-size:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+.tabs button{border:1px solid var(--border);background:#fff;padding:8px 12px;border-radius:6px;cursor:pointer;font:inherit}
+.tabs button[aria-selected="true"]{background:#1a2433;color:#fff}
+.card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:20px}
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 16px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:16px}
+label{display:block;font-weight:600;font-size:14px}
+input[type=date]{padding:8px;border:1px solid var(--border);border-radius:6px;font:inherit}
+.banner{background:#b42318;color:#fff;padding:12px 16px;border-radius:6px;font-weight:600;margin-bottom:16px;display:flex;gap:8px;align-items:center}
+.alert{border:1px solid #b42318;background:#fdecec;color:#7a1212;padding:12px 16px;border-radius:6px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;margin:0 0 12px;padding:0;list-style:none}
+.grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:768px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1280px){.grid{grid-template-columns:repeat(4,1fr)}}
+.slot{border:2px solid;border-radius:6px;padding:8px 10px;min-height:64px;cursor:default}
+.slot .t{font-weight:700;font-size:14px}
+.slot .s{font-size:14px}
+.free{background:var(--free-bg);color:var(--free-fg);border-color:var(--free-fg)}
+.booked{background:var(--booked-bg);color:var(--booked-fg);border-color:var(--booked-fg);border-style:solid}
+.past{background:var(--past-bg);color:var(--past-fg);border-color:#9aa5b4;border-style:dashed}
+.unavailable{background:var(--una-bg);color:var(--una-fg);border-color:var(--una-fg);border-style:dotted}
+.skel{height:64px;border-radius:6px;background:linear-gradient(90deg,#e4e8ee,#f2f4f7,#e4e8ee);background-size:200% 100%;animation:sh 1.2s infinite}
+@media(prefers-reduced-motion:reduce){.skel{animation:none}}
+@keyframes sh{to{background-position:-200% 0}}
+.panel[hidden]{display:none}
+.meta{font-size:13px;color:var(--muted);margin-top:12px}
+</style>
+</head>
+<body>
+<header class="app-header"><strong>LabBench</strong> &middot; Equipment</header>
+<main class="app-main">
+<div class="note"><strong>Mockup, LAB-3.</strong> Synthetic data. Fixed clock 2026-03-02T08:00Z. Slots are not interactive in this story (selection is US-005). Link "Availability" is added to each equipment item. Role switch below only demonstrates server-side masking; real roles come from login.</div>
+<ul class="tabs" role="tablist" aria-label="Mockup states">
+<li><button role="tab" aria-selected="true" data-s="default">Default (U-02)</button></li>
+<li><button role="tab" aria-selected="false" data-s="manager">Lab Manager view</button></li>
+<li><button role="tab" aria-selected="false" data-s="oos">Out of Service (E-302)</button></li>
+<li><button role="tab" aria-selected="false" data-s="past">Past date</button></li>
+<li><button role="tab" aria-selected="false" data-s="loading">Loading</button></li>
+<li><button role="tab" aria-selected="false" data-s="window">Error: outside window</button></li>
+<li><button role="tab" aria-selected="false" data-s="error">Error: load failed</button></li>
+</ul>
+<section class="card">
+<h1 id="eq-name">Confocal Microscope (E-101)</h1>
+<p class="sub" id="sub">Availability for the day, 08:00 to 20:00 UTC, 30-minute slots.</p>
+<div class="controls">
+<div><label for="d">Date (UTC)</label><input id="d" type="date" value="2026-03-03"></div>
+<div class="sub" style="margin:0" id="viewer"></div>
+</div>
+<div id="banner" class="banner" role="alert" hidden><span aria-hidden="true">&#9888;</span><span>Out of Service</span><span style="font-weight:400">- this instrument cannot be booked right now.</span></div>
+<div id="alert" class="alert" role="alert" hidden></div>
+<div id="loading" hidden aria-busy="true"><p role="status">Loading availability...</p><div class="grid"></div></div>
+<div id="content">
+<ul class="legend" aria-label="Legend">
+<li><span aria-hidden="true">&#10003;</span> Free</li>
+<li><span aria-hidden="true">&#9679;</span> Booked</li>
+<li><span aria-hidden="true">&#8856;</span> Past</li>
+<li><span aria-hidden="true">&#10007;</span> Unavailable</li>
+</ul>
+<ul class="grid" id="grid" aria-label="Slots on 2026-03-03, all times UTC"></ul>
+<p class="meta" id="meta">All times are UTC.</p>
+</div>
+</section>
+</main>
+<script>
+var ICON={free:'\u2713',booked:'\u25CF',past:'\u2298',unavailable:'\u2717'};
+var LABEL={free:'Free',booked:'Booked',past:'Past',unavailable:'Unavailable'};
+function hm(i){var m=8*60+i*30;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+function build(cfg){var out=[];for(var i=0;i<24;i++){var st='free',by=null;
+ if(cfg.past)st='past';else if(cfg.oos)st='unavailable';
+ else{(cfg.bookings||[]).forEach(function(b){if(i>=b[0]&&i<b[1]){st='booked';by=b[2];}});}
+ out.push({i:i,st:st,by:by});}return out;}
+var B=[[4,8,'G-BIO'],[12,14,'You']];
+var BM=[[4,8,'G-BIO, Rina Shah'],[12,14,'G-CHEM, Tom Okafor']];
+var S={
+default:{name:'Confocal Microscope (E-101)',date:'2026-03-03',viewer:'Viewing as researcher U-02 (group G-CHEM)',bookings:B},
+manager:{name:'Confocal Microscope (E-101)',date:'2026-03-03',viewer:'Viewing as Lab Manager (booker names shown)',bookings:BM},
+oos:{name:'Plate Reader (E-302)',date:'2026-03-03',viewer:'Viewing as researcher U-02',oos:true},
+past:{name:'Confocal Microscope (E-101)',date:'2026-02-27',viewer:'Viewing as researcher U-02',past:true}
+};
+function render(key){
+ var c=S[key]||S.default;
+ ['banner','alert','loading','content'].forEach(function(id){document.getElementById(id).hidden=true;});
+ document.getElementById('eq-name').textContent=c.name;
+ document.getElementById('viewer').textContent=c.viewer||'';
+ if(c.date)document.getElementById('d').value=c.date;
+ if(key==='loading'){var l=document.getElementById('loading');l.hidden=false;var g=l.querySelector('.grid');g.innerHTML='';for(var k=0;k<12;k++){var d=document.createElement('div');d.className='skel';g.appendChild(d);}return;}
+ if(key==='window'){document.getElementById('d').value='2026-03-17';var a=document.getElementById('alert');a.hidden=false;a.innerHTML='<strong>Outside booking window.</strong> Availability can be viewed from today through 14 days ahead (UTC). Choose a date between 2026-03-02 and 2026-03-16.';return;}
+ if(key==='error'){var a2=document.getElementById('alert');a2.hidden=false;a2.innerHTML='<strong>Could not load availability.</strong> Something went wrong. <button type="button" onclick="render(\'default\')">Try again</button>';return;}
+ document.getElementById('content').hidden=false;
+ document.getElementById('banner').hidden=!c.oos;
+ var g=document.getElementById('grid');g.innerHTML='';g.setAttribute('aria-label','Slots on '+c.date+', all times UTC');
+ build(c).forEach(function(s){var li=document.createElement('li');li.className='slot '+s.st;
+  var range=hm(s.i)+' to '+hm(s.i+1);
+  var txt=s.st==='booked'?(s.by==='You'?'booked by You':'booked by group '+s.by):s.st==='unavailable'?'unavailable, Out of Service':s.st;
+  li.setAttribute('aria-label',range+', '+txt);
+  li.innerHTML='<div class="t">'+range+' UTC</div><div class="s"><span aria-hidden="true">'+ICON[s.st]+'</span> '+(s.st==='booked'?(s.by==='You'?'Booked by You':'Booked by '+(s.by.indexOf(',')>0?s.by:'group '+s.by)):LABEL[s.st])+'</div>';
+  g.appendChild(li);});
+ document.getElementById('meta').textContent=c.past?'All times are UTC. This date is in the past: no banner, no reason.':'All times are UTC.';
+}
+document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-selected','false');});b.setAttribute('aria-selected','true');render(b.dataset.s);});});
+render('default');
+</script>
+</body>
+</html>

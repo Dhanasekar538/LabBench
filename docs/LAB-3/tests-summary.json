@@ -1,0 +1,683 @@
+{
+  "e2e": {
+    "status": "ran",
+    "reason": "",
+    "total": 20,
+    "passed": 20,
+    "failed": 0,
+    "skipped": 0,
+    "tests": [
+      {
+        "name": "AC-001 signed-out visit to /equipment [TC-001][AC-001] signed-out visit to /equipment redirects to /login with no equipment data",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-002 sign in as U-01 [TC-002][AC-002][HTML-LOGIN-FORM] default state shows heading, labelled fields and button",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-002 sign in as U-01 [TC-002][AC-002] U-01 signs in, lands on /equipment, header shows Rina Shah and Researcher",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-002 sign in as U-01 [TC-002][AC-002][HTML-LOGIN-ERROR] invalid credentials show the generic alert",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-002 sign in as U-01 [TC-002][AC-002][HTML-LOGIN-VALIDATION] empty fields show both field messages",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-002 sign in as U-01 [TC-002][AC-002][HTML-LOGIN-VALIDATION] malformed e-mail shows the e-mail message only",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-002 sign in as U-01 [TC-002][AC-002] signed-in visit to /login redirects to /equipment",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-005 equipment list shows eight items [TC-005][AC-005] eight items with name, category, location, credits, status and certification badge",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-006 category filter [TC-006][AC-006] category Imaging shows only E-101 and E-102",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-008 empty state [TC-008][AC-008] Imaging plus search 'laser' shows empty state, Clear filters restores all eight",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-009 slot grid for a day [TC-009][AC-009] E-101 on 2026-03-03 shows 24 slots, 6 booked and 18 free, labelled UTC",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-010 booker identity masking [TC-010][AC-010] U-02 sees group code for others, You for own booking, and no other user's name",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-010 booker identity masking [TC-010][AC-010] Lab Manager U-04 sees booker names with the group code",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-010 booker identity masking [TC-010][AC-010] Lab Manager slot label does not call a person's name a group",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-011 Out of Service equipment [TC-011][AC-011] E-302 shows the red banner with its text and no slot is interactive",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-011 Out of Service equipment [TC-011][AC-011] a fully past date shows no Out of Service banner",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "NFR-011 accessibility [TC-011][AC-011] slot status is text plus icon, legend lists all four states",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "NFR-011 accessibility [TC-009][AC-009] date picker is reachable by keyboard and changes the day",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "NFR-011 accessibility [TC-009][AC-009] axe scan of the availability page",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "Navigation from the equipment list [TC-009][AC-009] equipment list item links to its availability page",
+        "status": "passed",
+        "flaky": false
+      }
+    ],
+    "entries": [
+      {
+        "name": "e2e",
+        "status": "ran",
+        "exit_code": 0,
+        "raw": "docs\\LAB-3\\.raw\\e2e.json",
+        "total": 20,
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "unit": {
+    "status": "ran",
+    "reason": "",
+    "total": 78,
+    "passed": 78,
+    "failed": 0,
+    "skipped": 0,
+    "tests": [
+      {
+        "name": "routes [TC-001][AC-001] login is /login and equipment is /equipment",
+        "status": "passed"
+      },
+      {
+        "name": "decideRole [TC-001][AC-001] missing role is unauthenticated (null and undefined)",
+        "status": "passed"
+      },
+      {
+        "name": "decideRole [TC-003][AC-003] Auditor is forbidden for mutating routes",
+        "status": "passed"
+      },
+      {
+        "name": "decideRole [TC-004][AC-004] Lab Technician is forbidden for POST /bookings roles",
+        "status": "passed"
+      },
+      {
+        "name": "decideRole [TC-002][AC-002] Researcher is allowed when in the allow list",
+        "status": "passed"
+      },
+      {
+        "name": "decideRole [TC-003][AC-003] empty allow list forbids everyone with a role",
+        "status": "passed"
+      },
+      {
+        "name": "api envelope [TC-003][AC-003] forbiddenRole returns 403 FORBIDDEN_ROLE envelope with X-Request-Id",
+        "status": "passed"
+      },
+      {
+        "name": "api envelope [TC-001][AC-001] unauthenticated returns 401 UNAUTHENTICATED envelope",
+        "status": "passed"
+      },
+      {
+        "name": "api envelope [TC-004][AC-004] notImplemented returns 501 NOT_IMPLEMENTED envelope",
+        "status": "passed"
+      },
+      {
+        "name": "api envelope [TC-003][AC-003] generated request id matches header and meta.requestId",
+        "status": "passed"
+      },
+      {
+        "name": "api envelope [TC-002][AC-002] successResponse wraps data with meta.requestId and header",
+        "status": "passed"
+      },
+      {
+        "name": "api envelope [TC-003][AC-003] errorResponse keeps custom details",
+        "status": "passed"
+      },
+      {
+        "name": "requireRole (mocked Supabase) [TC-001][AC-001] no session returns 401 response",
+        "status": "passed"
+      },
+      {
+        "name": "requireRole (mocked Supabase) [TC-003][AC-003] Auditor session returns 403 FORBIDDEN_ROLE",
+        "status": "passed"
+      },
+      {
+        "name": "requireRole (mocked Supabase) [TC-004][AC-004] Lab Technician session returns 403 for bookings",
+        "status": "passed"
+      },
+      {
+        "name": "requireRole (mocked Supabase) [TC-002][AC-002] Researcher session is allowed and returns user",
+        "status": "passed"
+      },
+      {
+        "name": "requireRole (mocked Supabase) [TC-001][AC-001] session without profile returns 401",
+        "status": "passed"
+      },
+      {
+        "name": "requireRole (mocked Supabase) [TC-001][AC-001] no profile row and no error still returns 401 UNAUTHENTICATED",
+        "status": "passed"
+      },
+      {
+        "name": "requireRole (mocked Supabase) [TC-003][AC-003] profiles query error returns 500 INTERNAL_ERROR with matching request id",
+        "status": "passed"
+      },
+      {
+        "name": "availability query validation [TC-012][AC-012] 2026-03-16 (14 days ahead) is inside the booking window",
+        "status": "passed"
+      },
+      {
+        "name": "availability query validation [TC-012][AC-012] 2026-03-17 (15 days ahead) is outside the booking window",
+        "status": "passed"
+      },
+      {
+        "name": "availability query validation [TC-012][AC-012] today and a past date are inside the window",
+        "status": "passed"
+      },
+      {
+        "name": "availability query validation [TC-012][AC-012] the window is judged by the UTC date, late in the day too",
+        "status": "passed"
+      },
+      {
+        "name": "availability query validation [TC-012][AC-012] a malformed date is not inside the window",
+        "status": "passed"
+      },
+      {
+        "name": "availability query validation [TC-012][AC-012] the schema accepts a real YYYY-MM-DD date",
+        "status": "passed"
+      },
+      {
+        "name": "availability query validation [TC-012][AC-012] the schema rejects missing, malformed and impossible dates",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-009][AC-009] returns 24 half-hour slots from 08:00 to 20:00 UTC",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-009][AC-009] two bookings (2 h and 1 h) give 6 booked and 18 free slots",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-009][AC-009] a booking ending exactly at a slot start does not book that slot",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-009][AC-009] a booking that partly overlaps a slot books it",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-009][AC-009] a day with no bookings has 24 free slots and no bookedBy",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-010][AC-010] other groups show the group code only, own booking shows You",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-010][AC-010] a researcher result contains no user id and no name",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-010][AC-010] Lab Manager and Auditor see the name with the group code, still no user id",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-010][AC-010] Lab Technician does not see names",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-010][AC-010] a manager viewing their own booking sees You",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-011][AC-011] Out of Service makes every non-past slot unavailable with the reason",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-011][AC-011] past wins over Out of Service",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-012][AC-012] a past date gives 24 past slots even with a booking",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-012][AC-012] a slot starting exactly at now is not past; the one before is",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-012][AC-012] on the current day, earlier slots are past and a booking in the past is not shown",
+        "status": "passed"
+      },
+      {
+        "name": "getAvailability [TC-009][AC-009] returns null for unknown equipment",
+        "status": "passed"
+      },
+      {
+        "name": "getAvailability [TC-009][AC-009] queries only Confirmed bookings and only needed columns",
+        "status": "passed"
+      },
+      {
+        "name": "getAvailability [TC-010][AC-010] a researcher causes no profile lookup and the result has no ids or names",
+        "status": "passed"
+      },
+      {
+        "name": "getAvailability [TC-010][AC-010] a Lab Manager gets display names from profiles",
+        "status": "passed"
+      },
+      {
+        "name": "getAvailability [TC-011][AC-011] Out of Service equipment returns the top-level reason and unavailable slots",
+        "status": "passed"
+      },
+      {
+        "name": "getAvailability [TC-012][AC-012] a fully past day for Out of Service equipment has no reason",
+        "status": "passed"
+      },
+      {
+        "name": "getAvailability [TC-009][AC-009] a database error is thrown, not hidden",
+        "status": "passed"
+      },
+      {
+        "name": "EquipmentList [TC-005][AC-005] renders name, category, location, credits per 30 min and status text",
+        "status": "passed"
+      },
+      {
+        "name": "EquipmentList [TC-005][AC-005] list has the accessible name 'Equipment list' and one item per equipment",
+        "status": "passed"
+      },
+      {
+        "name": "EquipmentList [TC-005][AC-005] shows 'Certification required' only where requiresCert is true",
+        "status": "passed"
+      },
+      {
+        "name": "EquipmentList [TC-005][AC-005] status is a text badge for Out of Service (not colour only)",
+        "status": "passed"
+      },
+      {
+        "name": "EquipmentList [TC-008][AC-008] empty list shows the exact empty message and a Clear filters button",
+        "status": "passed"
+      },
+      {
+        "name": "EquipmentList [TC-006][AC-006] category select offers Imaging and reflects the selected filter",
+        "status": "passed"
+      },
+      {
+        "name": "EquipmentList [TC-007][AC-007] status select offers Available and Out of Service",
+        "status": "passed"
+      },
+      {
+        "name": "equipmentQuerySchema [TC-006][AC-006] accepts category=Imaging and passes it through",
+        "status": "passed"
+      },
+      {
+        "name": "equipmentQuerySchema [TC-006][AC-006] empty category, status and q mean no filter",
+        "status": "passed"
+      },
+      {
+        "name": "equipmentQuerySchema [TC-005][AC-005] no params at all means no filter (all equipment)",
+        "status": "passed"
+      },
+      {
+        "name": "equipmentQuerySchema [TC-007][AC-007] accepts status=Out of Service",
+        "status": "passed"
+      },
+      {
+        "name": "equipmentQuerySchema [TC-007][AC-007] accepts status=Available",
+        "status": "passed"
+      },
+      {
+        "name": "equipmentQuerySchema [TC-007][AC-007] rejects an invalid status value",
+        "status": "passed"
+      },
+      {
+        "name": "equipmentQuerySchema [TC-007][AC-007] trims q and keeps the case as typed",
+        "status": "passed"
+      },
+      {
+        "name": "equipmentQuerySchema [TC-008][AC-008] whitespace-only q is treated as no filter",
+        "status": "passed"
+      },
+      {
+        "name": "equipmentQuerySchema [TC-008][AC-008] combines category=Imaging and q=laser",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-005][AC-005] reads the equipment table, orders by equipment_id ascending, no filters",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-005][AC-005] selects only the contract columns",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-005][AC-005] maps rows to camelCase fields with exact values",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-005][AC-005] returns an empty array when data is null",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-005][AC-005] throws when the database returns an error",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-006][AC-006] category filter is an exact eq on category",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-007][AC-007] status filter is an exact eq on status",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-007][AC-007] q uses a case-insensitive ilike on name wrapped in %",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-007][AC-007] q passes mixed-case text to ilike unchanged (matching is the DB's)",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-007][AC-007] escapes % in q so it matches literally",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-007][AC-007] escapes _ in q so it matches literally",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-007][AC-007] escapes backslash in q",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-008][AC-008] category and q are combined (AND) and an empty result is []",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-008][AC-008] category, status and q all apply together",
+        "status": "passed"
+      }
+    ],
+    "entries": [
+      {
+        "name": "unit_frontend",
+        "status": "ran",
+        "exit_code": 0,
+        "raw": "docs\\LAB-3\\.raw\\unit_frontend.json",
+        "total": 78,
+        "passed": 78,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "name": "unit_frontend_jest",
+        "status": "not_configured",
+        "reason": "tooling absent: jest_only"
+      },
+      {
+        "name": "unit_backend",
+        "status": "not_configured",
+        "reason": "tooling absent: pytest"
+      }
+    ]
+  },
+  "api": {
+    "status": "ran",
+    "reason": "",
+    "total": 48,
+    "passed": 48,
+    "failed": 0,
+    "skipped": 0,
+    "tests": [
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-009][AC-009] E-101 on 2026-03-03 has 24 slots 08:00-20:00 UTC, 6 booked and 18 free, exact times",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-009][AC-009] the slot ending exactly when a booking starts, and the one starting when it ends, are free",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-010][AC-010] researcher U-02 sees group code for BK-1001 and 'You' for own BK-1002, no user id or name in the body",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-010][AC-010] Lab Manager U-04 sees booker names and no user id",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-010][AC-010] Auditor U-06 sees booker names and no user id",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-011][AC-011] E-302 Out of Service: every slot is unavailable with reason EQUIPMENT_OUT_OF_SERVICE",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-012][AC-012] 2026-03-16 (last allowed day) returns 200",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-012][AC-012] 2026-03-17 returns 422 OUTSIDE_BOOKING_WINDOW",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-012][AC-012] 2026-02-27 returns 200 with all 24 slots past",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-012][AC-012] slot starting exactly at now (2026-03-02 08:00) is not past; 08:00 on E-202 is booked by BK-1009 for group G-CHEM",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-012][AC-012] slot starting exactly at now on a free instrument is free, not past",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-009][AC-009] signed out returns 401 UNAUTHENTICATED with envelope, even for an unknown id or bad date",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-009][AC-009] date '' returns 400 VALIDATION_ERROR",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-009][AC-009] date '?date=' returns 400 VALIDATION_ERROR",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-009][AC-009] date '?date=03-03-2026' returns 400 VALIDATION_ERROR",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-009][AC-009] date '?date=2026-3-3' returns 400 VALIDATION_ERROR",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-009][AC-009] date '?date=2026-02-30' returns 400 VALIDATION_ERROR",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-009][AC-009] date '?date=abc' returns 400 VALIDATION_ERROR",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-009][AC-009] unknown equipment returns 404 NOT_FOUND",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-009][AC-009] 200 response carries X-Request-Id equal to meta.requestId",
+        "status": "passed"
+      },
+      {
+        "name": "bookings table row security [TC-010][AC-010] a researcher reading bookings directly with their own session sees only their own rows (bookings_select_own)",
+        "status": "passed"
+      },
+      {
+        "name": "bookings table row security [TC-010][AC-010] an unauthenticated (anon) client reads no bookings",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment [TC-007][AC-007] status=Out of Service returns only E-302",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment [TC-007][AC-007] q=laser returns only E-402 (Laser Cutter), any case",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment [TC-007][AC-007] q=LASER returns only E-402 (Laser Cutter), any case",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment [TC-007][AC-007] q=Laser returns only E-402 (Laser Cutter), any case",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment [TC-005][AC-005] unfiltered returns all eight seed items with name, category, location, credits, cert flag and status",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment [TC-006][AC-006] category=Imaging returns only E-101 and E-102",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment [TC-008][AC-008] category=Imaging with q=laser returns an empty list",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment [TC-005][AC-005] response carries X-Request-Id equal to meta.requestId",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment [TC-005][AC-005] body exposes no user ids or names",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment [TC-005][AC-005] no session returns 401 UNAUTHENTICATED envelope",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment [TC-007][AC-007] invalid status returns 400 VALIDATION_ERROR envelope",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] Researcher POST /api/bookings -> 501 NOT_IMPLEMENTED, X-Request-Id matches meta.requestId, no row written",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] Lab Manager POST /api/bookings -> 501 NOT_IMPLEMENTED, X-Request-Id matches meta.requestId, no row written",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-004][AC-004] Lab Technician POST /api/bookings -> 403 FORBIDDEN_ROLE, X-Request-Id matches meta.requestId, no row written",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] Auditor POST /api/bookings -> 403 FORBIDDEN_ROLE, X-Request-Id matches meta.requestId, no row written",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] no session POST /api/bookings -> 401 UNAUTHENTICATED, X-Request-Id matches meta.requestId",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] Researcher POST /api/equipment/{id}/faults -> 501 NOT_IMPLEMENTED, X-Request-Id matches meta.requestId, no row written",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] Lab Manager POST /api/equipment/{id}/faults -> 501 NOT_IMPLEMENTED, X-Request-Id matches meta.requestId, no row written",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] Lab Technician POST /api/equipment/{id}/faults -> 501 NOT_IMPLEMENTED, X-Request-Id matches meta.requestId, no row written",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] Auditor POST /api/equipment/{id}/faults -> 403 FORBIDDEN_ROLE, X-Request-Id matches meta.requestId, no row written",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] no session POST /api/equipment/{id}/faults -> 401 UNAUTHENTICATED, X-Request-Id matches meta.requestId",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] Researcher PATCH /api/tickets/{id}/status -> 403 FORBIDDEN_ROLE, X-Request-Id matches meta.requestId, no row written",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] Lab Manager PATCH /api/tickets/{id}/status -> 501 NOT_IMPLEMENTED, X-Request-Id matches meta.requestId, no row written",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] Lab Technician PATCH /api/tickets/{id}/status -> 501 NOT_IMPLEMENTED, X-Request-Id matches meta.requestId, no row written",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] Auditor PATCH /api/tickets/{id}/status -> 403 FORBIDDEN_ROLE, X-Request-Id matches meta.requestId, no row written",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] no session PATCH /api/tickets/{id}/status -> 401 UNAUTHENTICATED, X-Request-Id matches meta.requestId",
+        "status": "passed"
+      }
+    ],
+    "entries": [
+      {
+        "name": "api",
+        "status": "ran",
+        "exit_code": 0,
+        "raw": "docs\\LAB-3\\.raw\\api.json",
+        "total": 48,
+        "passed": 48,
+        "failed": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "code_hash": "1548e889bd84493dfea61b86b5ea21152b00a94b4231db7c15ccf52120f7b78a"
+}

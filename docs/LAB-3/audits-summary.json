@@ -1,0 +1,125 @@
+{
+  "audits": {
+    "security": {
+      "verdict": "CLEAR",
+      "findings": [
+        {
+          "id": "80821f3f",
+          "severity": "P3",
+          "file": "frontend/src/utils/supabase/service.ts",
+          "line": 1,
+          "claim": "The service-role client module is not guarded against client-bundle import. Today it is only imported by server code (availability-service.ts from the API route), and SUPABASE_SERVICE_ROLE_KEY is not NEXT_PUBLIC so it would not be inlined, but nothing stops a future client component from importing it.",
+          "evidence": "import { createClient } from \"@supabase/supabase-js\";",
+          "fix": "Add `import \"server-only\";` as the first line of frontend/src/utils/supabase/service.ts (and availability-service.ts) so a client import fails at build time.",
+          "_from": "audit-security"
+        }
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 1,
+      "code_hash": "cf938a5f27d6e1d1c622f4d3a9d5aac7a245fc418549eb1f9a256a4fa0d87f3e",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    },
+    "a11y": {
+      "verdict": "CLEAR",
+      "findings": [
+        {
+          "id": "97c84a6b",
+          "severity": "P3",
+          "file": "frontend/src/components/availability/index.tsx",
+          "line": 251,
+          "claim": "Slot accessible name is put in aria-label on a non-interactive <li>. ARIA allows it, but some screen readers do not read aria-label on list items in browse mode. Users still hear the visible text (time range plus state text), but the full NFR-011 name ('10:00 to 10:30, booked by group G-BIO') may not be announced as one string.",
+          "evidence": "aria-label={slotName(slot)}",
+          "fix": "Also render slotName(slot) as visually hidden text inside the li (and mark the visible duplicate aria-hidden), or keep aria-label and confirm by a manual NVDA/VoiceOver check.",
+          "_from": "audit-a11y"
+        }
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 1,
+      "code_hash": "cf938a5f27d6e1d1c622f4d3a9d5aac7a245fc418549eb1f9a256a4fa0d87f3e",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    },
+    "design": {
+      "verdict": "CLEAR",
+      "findings": [
+        {
+          "id": "f2eda59f",
+          "severity": "P2",
+          "file": "frontend/src/components/availability/index.tsx",
+          "line": 33,
+          "claim": "Slot state colours are raw hex in inline styles. The mockup defines them as tokens (--free-bg, --free-fg and so on), but globals.css only declares --background and --foreground, so the colours are not tokenised.",
+          "evidence": "  free: { background: \"#ecfdf3\", color: \"#05603a\", borderColor: \"#05603a\", borderStyle: \"solid\" },",
+          "fix": "Add the mockup's tokens (--free-bg/--free-fg, --booked-*, --past-*, --una-*, --border, --muted) to frontend/src/app/globals.css and use var(--...) in SLOT_STYLE and styles.",
+          "_from": "audit-design"
+        },
+        {
+          "id": "295de230",
+          "severity": "P2",
+          "file": "frontend/src/components/availability/index.tsx",
+          "line": 91,
+          "claim": "The grid columns differ from the approved mockup, which uses 2 columns, then 3 at 768px and 4 at 1280px. auto-fill with minmax(160px) gives 1 column at 375px (343px content width) and a different count at 1280px.",
+          "evidence": "    gridTemplateColumns: \"repeat(auto-fill, minmax(160px, 1fr))\",",
+          "fix": "Move the grid to a CSS class that has the mockup's breakpoints: repeat(2,1fr), then 3 at min-width 768px and 4 at min-width 1280px.",
+          "_from": "audit-design"
+        },
+        {
+          "id": "675bb18a",
+          "severity": "P2",
+          "file": "frontend/src/components/availability/index.tsx",
+          "line": 174,
+          "claim": "The mockup wraps the view in a .card (white background, 1px border, 8px radius, 20px padding). The built section has no card styling, so the grid sits directly on the page background.",
+          "evidence": "    <section aria-label=\"Equipment availability\">",
+          "fix": "Add card styling to the section: background #fff (as a token), border 1px solid var(--border), borderRadius 8, padding 20.",
+          "_from": "audit-design"
+        },
+        {
+          "id": "690df3e4",
+          "severity": "P2",
+          "file": "frontend/src/components/availability/index.tsx",
+          "line": 264,
+          "claim": "For a past date the mockup shows 'All times are UTC. This date is in the past: no banner, no reason.' The built meta line is always the plain text, so the past-date state does not match the mockup.",
+          "evidence": "          <p style={styles.meta}>All times are UTC.</p>",
+          "fix": "When every slot is past (or date < today), render the mockup's past-date meta text.",
+          "_from": "audit-design"
+        },
+        {
+          "id": "bfc80e4d",
+          "severity": "P3",
+          "file": "frontend/src/components/availability/index.tsx",
+          "line": 95,
+          "claim": "The skeleton is a flat colour. The mockup has a shimmer animation with a prefers-reduced-motion fallback. This is acceptable because having no motion needs no reduced-motion handling. Noted for fidelity only.",
+          "evidence": "  skeleton: { height: 64, borderRadius: 6, background: \"#e4e8ee\" },",
+          "fix": "Optional: add the mockup's .skel shimmer through a CSS class, together with its @media (prefers-reduced-motion: reduce) rule.",
+          "_from": "audit-design"
+        }
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 4,
+      "p3": 1,
+      "code_hash": "cf938a5f27d6e1d1c622f4d3a9d5aac7a245fc418549eb1f9a256a4fa0d87f3e",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    },
+    "hipaa": {
+      "verdict": "CLEAR",
+      "findings": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "code_hash": "cf938a5f27d6e1d1c622f4d3a9d5aac7a245fc418549eb1f9a256a4fa0d87f3e",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    }
+  }
+}

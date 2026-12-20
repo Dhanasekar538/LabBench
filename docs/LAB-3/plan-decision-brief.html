@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-3: See equipment availability for a day, plan decision</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1f2937;--muted:#5b6472;--line:#e3e6eb;--accent:#3b5bdb;--accent-soft:#eef4ff;
+  --ok:#1a7f37;--ok-soft:#e6f4ea;--warn:#9a6700;--warn-soft:#fff4e5;--bad:#cf222e;--bad-soft:#fdecee;--radius:12px}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a21;--fg:#e8eaed;--muted:#9aa3af;--line:#2a2f3a;
+  --accent:#8ea2ff;--accent-soft:#1d2440;--ok-soft:#13261a;--warn-soft:#2b2210;--bad-soft:#2d1518}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg)}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 64px}
+header.hero{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:var(--radius);padding:24px 28px}
+.eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.2;margin:0 0 12px}
+h2{font-size:clamp(20px,2.6vw,28px);line-height:1.3;margin:0 0 12px}
+h3{font-size:17px;margin:0 0 8px}
+.decision{font-size:19px;margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.chip{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--fg);border:1px solid var(--line)}
+.chip.wait{background:var(--warn-soft)}
+.reply{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.reply div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.reply code{font-weight:700}
+nav.toc{position:sticky;top:0;z-index:2;background:var(--bg);padding:12px 0;margin:8px 0;display:flex;gap:6px;flex-wrap:wrap}
+nav.toc a{font-size:14px;color:var(--fg);text-decoration:none;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--accent);outline:none}
+section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 26px;margin:16px 0;scroll-margin-top:64px}
+.lead{color:var(--muted);margin-top:-4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+tr.chosen td:first-child{font-weight:700}
+tr.chosen td:first-child::after{content:" (chosen)";color:var(--ok);font-weight:600}
+.table-scroll{overflow-x:auto}
+[data-status]{border-left:4px solid var(--line)}
+[data-status=confirmed],[data-status=tested]{border-left-color:var(--ok)}
+[data-status=proposed],[data-status=inference]{border-left-color:var(--warn)}
+[data-status=assumption],[data-status=unknown]{border-left-color:var(--bad)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px}
+.pill.confirmed,.pill.tested{background:var(--ok-soft);color:var(--ok)}
+.pill.proposed,.pill.inference{background:var(--warn-soft);color:var(--warn)}
+.pill.assumption,.pill.unknown{background:var(--bad-soft);color:var(--bad)}
+figure.diagram-card{margin:18px 0 0;border:1px solid var(--line);border-radius:10px;background:#fff;padding:14px;overflow-x:auto}
+figure.diagram-card svg{display:block;min-width:560px;margin:0 auto}
+figcaption{font-weight:600;color:#1f2937;margin-bottom:8px}
+figcaption span{display:block;font-weight:400;font-size:14px;color:#5b6472}
+.scroll-hint{display:none;font-size:13px;color:var(--muted)}
+ul.risks{list-style:none;padding:0;margin:0}
+ul.risks li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--bg)}
+.sev{font-size:12px;font-weight:700;margin-right:6px}
+ol.steps{padding-left:20px}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
+@media (max-width:680px){.wrap{padding:12px 10px 40px}header.hero,section{padding:18px 16px;scroll-margin-top:112px}.scroll-hint{display:block}}
+@media print{nav.toc{display:none}body{background:#fff}section,header.hero{break-inside:avoid;border-color:#ccc}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero" id="decision">
+  <p class="eyebrow">LAB-3 (US-003) · Plan decision</p>
+  <h1>See equipment availability for a day</h1>
+  <p class="decision">Approve building a day view of 24 half-hour slots (08:00 to 20:00 UTC) from a server-computed availability endpoint, including a new <code>bookings</code> table whose RLS policy and grants need THARUN's sign-off.</p>
+  <ul class="chips">
+    <li class="chip wait">Awaiting your decision</li>
+    <li class="chip">AC-009 · AC-010 · AC-011 · AC-012 covered</li>
+    <li class="chip">Tiers: unit · api · e2e</li>
+  </ul>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card" data-status="confirmed"><h3>Four plan facts (please confirm)</h3>
+      <ul>
+        <li><strong>has_ui: true</strong> - new availability page and slot grid.</li>
+        <li><strong>has_schema: true</strong> - new <code>bookings</code> table plus seed rows.</li>
+        <li><strong>has_phi: false</strong> - synthetic lab data, so no PHI scan and no HIPAA audit.</li>
+        <li><strong>has_figma: false</strong> - no Figma link on the ticket.</li>
+      </ul></div>
+    <div class="card" data-status="unknown"><h3>Needs THARUN's sign-off, and a finding</h3>
+      <p><strong>Sign-off:</strong> RLS policy <code>bookings_select_own</code> and grants (select to authenticated; select, insert, update, delete to service_role) on the new <code>bookings</code> table. Replying APPROVED records this.</p>
+      <p><strong>Finding:</strong> the brainstorm assumed the <code>bookings</code> table already existed. It does not exist in <code>supabase/migrations/</code>, so this story adds it.</p></div>
+  </div>
+  <div class="reply">
+    <div><code>APPROVED</code><br>Build it as planned, including the sign-off above.</div>
+    <div><code>SUGGESTIONS: ...</code><br>Change the plan first.</div>
+    <div><code>REJECTED</code><br>Stop this run.</div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#problem">Problem</a><a href="#plan">Plan</a><a href="#tradeoffs">Trade-offs</a>
+  <a href="#evidence">Evidence</a><a href="#risks">Risks</a><a href="#next">Next</a>
+</nav>
+
+<section id="problem">
+  <h2>Problem and outcome</h2>
+  <p class="lead">Researchers, Lab Managers, Lab Technicians and Auditors.</p>
+  <div class="grid2">
+    <div class="card"><h3>Today</h3><p>The equipment list (LAB-2) shows instruments, but nobody can see when an instrument is free. There is no availability endpoint and no <code>bookings</code> table.</p></div>
+    <div class="card"><h3>After this change</h3><p>An instrument opens to a day view: 24 slots, six booked and eighteen free for E-101 on 2026-03-03 (AC-009); group code or "You", names only for Lab Manager and Auditor (AC-010); Out of Service shows a red banner with every slot unavailable (AC-011); 422 beyond 14 days and past slots marked past (AC-012).</p></div>
+  </div>
+</section>
+
+<section id="plan">
+  <h2>Plan</h2>
+  <p class="lead">Option A: slots computed on the server in a pure service, a thin route, and a client grid. Every step names its files.</p>
+  <ol class="steps"><li>Clock helper <code>frontend/src/utils/clock.ts</code>: the only place that reads time; honours <code>X-Test-Now</code> outside production.</li><li>Query validation <code>frontend/src/utils/availability-query.ts</code> (zod): missing or malformed date gives 400 VALIDATION_ERROR; beyond today+14 days gives 422 OUTSIDE_BOOKING_WINDOW; past dates allowed.</li><li>Types <code>frontend/src/types/availability-type.ts</code>.</li><li>Additive migration <code>supabase/migrations/..._us003_bookings.sql</code>: <code>btree_gist</code>, bookings table, exclusion constraint, RLS policy, grants, seed BK-1001..BK-1009 with ON CONFLICT DO NOTHING. No DROP, TRUNCATE or DELETE. Dry run is read first; a subagent never applies it.</li><li>Server-only service client <code>frontend/src/utils/supabase/service.ts</code> (<code>SUPABASE_SERVICE_ROLE_KEY</code>, never sent to the browser).</li><li>Pure slot builder <code>frontend/src/utils/availability-service.ts</code>: per slot, past (start before now) wins, then Out of Service gives unavailable with reason, then Confirmed overlap gives booked, else free. Masking happens here; no user id leaves the server.</li><li>Route <code>frontend/src/app/api/equipment/[equipmentId]/availability/route.ts</code>: role check, 400, 404, 422, then 200 with <code>X-Request-Id</code> and <code>meta.requestId</code>.</li><li>UI <code>frontend/src/app/(private)/equipment/[equipmentId]/availability/page.tsx</code> and <code>frontend/src/components/availability/index.tsx</code>; link added in <code>frontend/src/components/equipment/index.tsx</code>. Slot names like &quot;10:00 to 10:30, booked by group G-BIO&quot; with text status (NFR-011); times labelled UTC; slots not selectable (US-005 owns selection and the 1-hour lead time).</li><li>Tests tagged <code>[TC-nnn][AC-nnn]</code>: unit, API and e2e (<code>LAB-3.spec.ts</code>) on the fixed clock 2026-03-02T08:00:00Z; own rows BK-US003-01 and BK-US003-02.</li></ol>
+  <p class="scroll-hint">Swipe diagrams sideways to see all of them →</p>
+  <figure class="diagram-card" id="fig-flow"><figcaption>Flow<span>What happens, step by step.</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plan flow diagram" data-diagram="flow" viewBox="0 0 556 1722" width="100%" style="max-width:556px;height:auto">
+<title>Plan flow diagram</title>
+<defs><marker id="arrow-flow" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3B5BDB"/></marker></defs>
+<line data-edge="A-B" x1="278.0" y1="85.0" x2="278.0" y2="168.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="B-C" x1="278.0" y1="240.0" x2="278.0" y2="314.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="C-D" x1="278.0" y1="386.0" x2="278.0" y2="460.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="D-E" x1="278.0" y1="532.0" x2="278.0" y2="615.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="E-F" x1="278.0" y1="669.0" x2="278.0" y2="752.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="F-G" x1="278.0" y1="824.0" x2="278.0" y2="898.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="G-H" x1="278.0" y1="970.0" x2="278.0" y2="1053.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="H-I" x1="278.0" y1="1107.0" x2="278.0" y2="1199.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="I-J" x1="278.0" y1="1253.0" x2="278.0" y2="1350.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="J-K" x1="278.0" y1="1394.0" x2="278.0" y2="1480.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="K-L" x1="250.4" y1="1547.6" x2="162.5" y2="1642.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<text x="212.5" y="1590.8" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">yes</text>
+<line data-edge="K-M" x1="305.6" y1="1547.6" x2="393.5" y2="1642.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<text x="355.5" y="1590.8" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">no</text>
+<g data-node="A"><rect x="156.0" y="31.0" width="244" height="54" rx="22" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="278.0" y="53.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="278.0" dy="0">Researcher opens equipment</tspan><tspan x="278.0" dy="18">availability</tspan></text></g>
+<g data-node="B"><rect x="152.0" y="168.0" width="252" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="278.0" y="190.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="278.0" dy="0">Clock helper getNow returns</tspan><tspan x="278.0" dy="18">X-Test-Now in frontend/src/</tspan><tspan x="278.0" dy="18">utils/clock.ts</tspan></text></g>
+<g data-node="C"><rect x="152.0" y="314.0" width="252" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="278.0" y="336.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="278.0" dy="0">Create availability query</tspan><tspan x="278.0" dy="18">validation in frontend/src/</tspan><tspan x="278.0" dy="18">utils/availability-query.ts</tspan></text></g>
+<g data-node="D"><rect x="148.0" y="460.0" width="260" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="278.0" y="482.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="278.0" dy="0">Create availability types in</tspan><tspan x="278.0" dy="18">frontend/src/types/</tspan><tspan x="278.0" dy="18">availability-type.ts</tspan></text></g>
+<g data-node="E"><rect x="144.0" y="615.0" width="268" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="278.0" y="637.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="278.0" dy="0">Create bookings migration and</tspan><tspan x="278.0" dy="18">seed rows</tspan></text></g>
+<g data-node="F"><rect x="148.0" y="752.0" width="260" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="278.0" y="774.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="278.0" dy="0">Create service client in</tspan><tspan x="278.0" dy="18">frontend/src/utils/supabase/</tspan><tspan x="278.0" dy="18">service.ts</tspan></text></g>
+<g data-node="G"><rect x="168.0" y="898.0" width="220" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="278.0" y="920.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="278.0" dy="0">Create slot builder in</tspan><tspan x="278.0" dy="18">frontend/src/utils/</tspan><tspan x="278.0" dy="18">availability-service.ts</tspan></text></g>
+<g data-node="H"><rect x="160.0" y="1053.0" width="236" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="278.0" y="1075.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="278.0" dy="0">Create availability route</tspan><tspan x="278.0" dy="18">handler</tspan></text></g>
+<g data-node="I"><rect x="148.0" y="1199.0" width="260" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="278.0" y="1221.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="278.0" dy="0">Create availability page and</tspan><tspan x="278.0" dy="18">slot grid component</tspan></text></g>
+<g data-node="J"><rect x="144.0" y="1350.0" width="268" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="278.0" y="1376.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="278.0" dy="0">Write unit, api and e2e tests</tspan></text></g>
+<g data-node="K"><polygon points="278.0,1480.0 403.0,1518.0 278.0,1556.0 153.0,1518.0" fill="#FFF4E5" stroke="#3B5BDB" stroke-width="1.6"/><text x="278.0" y="1513.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="278.0" dy="0">Date inside the booking</tspan><tspan x="278.0" dy="18">window?</tspan></text></g>
+<g data-node="L"><rect x="20.0" y="1642.0" width="244" height="44" rx="22" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="142.0" y="1668.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="142.0" dy="0">Slots returned for the day</tspan></text></g>
+<g data-node="M"><rect x="292.0" y="1642.0" width="244" height="44" rx="22" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="414.0" y="1668.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="414.0" dy="0">422 OUTSIDE_BOOKING_WINDOW</tspan></text></g>
+</svg></figure>
+  <figure class="diagram-card" id="fig-sequence"><figcaption>Sequence<span>Who talks to whom on the main path.</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sequence diagram" data-diagram="sequence" viewBox="0 0 1122 478" width="100%" style="max-width:1122px;height:auto">
+<title>Sequence diagram</title>
+<defs><marker id="arrow-sequence" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3B5BDB"/></marker></defs>
+<line x1="85.0" y1="64.0" x2="85.0" y2="468.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="U"><rect x="20.0" y="20" width="130" height="44" rx="22" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="85.0" y="46.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="85.0" dy="0">Researcher</tspan></text></g>
+<line x1="306.0" y1="64.0" x2="306.0" y2="468.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="P"><rect x="190.0" y="20" width="232" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="306.0" y="38.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="306.0" dy="0">frontend/src/components/</tspan><tspan x="306.0" dy="16">availability/index.tsx</tspan></text></g>
+<line x1="586.0" y1="64.0" x2="586.0" y2="468.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="API"><rect x="462.0" y="20" width="248" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="586.0" y="38.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="586.0" dy="0">GET /equipment/</tspan><tspan x="586.0" dy="16">{equipmentId}/availability</tspan></text></g>
+<line x1="830.0" y1="64.0" x2="830.0" y2="468.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="EQ"><rect x="750.0" y="20" width="160" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="830.0" y="46.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="830.0" dy="0">equipment table</tspan></text></g>
+<line x1="1026.0" y1="64.0" x2="1026.0" y2="468.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="BK"><rect x="950.0" y="20" width="152" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="1026.0" y="46.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="1026.0" dy="0">bookings table</tspan></text></g>
+<line data-edge="U-P" x1="85.0" y1="100.0" x2="304.0" y2="100.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="194.5" y="93.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">1. Pick equipment and date</text>
+<line data-edge="P-API" x1="306.0" y1="146.0" x2="584.0" y2="146.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="445.0" y="139.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">2. Request availability (date)</text>
+<line data-edge="API-EQ" x1="586.0" y1="192.0" x2="828.0" y2="192.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="707.0" y="185.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">3. Read equipment status (equipment_id, status)</text>
+<line data-edge="EQ-API" x1="830.0" y1="238.0" x2="588.0" y2="238.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="709.0" y="231.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">4. Equipment status</text>
+<line data-edge="API-BK" x1="586.0" y1="284.0" x2="1024.0" y2="284.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="805.0" y="277.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">5. Read Confirmed bookings for the day (start_at, end_at, user_id, group_id)</text>
+<line data-edge="BK-API" x1="1026.0" y1="330.0" x2="588.0" y2="330.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="807.0" y="323.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">6. Booking rows</text>
+<line data-edge="API-P" x1="586.0" y1="376.0" x2="308.0" y2="376.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="447.0" y="369.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">7. 24 slots with state and bookedBy</text>
+<line data-edge="P-U" x1="306.0" y1="422.0" x2="87.0" y2="422.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="196.5" y="415.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">8. Slot grid with accessible names</text>
+</svg></figure>
+  <figure class="diagram-card" id="fig-component"><figcaption>Components<span>Files and routes by layer, and the tests that cover them.</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Component architecture diagram" data-diagram="component" viewBox="0 0 1516 1172" width="100%" style="max-width:1516px;height:auto">
+<title>Component architecture diagram</title>
+<defs><marker id="arrow-component" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3B5BDB"/></marker></defs>
+<rect x="10" y="101.0" width="1496.0" height="154.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="125.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">UI layer</text>
+<rect x="10" y="305.0" width="1496.0" height="154.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="329.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">API layer</text>
+<rect x="10" y="509.0" width="1496.0" height="154.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="533.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">Service layer</text>
+<rect x="10" y="713.0" width="1496.0" height="154.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="737.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">Database</text>
+<rect x="10" y="917.0" width="1496.0" height="154.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="941.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">Test coverage</text>
+<line data-edge="EQC-PAGE" x1="936.0" y1="191.0" x2="652.0" y2="191.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="PAGE-GRID" x1="652.0" y1="191.0" x2="680.0" y2="191.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="GRID-ROUTE" x1="792.4" y1="218.0" x2="785.2" y2="341.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="ROUTE-SVC" x1="648.0" y1="448.4" x2="337.8" y2="572.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="ROUTE-QRY" x1="710.0" y1="449.0" x2="546.0" y2="572.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="ROUTE-CLK" x1="777.8" y1="449.0" x2="767.7" y2="577.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="SVC-SCL" x1="380.0" y1="599.0" x2="920.0" y2="599.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="SVC-TYP" x1="380.0" y1="599.0" x2="1208.0" y2="599.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="MIG-BK" x1="824.0" y1="803.0" x2="796.0" y2="803.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="SCL-EQ" x1="982.8" y1="626.0" x2="611.7" y2="775.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="SCL-BK" x1="1006.6" y1="626.0" x2="767.0" y2="775.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<path data-edge="UT-SVC" d="M366.0,1034.0 L366.0,1088.0 L1428.0,1088.0 L1428.0,518.0 L270.0,518.0 L270.0,570.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="1434.0" y="799.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<path data-edge="QT-QRY" d="M646.0,1034.0 L646.0,1102.0 L1442.0,1102.0 L1442.0,504.0 L510.0,504.0 L510.0,570.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="1448.0" y="799.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<path data-edge="AT-ROUTE" d="M910.0,1034.0 L910.0,1116.0 L1456.0,1116.0 L1456.0,395.0 L918.0,395.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="1189.0" y="1112.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<path data-edge="ET-GRID" d="M1328.0,1007.0 L1470.0,1007.0 L1470.0,68.0 L794.0,68.0 L794.0,162.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="1476.0" y="533.5" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<g data-node="PAGE"><rect x="400.0" y="155.0" width="252" height="72" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="526.0" y="177.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="526.0" dy="0">frontend/src/app/(private)/</tspan><tspan x="526.0" dy="18">equipment/[equipmentId]/</tspan><tspan x="526.0" dy="18">availability/page.tsx</tspan></text></g>
+<g data-node="GRID"><rect x="680.0" y="164.0" width="228" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="794.0" y="186.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="794.0" dy="0">frontend/src/components/</tspan><tspan x="794.0" dy="18">availability/index.tsx</tspan></text></g>
+<g data-node="EQC"><rect x="936.0" y="164.0" width="228" height="54" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/><text x="1050.0" y="186.5" text-anchor="middle" font-size="13" fill="#78350f" font-family="system-ui,sans-serif"><tspan x="1050.0" dy="0">frontend/src/components/</tspan><tspan x="1050.0" dy="18">equipment/index.tsx</tspan></text></g>
+<g data-node="ROUTE"><rect x="648.0" y="341.0" width="268" height="108" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.6"/><text x="782.0" y="363.5" text-anchor="middle" font-size="13" fill="#3b0764" font-family="system-ui,sans-serif"><tspan x="782.0" dy="0">GET /equipment/{equipmentId}/</tspan><tspan x="782.0" dy="18">availability (frontend/src/</tspan><tspan x="782.0" dy="18">app/api/equipment/</tspan><tspan x="782.0" dy="18">[equipmentId]/availability/</tspan><tspan x="782.0" dy="18">route.ts)</tspan></text></g>
+<g data-node="SVC"><rect x="160.0" y="572.0" width="220" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="270.0" y="594.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="270.0" dy="0">frontend/src/utils/</tspan><tspan x="270.0" dy="18">availability-service.ts</tspan></text></g>
+<g data-node="QRY"><rect x="408.0" y="572.0" width="204" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="510.0" y="594.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="510.0" dy="0">frontend/src/utils/</tspan><tspan x="510.0" dy="18">availability-query.ts</tspan></text></g>
+<g data-node="CLK"><rect x="640.0" y="577.0" width="252" height="44" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="766.0" y="603.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="766.0" dy="0">frontend/src/utils/clock.ts</tspan></text></g>
+<g data-node="SCL"><rect x="920.0" y="572.0" width="260" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="1050.0" y="594.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="1050.0" dy="0">frontend/src/utils/supabase/</tspan><tspan x="1050.0" dy="18">service.ts</tspan></text></g>
+<g data-node="TYP"><rect x="1208.0" y="572.0" width="196" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="1306.0" y="594.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="1306.0" dy="0">frontend/src/types/</tspan><tspan x="1306.0" dy="18">availability-type.ts</tspan></text></g>
+<g data-node="EQ"><path d="M464.0,782.0 A78.0,7 0 0 1 620.0,782.0 L620.0,824.0 A78.0,7 0 0 1 464.0,824.0 Z" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.6"/><path d="M464.0,782.0 A78.0,7 0 0 0 620.0,782.0" fill="none" stroke="#9333ea" stroke-width="1.6"/><text x="542.0" y="807.5" text-anchor="middle" font-size="13" fill="#581c87" font-family="system-ui,sans-serif"><tspan x="542.0" dy="0">equipment table</tspan></text></g>
+<g data-node="BK"><path d="M648.0,782.0 A74.0,7 0 0 1 796.0,782.0 L796.0,824.0 A74.0,7 0 0 1 648.0,824.0 Z" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.6"/><path d="M648.0,782.0 A74.0,7 0 0 0 796.0,782.0" fill="none" stroke="#9333ea" stroke-width="1.6"/><text x="722.0" y="807.5" text-anchor="middle" font-size="13" fill="#581c87" font-family="system-ui,sans-serif"><tspan x="722.0" dy="0">bookings table</tspan></text></g>
+<g data-node="MIG"><rect x="824.0" y="767.0" width="276" height="72" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="962.0" y="789.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="962.0" dy="0">supabase/migrations/</tspan><tspan x="962.0" dy="18">20261220000100_us003_bookings.</tspan><tspan x="962.0" dy="18">sql</tspan></text></g>
+<g data-node="UT"><rect x="236.0" y="980.0" width="260" height="54" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="366.0" y="1002.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="366.0" dy="0">frontend/tests/unit/</tspan><tspan x="366.0" dy="18">availability-service.test.ts</tspan></text></g>
+<g data-node="QT"><rect x="524.0" y="980.0" width="244" height="54" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="646.0" y="1002.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="646.0" dy="0">frontend/tests/unit/</tspan><tspan x="646.0" dy="18">availability-query.test.ts</tspan></text></g>
+<g data-node="AT"><rect x="796.0" y="980.0" width="228" height="54" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="910.0" y="1002.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="910.0" dy="0">frontend/tests/api/</tspan><tspan x="910.0" dy="18">availability.api.test.ts</tspan></text></g>
+<g data-node="ET"><rect x="1052.0" y="980.0" width="276" height="54" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="1190.0" y="1002.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="1190.0" dy="0">frontend/playwright_tests/e2e/</tspan><tspan x="1190.0" dy="18">LAB-3.spec.ts</tspan></text></g>
+</svg></figure>
+  <figure class="diagram-card" id="fig-journey"><figcaption>User journey<span>What the user does, ending in the acceptance criteria.</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="User journey diagram" data-diagram="journey" viewBox="0 0 580 1090" width="100%" style="max-width:580px;height:auto">
+<title>User journey diagram</title>
+<defs><marker id="arrow-journey" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3B5BDB"/></marker></defs>
+<line data-edge="Start-S1" x1="290.0" y1="92.0" x2="290.0" y2="198.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="S1-S2" x1="290.0" y1="252.0" x2="290.0" y2="349.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="S2-D1" x1="290.0" y1="421.0" x2="290.0" y2="507.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="D1-Err" x1="255.1" y1="583.0" x2="167.8" y2="678.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<text x="217.4" y="626.5" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">No</text>
+<line data-edge="D1-D2" x1="318.5" y1="583.0" x2="385.2" y2="672.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<text x="357.9" y="623.5" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">Yes</text>
+<line data-edge="D2-Ban" x1="355.6" y1="738.0" x2="190.6" y2="838.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<text x="279.1" y="784.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">Yes</text>
+<line data-edge="D2-Grid" x1="414.1" y1="738.0" x2="425.5" y2="829.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<text x="425.8" y="779.5" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">No</text>
+<line data-edge="Err-AC" x1="155.4" y1="732.0" x2="269.3" y2="980.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="Ban-AC" x1="170.3" y1="892.0" x2="249.5" y2="980.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="Grid-AC" x1="398.5" y1="901.0" x2="329.4" y2="980.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<g data-node="Start"><rect x="152.0" y="38.0" width="276" height="54" rx="22" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="290.0" y="60.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="290.0" dy="0">Researcher wants a day view of</tspan><tspan x="290.0" dy="18">30-minute slots</tspan></text></g>
+<g data-node="S1"><rect x="164.0" y="198.0" width="252" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="290.0" y="220.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="290.0" dy="0">Opens an equipment item and</tspan><tspan x="290.0" dy="18">picks a date</tspan></text></g>
+<g data-node="S2"><rect x="152.0" y="349.0" width="276" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="290.0" y="371.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="290.0" dy="0">System returns slots via GET /</tspan><tspan x="290.0" dy="18">equipment/{equipmentId}/</tspan><tspan x="290.0" dy="18">availability</tspan></text></g>
+<g data-node="D1"><polygon points="183.0,507.0 397.0,507.0 415.0,545.0 397.0,583.0 183.0,583.0 165.0,545.0" fill="#FFF4E5" stroke="#3B5BDB" stroke-width="1.6"/><text x="290.0" y="540.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="290.0" dy="0">Date inside the booking</tspan><tspan x="290.0" dy="18">window?</tspan></text></g>
+<g data-node="Err"><rect x="37.0" y="678.0" width="212" height="54" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/><text x="143.0" y="700.5" text-anchor="middle" font-size="13" fill="#7f1d1d" font-family="system-ui,sans-serif"><tspan x="143.0" dy="0">System returns 422</tspan><tspan x="143.0" dy="18">OUTSIDE_BOOKING_WINDOW</tspan></text></g>
+<g data-node="D2"><polygon points="295.0,672.0 525.0,672.0 543.0,705.0 525.0,738.0 295.0,738.0 277.0,705.0" fill="#FFF4E5" stroke="#3B5BDB" stroke-width="1.6"/><text x="410.0" y="709.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="410.0" dy="0">Equipment Out of Service?</tspan></text></g>
+<g data-node="Ban"><rect x="20.0" y="838.0" width="252" height="54" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/><text x="146.0" y="860.5" text-anchor="middle" font-size="13" fill="#7f1d1d" font-family="system-ui,sans-serif"><tspan x="146.0" dy="0">System shows red banner, no</tspan><tspan x="146.0" dy="18">slot selectable</tspan></text></g>
+<g data-node="Grid"><rect x="300.0" y="829.0" width="260" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="430.0" y="851.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="430.0" dy="0">Researcher sees free, booked</tspan><tspan x="430.0" dy="18">and past slots with group</tspan><tspan x="430.0" dy="18">codes and You</tspan></text></g>
+<g data-node="AC"><rect x="156.0" y="980.0" width="268" height="90" rx="22" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="290.0" y="1002.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="290.0" dy="0">AC verified: AC-009 booked</tspan><tspan x="290.0" dy="18">slots, AC-010 group codes,</tspan><tspan x="290.0" dy="18">AC-011 Out of Service banner,</tspan><tspan x="290.0" dy="18">AC-012 booking window</tspan></text></g>
+</svg></figure>
+</section>
+
+<section id="tradeoffs">
+  <h2>Trade-offs</h2>
+  <p class="lead">The option chosen and the ones rejected, with the reason.</p>
+  <div class="table-scroll"><table>
+    <tr><th>Option</th><th>Gains</th><th>Costs</th></tr>
+    <tr class="chosen"><td>Option A: Server-computed slots in a service, thin route, client grid</td><td>Matches the equipment-service pattern; slot logic unit-testable without a database; masking on the server cannot leak.</td><td>Slightly more files than inlining; needs a service-role client.</td></tr>
+    <tr><td>Option B: Compute in the route handler and let the client derive status</td><td>Less server code.</td><td>Client receives booking data it must not show (names and ids); AC-009 and AC-012 not provable at the API tier; logic duplicated for tests.</td></tr>
+    <tr><td>Option C: Database function returning the slots</td><td>One round trip.</td><td>Needs a migration, moves clock logic into SQL against the injectable clock rule, harder to test with the fixed clock.</td></tr>
+  </table></div>
+  <p class="lead">Option C's migration cost is now partly moot because the bookings table needs a migration anyway, but the clock rule still rules it out. Also rejected: an RLS policy letting every authenticated user read all Confirmed bookings, which would expose user ids through direct PostgREST calls.</p>
+</section>
+
+<section id="evidence">
+  <h2>Evidence</h2>
+  <p class="lead">Each claim the plan relies on, with where it comes from.</p>
+  <div class="table-scroll"><table>
+    <tr><th>Claim</th><th>Status</th><th>Source</th></tr>
+    <tr data-status="confirmed"><td>The <code>bookings</code> table does not exist yet in <code>supabase/migrations/</code>; the brainstorm's no-migration assumption was wrong.</td><td><span class="pill confirmed">confirmed</span></td><td>Code read during planning (plan.md, Facts)</td></tr>
+    <tr data-status="confirmed"><td>Per slot, past wins, then Out of Service, then booked, then free; a fully past date has no reason or banner.</td><td><span class="pill confirmed">confirmed</span></td><td>User answer Q5a (refined), brainstorm.md</td></tr>
+    <tr data-status="confirmed"><td>Missing or malformed date returns 400 VALIDATION_ERROR; unknown equipment 404 NOT_FOUND; 422 only for OUTSIDE_BOOKING_WINDOW.</td><td><span class="pill confirmed">confirmed</span></td><td>User corrections in brainstorm.md</td></tr>
+    <tr data-status="confirmed"><td>2026-03-17 is 15 days after 2026-03-02 and returns 422; 2026-03-16 is the last allowed day.</td><td><span class="pill confirmed">confirmed</span></td><td>AC-012</td></tr>
+    <tr data-status="confirmed"><td>Six slots booked and eighteen free for E-101 on 2026-03-03 (BK-1001 10:00-12:00, BK-1002 14:00-15:00).</td><td><span class="pill confirmed">confirmed</span></td><td>AC-009</td></tr>
+    <tr data-status="proposed"><td>A booking covers a slot on overlap (start before slot end and end after slot start).</td><td><span class="pill proposed">proposed</span></td><td>Inference from AC-009; proposed in plan.md</td></tr>
+    <tr data-status="proposed"><td>New RLS policy <code>bookings_select_own</code> and service_role grants are enough; the API reads all bookings with a server-only key and masks in code.</td><td><span class="pill proposed">proposed</span></td><td>plan.md step 4 and 5; needs THARUN sign-off</td></tr>
+    <tr data-status="assumption"><td>Past dates have no lower bound.</td><td><span class="pill assumption">assumption</span></td><td>Package states none (plan.md, open questions)</td></tr>
+    <tr data-status="assumption"><td>Tests skip when <code>SUPABASE_SERVICE_ROLE_KEY</code> or <code>SEED_USER_PASSWORD</code> is missing, as LAB-2 does.</td><td><span class="pill assumption">assumption</span></td><td>plan.md, open questions</td></tr>
+    <tr data-status="unknown"><td>api_contract.yaml lists only 200 and 422 for this path; 400 and 404 follow the user's corrections and the shared envelope.</td><td><span class="pill unknown">unknown</span></td><td>plan.md, Data / API changes</td></tr>
+  </table></div>
+  <p class="lead">Statuses: confirmed, tested, proposed, inference, assumption, unknown.</p>
+</section>
+
+<section id="risks">
+  <h2>Risks</h2>
+  <ul class="risks">
+    <li><span class="sev">P1</span>New permissions on <code>bookings</code> (RLS policy, grants) need THARUN's sign-off; approval of this plan records it. Mitigation: own-rows-only policy; the broad-read alternative was rejected.</li>
+    <li><span class="sev">P1</span>The service-role key bypasses RLS, so a masking bug would leak booker ids or names. Mitigation: masking in the pure builder, unit tests per role, e2e asserting a name is absent for U-02.</li>
+    <li><span class="sev">P2</span>US-005 planned in parallel must reuse the same table (<code>create table if not exists</code>). No foreign key from <code>user_id</code> or <code>group_id</code> to profiles for now.</li>
+    <li><span class="sev">P2</span>The contract lists only 200 and 422; 400 and 404 are added from the user's corrections.</li>
+    <li><span class="sev">P3</span>Past dates are unbounded; no lower limit is stated in the package.</li>
+  </ul>
+</section>
+
+<section id="next">
+  <h2>What happens next</h2>
+  <p>After approval: branch, task list, implementation, tests, checks, review, audits, then the pull request, which needs your approval again.</p>
+</section>
+
+<footer>Plan decision brief · generated by agent-sdlc from docs/LAB-3/plan.md</footer>
+</div>
+</body>
+</html>

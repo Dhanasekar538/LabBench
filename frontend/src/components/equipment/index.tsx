@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
+import { AUTHENTICATED_PATH } from "@/utils/routes";
 import { EQUIPMENT_CATEGORIES, EQUIPMENT_STATUSES } from "@/utils/equipment-query";
 import type { Equipment } from "@/types/equipment-type";
 
@@ -154,6 +156,15 @@ export function EquipmentList({ equipment, filters }: EquipmentListProps) {
               <div style={styles.badges}>
                 <Badge>Status: {item.status}</Badge>
                 {item.requiresCert && <Badge>Certification required</Badge>}
+              </div>
+              <div style={{ marginTop: 12 }}>
+                <Link
+                  href={`${AUTHENTICATED_PATH.EQUIPMENT}/${encodeURIComponent(item.equipmentId)}/availability`}
+                  aria-label={`Availability for ${item.name}`}
+                  style={{ color: "#1d4ed8", fontWeight: 600 }}
+                >
+                  Availability
+                </Link>
               </div>
             </li>
           ))}

@@ -1,0 +1,53 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    {
+      "id": "95de65e6",
+      "severity": "P3",
+      "file": "frontend/src/components/availability/index.tsx",
+      "line": 118,
+      "claim": "The UI picks the 'booked by' wording by checking whether the bookedBy string contains '('. This ties the client to the exact text format the server sends, so a change to that format would silently change the label.",
+      "evidence": "return by.includes(\"(\") ? `booked by ${by}` : `booked by group ${by}`;",
+      "fix": "Have the server return a structured value, for example bookedBy: { kind: 'self' | 'group' | 'named', group, name? }, and choose the wording from kind instead of parsing the string.",
+      "_from": "review-quality"
+    },
+    {
+      "id": "60ef0e5f",
+      "severity": "P3",
+      "file": "frontend/src/app/api/equipment/[equipmentId]/availability/route.ts",
+      "line": 35,
+      "claim": "The booking-window check runs after getAvailability (line 31). A date outside the window still runs the database queries before the 422 is returned.",
+      "evidence": "if (!isInsideBookingWindow(date, now)) {",
+      "fix": "Run the isInsideBookingWindow check before getAvailability, or do a cheap check that the equipment exists first if the 404-before-422 order must stay, and only then call getAvailability.",
+      "_from": "review-quality"
+    },
+    {
+      "id": "a1777841",
+      "severity": "P3",
+      "file": "frontend/src/app/api/equipment/[equipmentId]/availability/route.ts",
+      "line": 45,
+      "claim": "The catch block throws the error away and logs nothing, so a 500 cannot be traced from its requestId.",
+      "evidence": "} catch {",
+      "fix": "Catch the error as `catch (err)` and log it on the server with the requestId (for example console.error({ requestId, err })) before returning the 500 envelope.",
+      "_from": "review-quality"
+    },
+    {
+      "id": "7ee94229",
+      "severity": "P3",
+      "file": "frontend/src/app/(private)/equipment/[equipmentId]/availability/page.tsx",
+      "line": 16,
+      "claim": "To find one equipment name, the page loads the whole equipment list and filters it in memory.",
+      "evidence": "const equipment = (await listEquipment({})).find((e) => e.equipmentId === equipmentId);",
+      "fix": "Add a getEquipmentById(equipmentId) helper that selects only equipment_id and name with .eq('equipment_id', id).maybeSingle(), or reuse the equipment name that getAvailability already returns.",
+      "_from": "review-quality"
+    }
+  ],
+  "blocking_open": 0,
+  "p0": 0,
+  "p1": 0,
+  "p2": 0,
+  "p3": 4,
+  "code_hash": "cf938a5f27d6e1d1c622f4d3a9d5aac7a245fc418549eb1f9a256a4fa0d87f3e",
+  "dropped_without_evidence": 0,
+  "dropped_findings": []
+}
