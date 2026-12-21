@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "type": "doc",
+  "content": [
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "type": "text",
+          "text": "Documentation published: "
+        },
+        {
+          "type": "text",
+          "text": "LAB-5 Book equipment on Confluence",
+          "marks": [
+            {
+              "type": "link",
+              "attrs": {
+                "href": "https://bitcot-team-fxa09g1l.atlassian.net/wiki/spaces/LB/pages/2654238/LAB-5+Book+equipment"
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": ". It has the summary, the API and data changes, the test results and all 23 browser screenshots. Pull request: "
+        },
+        {
+          "type": "text",
+          "text": "PR 8",
+          "marks": [
+            {
+              "type": "link",
+              "attrs": {
+                "href": "https://github.com/Dhanasekar538/LabBench/pull/8"
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "type": "text",
+          "text": "Final results: unit 134 of 134, API 93 of 93, browser 23 of 23. Code review approved. Security, accessibility, design, performance and HIPAA audits are clear, with no P0 or P1. The PR review is approved with one P3 note about the evidence folder. No waivers."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "type": "text",
+          "text": "Known gaps:"
+        }
+      ]
+    },
+    {
+      "type": "bulletList",
+      "content": [
+        {
+          "type": "listItem",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "GET /api/bookings has no derived phase (upcoming, in progress, completed) that the API contract lists."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "listItem",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The stacked mobile My bookings table may lose its table roles for screen readers."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "listItem",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Colours are hard-coded hex values because no design tokens exist yet."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "listItem",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Minor notes: badge text, doubled mobile cell labels, half-opacity disabled button, a suggested bookings index, a few test-helper and logging notes."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "listItem",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Deviation: the bookings list is capped at 100 because the contract defines no paging."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "listItem",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Contract question: unknown equipment returns 404 NOT_FOUND, which the contract does not list for POST /bookings."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "type": "text",
+          "text": "All requirements verified and tests passed. Open follow-ups: 6, listed above."
+        }
+      ]
+    }
+  ]
+}
