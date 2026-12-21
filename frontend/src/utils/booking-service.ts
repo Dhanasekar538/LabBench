@@ -1,6 +1,6 @@
 import type { Booking, BookingRequest, BookingStatus } from "../types/booking-type";
 import { hashBookingRequest } from "./booking-query";
-import { priceSlots } from "./quote-pricing";
+import { priceSlots, refundFor } from "./quote-pricing";
 import { createServiceClient } from "./supabase/service";
 
 export type BookingServiceErrorCode =
@@ -161,11 +161,14 @@ export async function createBooking(
 }
 
 /** The caller's own bookings only, newest start first. */
-export async function listMyBookings(userId: string): Promise<Booking[]> {
+export async function listMyBookings(userId: string, now: Date): Promise<Booking[]> {
   const supabase = createServiceClient();
+  const nowMs = now.getTime();
   const { data, error } = await supabase
     .from("bookings")
-    .select("booking_id, equipment_id, user_id, group_id, start_at, end_at, status, credits")
+    .select(
+      "booking_id, equipment_id, user_id, group_id, start_at, end_at, status, credits, version",
+    )
     .eq("user_id", userId)
     .order("start_at", { ascending: false })
     // Deviation: api_contract.yaml defines no paging for GET /bookings; capped at 100 (LAB-5 FIX-004)
@@ -183,15 +186,23 @@ export async function listMyBookings(userId: string): Promise<Booking[]> {
     for (const e of eq ?? []) names.set(e.equipment_id as string, e.name as string);
   }
 
-  return (data ?? []).map((row) => ({
-    bookingId: row.booking_id,
-    equipmentId: row.equipment_id,
-    equipmentName: names.get(row.equipment_id),
-    userId: row.user_id,
-    groupId: row.group_id,
-    start: toIso(row.start_at),
-    end: toIso(row.end_at),
-    status: row.status as BookingStatus,
-    credits: Number(row.credits),
-  }));
+  return (data ?? []).map((row) => {
+    const startMs = new Date(row.start_at).getTime();
+    const credits = Number(row.credits);
+    const cancellable = row.status === "Confirmed" && startMs > nowMs;
+    return {
+      bookingId: row.booking_id,
+      equipmentId: row.equipment_id,
+      equipmentName: names.get(row.equipment_id),
+      userId: row.user_id,
+      groupId: row.group_id,
+      start: toIso(row.start_at),
+      end: toIso(row.end_at),
+      status: row.status as BookingStatus,
+      credits,
+      version: Number(row.version),
+      cancellable,
+      refundPreview: cancellable ? refundFor(credits, startMs, nowMs) : 0,
+    };
+  });
 }

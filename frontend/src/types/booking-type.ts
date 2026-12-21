@@ -21,6 +21,17 @@ export interface Booking {
   end: string;
   status: BookingStatus;
   credits: number;
+  /** Optimistic-lock version; sent back as If-Match on cancel. List response only. */
+  version?: number;
+  /** True for a Confirmed booking that has not started. List response only. */
+  cancellable?: boolean;
+  /** Credits a cancel would refund now. List response only. */
+  refundPreview?: number;
+}
+
+export interface CancelResult {
+  booking: Booking;
+  refund: { credits: number };
 }
 
 export type BookingErrorCode =

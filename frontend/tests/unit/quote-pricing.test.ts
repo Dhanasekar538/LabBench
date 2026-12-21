@@ -1,5 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { priceSlots, validateSlotShape } from "@/utils/quote-pricing";
+import { priceSlots, refundFor, validateSlotShape } from "@/utils/quote-pricing";
+
+const NOW_MS = Date.parse("2026-03-02T08:00:00Z");
+const HOUR_MS = 60 * 60 * 1000;
+
+describe("refund rule", () => {
+  it("[TC-030][AC-030] exactly 24 h before start with cost 9 refunds the full 9", () => {
+    expect(refundFor(9, NOW_MS + 24 * HOUR_MS, NOW_MS)).toBe(9);
+  });
+
+  it("[TC-030][AC-030] 23 h 59 min before start with cost 9 refunds 4 (half rounded down)", () => {
+    expect(refundFor(9, NOW_MS + 24 * HOUR_MS - 60 * 1000, NOW_MS)).toBe(4);
+  });
+
+  it("[TC-030][AC-030] 26 h before start with cost 36 refunds the full 36", () => {
+    expect(refundFor(36, NOW_MS + 26 * HOUR_MS, NOW_MS)).toBe(36);
+  });
+
+  it("[TC-030][AC-030] 10 h before start with cost 6 refunds 3", () => {
+    expect(refundFor(6, NOW_MS + 10 * HOUR_MS, NOW_MS)).toBe(3);
+  });
+
+  it("[TC-030][AC-030] cost 1 under 24 h refunds 0 (no ledger row is written for 0)", () => {
+    expect(refundFor(1, NOW_MS + 10 * HOUR_MS, NOW_MS)).toBe(0);
+  });
+});
 
 const q = (rate: number, start: string, end: string) => priceSlots(rate, start, end);
 

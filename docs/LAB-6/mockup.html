@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-6 mockup: My bookings with Cancel</title>
+<style>
+:root{--bg:#f7f8fa;--fg:#1a1f2b;--muted:#4b5563;--line:#d0d5dd;--card:#fff;--primary:#1d4ed8;--danger:#b42318;--danger-bg:#fef3f2;--ok:#067647;--ok-bg:#ecfdf3;--warn:#93370d;--warn-bg:#fffaeb}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+header.top{background:#101828;color:#fff;padding:12px 16px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.tabs button{padding:8px 12px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;font:inherit}
+.tabs button[aria-selected=true]{background:var(--primary);color:#fff;border-color:var(--primary)}
+button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.note{background:var(--warn-bg);border:1px solid #fedf89;padding:8px 12px;border-radius:6px;font-size:14px;margin-bottom:16px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card)}
+caption{text-align:left;color:var(--muted);padding:8px 0;font-size:14px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef2f6}
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:13px;border:1px solid}
+.b-conf{color:var(--ok);background:var(--ok-bg);border-color:#abefc6}
+.b-canc{color:#344054;background:#f2f4f7;border-color:#98a2b3}
+.b-resch{color:var(--warn);background:var(--warn-bg);border-color:#fedf89}
+.btn{padding:6px 12px;border-radius:6px;border:1px solid var(--danger);background:#fff;color:var(--danger);font:inherit;cursor:pointer}
+.btn.primary{background:var(--danger);color:#fff}
+.btn.sec{border-color:var(--line);color:var(--fg)}
+.reason{color:var(--muted);font-size:14px}
+.alert{border:1px solid #fda29b;background:var(--danger-bg);color:var(--danger);padding:10px 12px;border-radius:6px;margin-bottom:12px}
+.overlay{position:fixed;inset:0;background:rgba(16,24,40,.55);display:none;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.dialog{background:#fff;border-radius:8px;max-width:440px;width:100%;padding:20px}
+.dialog h2{margin:0 0 8px;font-size:20px}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.skeleton{height:18px;background:linear-gradient(90deg,#eee,#ddd,#eee);border-radius:4px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:768px){th,td{padding:6px;font-size:14px}main{padding:8px}}
+@media(max-width:480px){.actions{flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="top">LabBench</header>
+<main>
+<h1>My bookings</h1>
+<p class="note">Mockup of LAB-6 (synthetic data, fixed clock 2026-03-02 08:00 UTC). Pick a state below. Deviations from HTML: no bound HTML file exists, so none.</p>
+<div class="tabs" role="tablist" aria-label="Mockup states">
+<button role="tab" aria-selected="true" data-s="default">Default</button>
+<button role="tab" aria-selected="false" data-s="after">After cancel (no reload)</button>
+<button role="tab" aria-selected="false" data-s="error412">412 error</button>
+<button role="tab" aria-selected="false" data-s="loading">Loading</button>
+<button role="tab" aria-selected="false" data-s="empty">Empty</button>
+<button role="tab" aria-selected="false" data-s="error">Load error</button>
+</div>
+
+<div id="alert" role="alert"></div>
+<div id="view"></div>
+<p aria-live="polite" id="status" class="sr-only"></p>
+</main>
+
+<div class="overlay" id="ov">
+<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dt" aria-describedby="dd">
+<h2 id="dt">Cancel this booking?</h2>
+<p id="dd"></p>
+<p class="reason" id="dm"></p>
+<div class="actions">
+<button class="btn sec" id="keep">Keep booking</button>
+<button class="btn primary" id="confirm">Confirm cancel</button>
+</div>
+</div>
+</div>
+
+<script>
+var rows=[
+{id:"BK-US006-01",eq:"Centrifuge (E-101)",start:"2026-03-03 10:00 UTC",end:"2026-03-03 11:00 UTC",credits:36,status:"Confirmed",can:true,refund:36,why:""},
+{id:"BK-US006-02",eq:"Microscope (E-201)",start:"2026-03-02 18:00 UTC",end:"2026-03-02 19:00 UTC",credits:6,status:"Confirmed",can:true,refund:3,why:""},
+{id:"BK-US006-03",eq:"Spectrometer (E-301)",start:"2026-03-02 07:30 UTC",end:"2026-03-02 08:30 UTC",credits:9,status:"Confirmed",can:false,refund:0,why:"Booking has started, cannot cancel"},
+{id:"BK-US006-04",eq:"Spectrometer (E-301)",start:"2026-03-01 09:00 UTC",end:"2026-03-01 10:00 UTC",credits:9,status:"Confirmed",can:false,refund:0,why:"Booking has ended, cannot cancel"},
+{id:"BK-US006-05",eq:"Furnace (E-401)",start:"2026-03-05 09:00 UTC",end:"2026-03-05 10:00 UTC",credits:12,status:"Needs Reschedule",can:false,refund:0,why:"Needs Reschedule, cannot be cancelled here"}
+];
+var view=document.getElementById("view"),alertEl=document.getElementById("alert"),pending=null,opener=null;
+function badge(s){var c=s=="Confirmed"?"b-conf":s=="Cancelled"?"b-canc":"b-resch";var m=s=="Confirmed"?"[ok] ":s=="Cancelled"?"[x] ":"[!] ";return '<span class="badge '+c+'">'+m+s+'</span>'}
+function table(){
+var h='<div class="wrap"><table><caption>My bookings, times in UTC</caption><thead><tr><th>Booking</th><th>Equipment</th><th>Start (UTC)</th><th>End (UTC)</th><th>Credits</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+rows.forEach(function(r,i){
+var a=r.can?'<button class="btn" data-i="'+i+'" aria-label="Cancel booking '+r.id+'">Cancel</button>':'<span class="reason">'+(r.status=="Cancelled"?"No action":r.why)+'</span>';
+h+='<tr><td>'+r.id+'</td><td>'+r.eq+'</td><td>'+r.start+'</td><td>'+r.end+'</td><td>'+r.credits+'</td><td>'+badge(r.status)+'</td><td>'+a+'</td></tr>'});
+return h+'</tbody></table></div>'}
+function reset(){rows[0].status="Confirmed";rows[0].can=true;rows[1].status="Confirmed";rows[1].can=true;alertEl.innerHTML=""}
+function show(s){
+reset();
+document.querySelectorAll(".tabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.s==s)});
+if(s=="loading")view.innerHTML='<p role="status">Loading your bookings</p><div class="skeleton"></div><br><div class="skeleton"></div><br><div class="skeleton"></div>';
+else if(s=="empty")view.innerHTML='<p>You have no bookings yet. Book equipment from the <a href="#">equipment list</a>.</p>';
+else if(s=="error")view.innerHTML='<p role="alert">Your bookings could not be loaded.</p><button class="btn sec">Try again</button>';
+else{
+if(s=="after"){rows[0].status="Cancelled";rows[0].can=false;document.getElementById("status").textContent="Booking BK-US006-01 cancelled. 36 credits refunded."}
+view.innerHTML=table();
+if(s=="error412")alertEl.innerHTML='<div class="alert" role="alert">This booking was changed by someone else. The list has been refreshed. Please try again.</div>';
+}}
+document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){show(b.dataset.s)}});
+view.addEventListener("click",function(e){
+var b=e.target.closest("button[data-i]");if(!b)return;
+pending=rows[b.dataset.i];opener=b;
+document.getElementById("dd").textContent="You will get "+pending.refund+" credits back";
+document.getElementById("dm").textContent=pending.refund==pending.credits?"Full refund: the booking starts 24 h or more from now.":"50% refund (rounded down): the booking starts less than 24 h from now.";
+document.getElementById("ov").classList.add("open");document.getElementById("keep").focus()});
+function close(){document.getElementById("ov").classList.remove("open");if(opener)opener.focus()}
+document.getElementById("keep").onclick=close;
+document.getElementById("confirm").onclick=function(){pending.status="Cancelled";pending.can=false;view.innerHTML=table();
+document.getElementById("status").textContent="Booking "+pending.id+" cancelled. "+pending.refund+" credits refunded.";
+document.getElementById("ov").classList.remove("open")};
+document.addEventListener("keydown",function(e){if(e.key=="Escape")close()});
+show("default");
+</script>
+</body>
+</html>

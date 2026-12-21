@@ -1,0 +1,33 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    {
+      "id": "e848ff69",
+      "severity": "P2",
+      "file": "frontend/src/components/bookings/index.tsx",
+      "line": 73,
+      "claim": "The new notCancellableReason compares status with \"Needs Reschedule\", but the database enum value is 'NeedsReschedule' (migration 20261220172817_us003_bookings.sql). listMyBookings passes row.status through with only a type cast (`row.status as BookingStatus`) and does not convert it. So a Needs Reschedule booking never matches this check and is wrongly labelled 'Booking has started or ended, cannot cancel'. The cancel_booking RPC uses the database spelling 'NeedsReschedule', so the database and the UI spell the same status differently.",
+      "evidence": "  if (b.status === \"Needs Reschedule\") return \"Needs Reschedule, cannot be cancelled here\";",
+      "fix": "In listMyBookings (frontend/src/utils/booking-service.ts), map the database value 'NeedsReschedule' to the BookingStatus 'Needs Reschedule' instead of casting it, or compare against the database spelling in one shared constant. Add a unit test for the Needs Reschedule label.",
+      "_from": "review-quality"
+    },
+    {
+      "id": "fb5d70c4",
+      "severity": "P3",
+      "file": "frontend/src/components/bookings/index.tsx",
+      "line": 73,
+      "claim": "The database enum stores 'NeedsReschedule' (no space), and listMyBookings passes row.status through as it is. So this check never matches, and a Needs Reschedule row is labelled 'Booking has started or ended, cannot cancel'. The plan's rule that Needs Reschedule shows no Cancel button still holds, because cancellable is false. Only the explanation text is wrong.",
+      "evidence": "if (b.status === \"Needs Reschedule\") return \"Needs Reschedule, cannot be cancelled here\";",
+      "fix": "Map the 'NeedsReschedule' value from the database to 'Needs Reschedule' in listMyBookings, or compare against the value the database stores.",
+      "_from": "review-spec"
+    }
+  ],
+  "blocking_open": 0,
+  "p0": 0,
+  "p1": 0,
+  "p2": 1,
+  "p3": 1,
+  "code_hash": "ed9001d6d2d4af81d7b42d83eb368f424c04b91b059a76eb0beaf0bc0e7aaf48",
+  "dropped_without_evidence": 0,
+  "dropped_findings": []
+}
