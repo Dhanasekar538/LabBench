@@ -1,0 +1,253 @@
+{
+  "schema": 1,
+  "key": "LAB-7",
+  "mode": "jira",
+  "branch": "feature/LAB-7-see-group-credit-balance-and",
+  "base_branch": "main",
+  "harness_version": "2.6.0",
+  "created": "2026-12-21T13:00:35Z",
+  "updated": "2026-12-21T14:16:50Z",
+  "context": {
+    "CLOUD_ID": "69ff8680-5937-4551-951b-d75133d6616d",
+    "ISSUE_TYPE": "Story",
+    "TICKET_STATUS": "To Do",
+    "ASSIGNEE_ACCOUNT_ID": null,
+    "REMOTE_LINKS": [],
+    "API_SPECS": [],
+    "CROSS_PROJECT_LINKS": [],
+    "DEPENDENCIES": [],
+    "CODE_ARTIFACTS": [],
+    "CURRENT_USER_ACCOUNT_ID": "712020:cb9b8025-9000-4856-a689-64291a3ae97a",
+    "TICKET_KEY": "LAB-7",
+    "TICKET_URL": "https://bitcot-team-fxa09g1l.atlassian.net/browse/LAB-7",
+    "STORY_ID": "US-007",
+    "STORY_TITLE": "See group credit balance and ledger",
+    "STORY_PERSONA": "As a lab manager I want to see a group's monthly balance and every credit movement so that I can explain spending.",
+    "STORY_PRIORITY": "Medium",
+    "LABELS": [
+      "ledger",
+      "ui"
+    ],
+    "LINKED_REQUIREMENTS": [
+      "FR-007"
+    ],
+    "ACCEPTANCE_CRITERIA": [
+      {
+        "id": "AC-035",
+        "text": "[API] Given G-BIO has allocation 400 and debits 36, 18 and 6 in 2026-03, when GET /groups/G-BIO/credits?period=2026-03, then allocated 400, used 60, balance 340.",
+        "requirement": "FR-007"
+      },
+      {
+        "id": "AC-036",
+        "text": "[API] Given the same group and period, when the ledger is listed, then entries are newest first with type, signed amount, booking reference and a running balance after each; the balance always equals allocation minus debits plus refunds.",
+        "requirement": "FR-007"
+      },
+      {
+        "id": "AC-037",
+        "text": "[API] Given U-01 is in G-BIO, when U-01 requests G-CHEM credits, then the manager and the auditor do, then U-01 gets 403 FORBIDDEN_GROUP; manager and auditor get 200.",
+        "requirement": "FR-007"
+      },
+      {
+        "id": "AC-038",
+        "text": "[E2E] Given a manager opens /credits and picks group G-CHEM, period 2026-03, when the page loads, then a balance card shows 150 of 250 and a ledger table lists the five March G-CHEM rows, with a period selector that reloads the data.",
+        "requirement": "FR-007"
+      }
+    ],
+    "TEST_CASES": [
+      {
+        "id": "TC-035",
+        "text": "Test case for AC-035"
+      },
+      {
+        "id": "TC-036",
+        "text": "Test case for AC-036"
+      },
+      {
+        "id": "TC-037",
+        "text": "Test case for AC-037"
+      },
+      {
+        "id": "TC-038",
+        "text": "Test case for AC-038"
+      }
+    ]
+  },
+  "facts": {
+    "scope": "bounded",
+    "has_ui": true,
+    "has_schema": false,
+    "has_phi": false,
+    "has_figma": false,
+    "tiers_not_applicable": []
+  },
+  "stages": {
+    "context": {
+      "status": "done",
+      "at": "2026-12-21T13:00:52Z",
+      "next_agent": "plan-writer:brainstorming"
+    },
+    "brainstorm": {
+      "status": "done",
+      "at": "2026-12-21T13:06:07Z",
+      "next_agent": "plan-writer:planning"
+    },
+    "plan": {
+      "status": "done",
+      "at": "2026-12-21T13:07:30Z",
+      "next_agent": "plan-writer:building-mockups"
+    },
+    "mockup": {
+      "status": "done",
+      "at": "2026-12-21T13:08:17Z",
+      "next_agent": "plan-writer:decision-brief"
+    },
+    "decision": {
+      "status": "done",
+      "at": "2026-12-21T13:13:33Z",
+      "next_agent": "main:branch"
+    },
+    "branch": {
+      "status": "done",
+      "at": "2026-12-21T13:13:53Z",
+      "note": "branch ref created from main without checkout (parallel mode); worktree attaches in phase B",
+      "next_agent": "plan-writer:task-breakdown"
+    },
+    "tasks": {
+      "status": "done",
+      "at": "2026-12-21T13:14:13Z",
+      "next_agent": "code-implementer:implementing-tasks"
+    },
+    "implement": {
+      "status": "done",
+      "at": "2026-12-21T13:25:20Z",
+      "next_agent": "test-writer:writing-tests"
+    },
+    "tests": {
+      "status": "done",
+      "at": "2026-12-21T13:32:30Z",
+      "next_agent": "main:running-checks"
+    },
+    "checks": {
+      "status": "done",
+      "at": "2026-12-21T13:38:06Z",
+      "next_agent": "code-reviewer:code-review"
+    },
+    "review": {
+      "status": "done",
+      "at": "2026-12-21T13:40:17Z",
+      "next_agent": "code-reviewer:auditing"
+    },
+    "audits": {
+      "status": "done",
+      "at": "2026-12-21T13:42:23Z",
+      "next_agent": "main:pr-gate"
+    },
+    "pr_gate": {
+      "status": "done",
+      "at": "2026-12-21T14:16:47Z",
+      "next_agent": "main:shipping-pr"
+    },
+    "ship": {
+      "status": "running",
+      "at": "2026-12-21T14:16:49Z"
+    }
+  },
+  "next_agent": {
+    "agent": "main:shipping-pr",
+    "after": "pr_gate",
+    "at": "2026-12-21T14:16:49Z"
+  },
+  "flags": {
+    "CHECKS_PASSED": {
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-21T14:16:50Z"
+    },
+    "BUILD_PASSED": {
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-21T14:16:50Z"
+    },
+    "CODE_REVIEW_PASSED": {
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-21T14:16:50Z"
+    },
+    "UNIT_TESTS_PASSED": {
+      "status": "pass",
+      "reason": "158/158 passed",
+      "at": "2026-12-21T14:16:50Z"
+    },
+    "API_TESTS_PASSED": {
+      "status": "pass",
+      "reason": "107/107 passed",
+      "at": "2026-12-21T14:16:50Z"
+    },
+    "E2E_PASSED": {
+      "status": "pass",
+      "reason": "27/27 passed",
+      "at": "2026-12-21T14:16:50Z"
+    },
+    "TRACEABILITY_PASSED": {
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-21T14:16:50Z"
+    },
+    "AUDITS_PASSED": {
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-21T14:16:50Z"
+    },
+    "FIGMA_CHECK_PASSED": {
+      "status": "na",
+      "reason": "no Figma link",
+      "at": "2026-12-21T14:16:50Z"
+    },
+    "PR_REVIEW_PASSED": {
+      "status": "pending",
+      "reason": "the opened PR has not been reviewed yet",
+      "at": "2026-12-21T14:16:50Z"
+    },
+    "DOCS_PUBLISHED": {
+      "status": "pending",
+      "reason": "docs not published",
+      "at": "2026-12-21T14:16:50Z"
+    }
+  },
+  "waivers": [],
+  "signoffs": [],
+  "approvals": {
+    "plan-approval": {
+      "source": "user-prompt",
+      "note": "SUGGESTIONS: LAB-6 \n\n\n<pasted_content id=\"dcbd\">\n a. Status checked before version. This is needed to meet AC-033: after a successful cancel, a second cancel with the old version must return 409 ALREADY_CANCELLED, notÂ 412. A 412 there would fail the criterion.\n- b. List returns version, cancellable",
+      "at": "2026-12-21T13:13:22+00:00",
+      "input_keys": [
+        "cwd",
+        "hook_event_name",
+        "permission_mode",
+        "prompt",
+        "prompt_id",
+        "scratchpad_dir",
+        "session_id",
+        "transcript_path"
+      ]
+    },
+    "pr-gate": {
+      "source": "user-prompt",
+      "note": "APPROVED LAB-7",
+      "at": "2026-12-21T14:16:44+00:00",
+      "input_keys": [
+        "cwd",
+        "hook_event_name",
+        "permission_mode",
+        "prompt",
+        "prompt_id",
+        "scratchpad_dir",
+        "session_id",
+        "transcript_path"
+      ]
+    }
+  },
+  "deviations": [],
+  "decisions": []
+}

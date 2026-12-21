@@ -44,6 +44,14 @@ export default async function Header() {
             My bookings
           </Link>
         ) : null}
+        {user ? (
+          <Link
+            href={AUTHENTICATED_PATH.CREDITS}
+            style={{ color: "#fff", textDecoration: "underline" }}
+          >
+            Credits
+          </Link>
+        ) : null}
         <span className="sr-only">Signed in as </span>
         <span data-testid="header-display-name">{displayName}</span>
         <span className="sr-only">Role: </span>

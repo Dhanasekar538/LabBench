@@ -1,0 +1,30 @@
+# Tasks: LAB-7
+
+- [ ] T-001 Add credits response type and query validation
+  - Files: frontend/src/types/credits-type.ts, frontend/src/utils/credits-query.ts
+  - Covers: AC-035, AC-036
+  - Acceptance: CreditsResponse type exported; zod query accepts YYYY-MM, rejects bad periods, omitted period resolves to the current UTC month from the injectable clock
+  - Produces: CreditsResponse, parseCreditsQuery
+- [ ] T-002 (depends: T-001) Add credits service with totals and running balance
+  - Files: frontend/src/utils/credits-service.ts
+  - Covers: AC-035, AC-036
+  - Acceptance: G-BIO-style data gives allocated 400, used 60, balance 340; entries newest first with signed amount, bookingId, balanceAfter; last balanceAfter equals balance; no user id or name in entries
+  - Consumes: CreditsResponse, parseCreditsQuery
+  - Produces: getGroupCredits, computeTotals, computeRunningBalance
+- [ ] T-003 (depends: T-002) Add GET /api/groups/[groupId]/credits route
+  - Files: frontend/src/app/api/groups/[groupId]/credits/route.ts
+  - Covers: AC-035, AC-036, AC-037
+  - Acceptance: researcher on another group gets 403 FORBIDDEN_GROUP; manager and auditor get 200; bad period 400; unknown group 404; X-Request-Id and meta.requestId present; no activity_log write
+  - Consumes: getGroupCredits, parseCreditsQuery
+  - Produces: GET /api/groups/{groupId}/credits
+- [ ] T-004 (depends: T-003) Add credits page and component
+  - Files: frontend/src/app/(private)/credits/page.tsx, frontend/src/components/credits/index.tsx
+  - Covers: AC-038
+  - Acceptance: manager picks G-CHEM and 2026-03 and sees balance card "150 of 250" and five ledger rows, times labelled UTC, accessible names, loading, empty and error states; period change reloads from the route
+  - Consumes: GET /api/groups/{groupId}/credits
+  - Produces: CreditsPage
+- [ ] T-005 (depends: T-004) Add Credits navigation link
+  - Files: frontend/src/utils/routes.ts, frontend/src/components/hoc/header.tsx
+  - Covers: AC-038
+  - Acceptance: header shows a Credits link to /credits for signed-in users
+  - Consumes: CreditsPage

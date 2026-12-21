@@ -1,0 +1,134 @@
+{
+  "audits": {
+    "security": {
+      "verdict": "CLEAR",
+      "findings": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "code_hash": "38a2d28b0f4e0b34fdc08deaf17e82107234e019a537ae877a27ea27a877021a",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    },
+    "a11y": {
+      "verdict": "CLEAR",
+      "findings": [
+        {
+          "id": "c5cc40c1",
+          "severity": "P2",
+          "file": "frontend/src/components/credits/index.tsx",
+          "line": 169,
+          "claim": "WCAG 2.5.3 Label in name: the visible label of the Period select is \"Period (UTC month)\", but aria-label overrides it with \"Period\". The accessible name then lacks the visible \"(UTC month)\" text, and screen-reader users lose the UTC cue that CLAUDE.md rule 8 requires. The Group select has the same redundant aria-label (line 152), but there the name matches the visible text.",
+          "evidence": "            aria-label=\"Period\"",
+          "fix": "Remove aria-label from both selects and let the wrapping <label> supply the name, or set aria-label=\"Period (UTC month)\".",
+          "_from": "audit-a11y"
+        },
+        {
+          "id": "b931dade",
+          "severity": "P2",
+          "file": "frontend/src/components/credits/index.tsx",
+          "line": 213,
+          "claim": "WCAG 4.1.2: aria-label is put on a plain <div> with no role. ARIA does not allow a name on the generic role, so many screen readers ignore it. The intended name \"Balance X of Y credits\" may not be announced, and the e2e test only checks the attribute, not the accessible name.",
+          "evidence": "              aria-label={`Balance ${current.data.balance} of ${current.data.allocated} credits`}",
+          "fix": "Remove the aria-label and put the text in the content instead, e.g. a visually hidden \"Balance \" before the number and \" credits\" after it, or give the div role=\"group\". Update the TC assertion to match.",
+          "_from": "audit-a11y"
+        },
+        {
+          "id": "2744e453",
+          "severity": "P3",
+          "file": "frontend/src/components/credits/index.tsx",
+          "line": 209,
+          "claim": "4.1.3 best practice: the whole results card (balance plus four stats) is a polite live region. Every group or period change makes screen readers read the full card again, which is noisy. Only a short summary needs announcing.",
+          "evidence": "          <div style={styles.card} role=\"status\" aria-live=\"polite\">",
+          "fix": "Keep the live region to a short visually hidden summary (e.g. \"Loaded credits for G-BIO, 2026-03\") and remove role=status from the data card.",
+          "_from": "audit-a11y"
+        },
+        {
+          "id": "1524bfad",
+          "severity": "P3",
+          "file": "frontend/src/components/credits/index.tsx",
+          "line": 248,
+          "claim": "The table has both an aria-label and a visible <caption>. The aria-label overrides the caption as the accessible name, so the visible caption text (entry count) is not part of the table's name. This is a redundant and conflicting labelling pattern.",
+          "evidence": "                aria-label={`Credit ledger for ${current.data.groupId}, ${current.data.period}, newest first`}",
+          "fix": "Remove the aria-label and put the group and period into the visible <caption>, which then names the table.",
+          "_from": "audit-a11y"
+        }
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 2,
+      "p3": 2,
+      "code_hash": "38a2d28b0f4e0b34fdc08deaf17e82107234e019a537ae877a27ea27a877021a",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    },
+    "design": {
+      "verdict": "CLEAR",
+      "findings": [
+        {
+          "id": "a5a9395b",
+          "severity": "P2",
+          "file": "frontend/src/components/credits/index.tsx",
+          "line": 21,
+          "claim": "Border colour is hard-coded and does not match the approved mockup token --border (#cfd6e0). The same hex is repeated on lines 25, 34 and 35.",
+          "evidence": "    border: \"1px solid #c3ccd8\",",
+          "fix": "Add --border (and the other mockup tokens) to globals.css and use var(--border).",
+          "_from": "audit-design"
+        },
+        {
+          "id": "b19d4065",
+          "severity": "P2",
+          "file": "frontend/src/components/credits/index.tsx",
+          "line": 42,
+          "claim": "Retry button uses a hard-coded blue (#1d4ed8). The mockup's --primary is #0b5cad, so the colour does not match the approved design.",
+          "evidence": "    border: \"1px solid #1d4ed8\",",
+          "fix": "Declare --primary: #0b5cad in globals.css and use var(--primary) for the border and text colour (line 45).",
+          "_from": "audit-design"
+        },
+        {
+          "id": "54301f2a",
+          "severity": "P2",
+          "file": "frontend/src/components/credits/index.tsx",
+          "line": 193,
+          "claim": "Error colour is a raw hex inline style instead of the mockup's --err token. Line 192 repeats it.",
+          "evidence": "          <h2 style={{ marginTop: 0, color: \"#a4161a\" }}>{errorHeading(current.code)}</h2>",
+          "fix": "Add --err to globals.css and reference var(--err).",
+          "_from": "audit-design"
+        },
+        {
+          "id": "f90797af",
+          "severity": "P3",
+          "file": "frontend/src/components/credits/index.tsx",
+          "line": 187,
+          "claim": "The loading state shows text only. The approved mockup shows a balance skeleton and table skeleton rows, so the layout can shift when the data arrives.",
+          "evidence": "          Loading credits...",
+          "fix": "Render skeleton blocks the same size as the balance card and table, as in mockup.html line 118-119.",
+          "_from": "audit-design"
+        }
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 3,
+      "p3": 1,
+      "code_hash": "38a2d28b0f4e0b34fdc08deaf17e82107234e019a537ae877a27ea27a877021a",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    },
+    "hipaa": {
+      "verdict": "CLEAR",
+      "findings": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "code_hash": "38a2d28b0f4e0b34fdc08deaf17e82107234e019a537ae877a27ea27a877021a",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    }
+  }
+}
