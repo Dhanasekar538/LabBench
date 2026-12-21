@@ -1,0 +1,65 @@
+# Tasks: LAB-5
+
+<!-- Format is machine-checked by skills/task-breakdown/scripts/check_tasks.py. [P] = safe to run in parallel with siblings.
+     Produces/Consumes are optional: name the functions, components, routes or tables a task creates or uses from another task.
+     Test files are owned by the test-writer and are not listed here: booking-rules.test.ts, booking.api.test.ts, LAB-5.spec.ts, and the LAB-4 quote test updates (quote-service.test.ts, quote.api.test.ts) described in T-007. -->
+
+- [ ] T-001 Write the booking ledger migration (written only, never applied by a subagent)
+  - Files: supabase/migrations/20261221101832_us005_booking_ledger.sql
+  - Covers: AC-017, AC-018, AC-019, AC-021, AC-023, AC-024, AC-025, AC-026
+  - Acceptance: file is additive and repeatable (create extension/table if not exists, create or replace function, drop policy if exists then create policy, seed with on conflict do nothing; no DROP TABLE, TRUNCATE or DELETE). Creates certifications, lab_groups, credit_ledger, activity_log with RLS enabled, no authenticated insert/update/delete, credit_ledger select only for the user's own group via profiles.auth_user_id = auth.uid(). create_booking is SECURITY DEFINER, set search_path = public, pg_temp, execute revoked from public, anon, authenticated and granted to service_role only; it takes a per-group advisory lock before reading the balance (start-month rule), then checks replay, equipment status, certification, balance (equal to cost allowed), inserts booking, Debit row and activity_log row in one transaction, maps 23P01 to SLOT_CONFLICT. Dispatcher applies it after reading `supabase db push --dry-run`.
+  - Produces: tables certifications, lab_groups, credit_ledger, activity_log, RPC create_booking
+- [ ] T-002 (depends: T-001) Booking types
+  - Files: frontend/src/types/booking-type.ts
+  - Covers: AC-017, AC-018, AC-020, AC-021, AC-022, AC-023, AC-024, AC-025
+  - Acceptance: exports request, booking and error-code types (SLOT_CONFLICT, EQUIPMENT_UNAVAILABLE, CERT_REQUIRED, INSUFFICIENT_CREDITS, IDEMPOTENCY_KEY_REUSED, INVALID_SLOT, OUTSIDE_BOOKING_WINDOW, FORBIDDEN_ROLE); typecheck passes
+  - Produces: BookingRequest, Booking, BookingErrorCode
+- [ ] T-003 (depends: T-002) Pure booking rule validators
+  - Files: frontend/src/utils/booking-rules.ts
+  - Covers: AC-020, AC-022
+  - Acceptance: validateBookingSlot reuses validateSlotShape from quote-pricing.ts and returns INVALID_SLOT naming the broken rule (30-minute alignment, 30 min minimum, 4 h maximum, 08:00-20:00 UTC); checkBookingWindow accepts start exactly 1 h after now and rejects under 1 h or over 14 days with OUTSIDE_BOOKING_WINDOW; no wall clock, no IO
+  - Consumes: BookingErrorCode
+  - Produces: validateBookingSlot, checkBookingWindow
+- [ ] T-004 [P] (depends: T-002) Booking request schema and hash
+  - Files: frontend/src/utils/booking-query.ts
+  - Covers: AC-025
+  - Acceptance: zod schema for equipmentId, start, end; Idempotency-Key header check giving 400 VALIDATION_ERROR with details.fields; SHA-256 request hash of the normalised payload is identical for identical payloads and differs when the range changes
+  - Consumes: BookingRequest
+  - Produces: parseBookingBody, requireIdempotencyKey, hashBookingRequest
+- [ ] T-005 (depends: T-001, T-002, T-003, T-004) Booking service
+  - Files: frontend/src/utils/booking-service.ts
+  - Covers: AC-017, AC-018, AC-019, AC-021, AC-023, AC-024, AC-025, AC-026, AC-027
+  - Acceptance: createBooking loads equipment credits_per_slot, prices with priceSlots from quote-pricing.ts (same function as the quote), calls RPC create_booking through utils/supabase/service.ts and maps errors to 409 SLOT_CONFLICT (window only, no other booker identity), 409 EQUIPMENT_UNAVAILABLE, 422 CERT_REQUIRED, 422 INSUFFICIENT_CREDITS, 422 IDEMPOTENCY_KEY_REUSED; replay flag returned for 200; listMyBookings(userId) selects only needed columns and returns only the caller's bookings
+  - Consumes: RPC create_booking, BookingRequest, Booking, hashBookingRequest
+  - Produces: createBooking, listMyBookings
+- [ ] T-006 (depends: T-003, T-004, T-005) POST and GET bookings route
+  - Files: frontend/src/app/api/bookings/route.ts
+  - Covers: AC-017, AC-018, AC-019, AC-020, AC-021, AC-022, AC-023, AC-024, AC-025, AC-026
+  - Acceptance: POST requires role Researcher (other roles 403 FORBIDDEN_ROLE, unauthenticated 401), parses body and Idempotency-Key, runs validators using getNow(request), returns 201 on create and 200 on replay via successResponse/errorResponse (X-Request-Id and meta.requestId present); GET ?mine=true returns only the caller's bookings
+  - Consumes: createBooking, listMyBookings, validateBookingSlot, checkBookingWindow, parseBookingBody, requireIdempotencyKey
+  - Produces: POST /api/bookings, GET /api/bookings?mine=true
+- [ ] T-007 [P] (depends: T-001) Remove LAB-4 missing-table fallback from the quote service
+  - Files: frontend/src/utils/quote-service.ts
+  - Covers: AC-017, AC-023
+  - Acceptance: isMissingTableError and the "table missing gives balance 0" fallback are gone; any credit_ledger read error is thrown (route returns 500); quote and booking still share priceSlots. Note for the test-writer (not an implementation file here): remove the 42P01 and PGRST205 cases from frontend/tests/unit/quote-service.test.ts and the marked placeholder test "balance is the placeholder 0" from frontend/tests/api/quote.api.test.ts, and give any quote API test that relied on the missing table its own group and ledger rows.
+- [ ] T-008 [P] (depends: T-001) Route constant and header link for My bookings
+  - Files: frontend/src/utils/routes.ts, frontend/src/components/hoc/header.tsx
+  - Covers: AC-027
+  - Acceptance: routes.ts exports BOOKINGS: "/bookings" and the header shows a "My bookings" link using the constant (no hardcoded path)
+  - Produces: BOOKINGS route constant
+- [ ] T-009 (depends: T-002, T-006) Booking panel component
+  - Files: frontend/src/components/booking/index.tsx
+  - Covers: AC-027
+  - Acceptance: calls POST /bookings/quote for the live quote, shows credits and "Balance after", disables Book when the balance would go negative, sends POST /bookings with an Idempotency-Key, shows toast "Booking confirmed", shows server error messages, times labelled UTC, buttons with accessible names
+  - Consumes: POST /api/bookings, Booking
+  - Produces: BookingPanel
+- [ ] T-010 (depends: T-009) Range selection on the availability grid
+  - Files: frontend/src/components/availability/index.tsx
+  - Covers: AC-027
+  - Acceptance: free slots can be selected as a range with accessible names and a non-colour selected state (NFR-011), times labelled UTC, and the selected range renders BookingPanel
+  - Consumes: BookingPanel
+- [ ] T-011 (depends: T-006, T-008) My bookings page and list
+  - Files: frontend/src/app/(private)/bookings/page.tsx, frontend/src/components/bookings/index.tsx
+  - Covers: AC-027
+  - Acceptance: page at /bookings lists the caller's bookings from GET /api/bookings?mine=true with UTC times and status text, including the booking just created
+  - Consumes: GET /api/bookings?mine=true, BOOKINGS route constant

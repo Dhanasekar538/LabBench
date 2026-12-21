@@ -45,7 +45,8 @@ const ROUTES = [
     name: "POST /api/bookings",
     method: "POST",
     path: "/api/bookings",
-    allowed: ["Researcher", "Lab Manager"],
+    // LAB-5: POST /bookings is implemented and Researcher-only (FORBIDDEN_ROLE for everyone else).
+    allowed: ["Researcher"],
   },
   {
     name: "POST /api/equipment/{id}/faults",
@@ -103,12 +104,18 @@ describe("role matrix (BR-013)", () => {
         : isTechPostBookings
           ? "[TC-004][AC-004]"
           : "[TC-003][AC-003]";
-      const expectation = allowed ? "501 NOT_IMPLEMENTED" : "403 FORBIDDEN_ROLE";
+      const implemented = route.path === "/api/bookings";
+      const expectation = allowed
+        ? implemented
+          ? "400 VALIDATION_ERROR"
+          : "501 NOT_IMPLEMENTED"
+        : "403 FORBIDDEN_ROLE";
       it(`${tag} ${role} ${route.name} -> ${expectation}, X-Request-Id matches meta.requestId, no row written`, async () => {
         const s = sessions[role];
         const before = await s.count();
         const { res, body } = await call(route, s.cookie);
-        if (allowed) expectEnvelope(res, body, 501, "NOT_IMPLEMENTED");
+        if (allowed && implemented) expectEnvelope(res, body, 400, "VALIDATION_ERROR");
+        else if (allowed) expectEnvelope(res, body, 501, "NOT_IMPLEMENTED");
         else expectEnvelope(res, body, 403, "FORBIDDEN_ROLE");
         const after = await s.count();
         expect(after).toBe(before);

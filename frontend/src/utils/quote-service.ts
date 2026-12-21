@@ -16,22 +16,6 @@ export interface QuoteInput {
   end: string;
 }
 
-interface DbError {
-  code?: string;
-  message?: string;
-}
-
-/**
- * True only for "table does not exist": Postgres undefined_table (42P01) or the
- * PostgREST schema-cache miss (PGRST205). Any other error is a real failure.
- */
-export function isMissingTableError(error: DbError | null | undefined): boolean {
-  if (!error) return false;
-  if (error.code === "42P01" || error.code === "PGRST205") return true;
-  const message = error.message ?? "";
-  return /Could not find the table .* in the schema cache/i.test(message);
-}
-
 /** UTC YYYY-MM of an ISO instant. */
 function periodOf(iso: string): string {
   return new Date(iso).toISOString().slice(0, 7);
@@ -79,12 +63,8 @@ export async function getQuote(input: QuoteInput): Promise<QuoteResponse> {
       .select("amount")
       .eq("group_id", profile.group_id)
       .eq("period", periodOf(input.start));
-    if (ledgerError) {
-      if (!isMissingTableError(ledgerError)) throw ledgerError;
-      balance = 0;
-    } else {
-      balance = (rows ?? []).reduce((sum, row) => sum + Number(row.amount), 0);
-    }
+    if (ledgerError) throw ledgerError;
+    balance = (rows ?? []).reduce((sum, row) => sum + Number(row.amount), 0);
   }
 
   return { credits, breakdown, balance, balanceAfter: balance - credits };

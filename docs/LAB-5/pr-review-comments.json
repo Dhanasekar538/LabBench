@@ -1,0 +1,7 @@
+[
+  {
+    "path": "docs/LAB-5/plan.md",
+    "line": 1,
+    "body": "P3: only the last 3 screenshots in docs/LAB-5/evidence (21 to 23, the AC-027 booking tests) come from the LAB-5 spec. Screenshots 01 to 20 are regression evidence from earlier stories' specs that run in the same suite. Consider copying only the LAB-5 shots, or note this in the PR body."
+  }
+]

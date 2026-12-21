@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { createServerClient } from "@/utils/supabase/server";
+import { AUTHENTICATED_PATH } from "@/utils/routes";
 
 export default async function Header() {
   const supabase = await createServerClient();
@@ -34,6 +36,14 @@ export default async function Header() {
     >
       <span style={{ fontWeight: 700 }}>LabBench</span>
       <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
+        {user ? (
+          <Link
+            href={AUTHENTICATED_PATH.BOOKINGS}
+            style={{ color: "#fff", textDecoration: "underline" }}
+          >
+            My bookings
+          </Link>
+        ) : null}
         <span className="sr-only">Signed in as </span>
         <span data-testid="header-display-name">{displayName}</span>
         <span className="sr-only">Role: </span>

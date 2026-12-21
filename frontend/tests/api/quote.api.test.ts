@@ -1,5 +1,6 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createServerClient } from "@supabase/ssr";
+import { createFixture, removeFixture, type Fixture } from "./helpers/fixtures";
 
 const BASE = process.env.API_BASE_URL ?? "http://localhost:3101";
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -13,6 +14,7 @@ const MANAGER_U04 = "marcus.odum@labbench.test";
 const AUDITOR_U06 = "ivan.petrov@labbench.test";
 
 const cookies: Record<string, string> = {};
+let ownGroup: Fixture;
 
 async function signIn(email: string): Promise<string> {
   const jar = new Map<string, string>();
@@ -56,6 +58,11 @@ beforeAll(async () => {
   cookies.u03 = await signIn(RESEARCHER_U03);
   cookies.u04 = await signIn(MANAGER_U04);
   cookies.u06 = await signIn(AUDITOR_U06);
+  ownGroup = await createFixture({ story: "US004", n: 2, balance: 100 });
+}, 60000);
+
+afterAll(async () => {
+  if (ownGroup) await removeFixture(ownGroup);
 });
 
 describe("POST /api/bookings/quote", () => {
@@ -78,16 +85,15 @@ describe("POST /api/bookings/quote", () => {
     expectEnvelope(res, body);
   });
 
-  // PLACEHOLDER: hard-coded balance 0 only holds while credit_ledger does not exist.
-  // Remove or rewrite this test when US-007 creates credit_ledger.
-  it("[TC-013][AC-013] balance is the placeholder 0 and balanceAfter equals -credits (placeholder until US-007 creates credit_ledger; remove then)", async () => {
+  it("[TC-013][AC-013] a group with 100 credits in 2026-03 sees balance 100 and balanceAfter 94 for a 6-credit quote", async () => {
     const { res, body } = await quote(
       { equipmentId: "E-102", start: "2026-03-09T18:00:00Z", end: "2026-03-09T19:00:00Z" },
-      cookies.u03,
+      ownGroup.cookie,
     );
     expect(res.status).toBe(200);
-    expect(body.data.balance).toBe(0);
-    expect(body.data.balanceAfter).toBe(-6);
+    expect(body.data.credits).toBe(6);
+    expect(body.data.balance).toBe(100);
+    expect(body.data.balanceAfter).toBe(94);
   });
 
   it("[TC-014][AC-014] E-101 Wed 2026-03-04 10:00-12:00 is 36 credits, four slots at multiplier 1.5, rate 6", async () => {

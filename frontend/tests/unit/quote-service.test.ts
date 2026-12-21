@@ -30,7 +30,7 @@ vi.mock("@/utils/supabase/service", () => ({
   }),
 }));
 
-import { getQuote, isMissingTableError, QuoteNotFoundError } from "@/utils/quote-service";
+import { getQuote, QuoteNotFoundError } from "@/utils/quote-service";
 
 // Own ids for this story. Fixed clock 2026-03-02T08:00:00Z; no Date.now().
 const USER = "U-US004-01";
@@ -87,38 +87,6 @@ describe("quote service balance", () => {
     expect(r.balance).toBe(0);
     expect(r.balanceAfter).toBe(-6);
     expect(db.calls.some(([t]) => t === "credit_ledger")).toBe(false);
-  });
-
-  it("[TC-013][AC-013] missing credit_ledger table (42P01) gives balance 0 and balanceAfter = -credits", async () => {
-    db.credit_ledger = {
-      data: null,
-      error: { code: "42P01", message: 'relation "credit_ledger" does not exist' },
-    };
-    const r = await getQuote(INPUT);
-    expect(r.balance).toBe(0);
-    expect(r.credits).toBe(6);
-    expect(r.balanceAfter).toBe(-6);
-  });
-
-  it("[TC-013][AC-013] missing credit_ledger table (PGRST205) gives balance 0 and balanceAfter = -credits", async () => {
-    db.credit_ledger = {
-      data: null,
-      error: {
-        code: "PGRST205",
-        message: "Could not find the table 'public.credit_ledger' in the schema cache",
-      },
-    };
-    const r = await getQuote(INPUT);
-    expect(r.balance).toBe(0);
-    expect(r.balanceAfter).toBe(-6);
-  });
-
-  it("[TC-013][AC-013] schema-cache message without a code also counts as missing table", () => {
-    expect(
-      isMissingTableError({
-        message: "Could not find the table 'public.credit_ledger' in the schema cache",
-      }),
-    ).toBe(true);
   });
 
   it("[TC-013][AC-013] a permission error is NOT swallowed", async () => {

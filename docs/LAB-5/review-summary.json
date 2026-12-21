@@ -1,0 +1,23 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    {
+      "id": "1b931565",
+      "severity": "P2",
+      "file": "frontend/src/utils/booking-service.ts",
+      "line": 186,
+      "claim": "api_contract.yaml defines GET /bookings 200 as 'bookings[] with derived phase: upcoming|in_progress|completed'. listMyBookings returns no phase field, and plan.md does not list phase as out of scope or as a deviation. AC-017..AC-027 do not ask for phase, so this is a contract gap and not an AC failure.",
+      "evidence": "    equipmentName: names.get(row.equipment_id),\n    userId: row.user_id,\n    groupId: row.group_id,\n    start: toIso(row.start_at),\n    end: toIso(row.end_at),\n    status: row.status as BookingStatus,\n    credits: Number(row.credits),",
+      "fix": "Work out phase from the injectable clock (getNow(request) passed in from the route): upcoming if now < start, in_progress if start <= now < end, otherwise completed. Add it to each item and to the Booking type, or record it as a deviation in plan.md and the PR.",
+      "_from": "review-spec"
+    }
+  ],
+  "blocking_open": 0,
+  "p0": 0,
+  "p1": 0,
+  "p2": 1,
+  "p3": 0,
+  "code_hash": "1e302169cfddf7dea60ddef915990cfa06d5fcab03db303a4526fb691c6f214b",
+  "dropped_without_evidence": 0,
+  "dropped_findings": []
+}

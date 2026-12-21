@@ -1,0 +1,23 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    {
+      "id": "d7083c9a",
+      "severity": "P3",
+      "file": "docs/LAB-5/.raw/change-files.txt",
+      "line": 5,
+      "claim": "Only 3 of the 23 screenshots under docs/LAB-5/evidence/ (21-23, AC-027) belong to this story's ACs (AC-017..AC-027). The other 20 are named for AC-001..AC-011 and NFR-011, which are LAB-3/LAB-4 tests. LAB-5's evidence folder and the PR's 'Evidence: docs/LAB-5/evidence/' link therefore point reviewers mostly at other stories' proof.",
+      "evidence": "docs/LAB-5/evidence/01-ac-001-signed-out-visit-to-equipment-tc-001-ac-001-signed-ou.png",
+      "fix": "Copy into docs/LAB-5/evidence only the screenshots from LAB-5.spec.ts (the AC-027 shots), or note in the PR body that 01-20 are regression evidence from earlier specs.",
+      "_from": "pr-review"
+    }
+  ],
+  "blocking_open": 0,
+  "p0": 0,
+  "p1": 0,
+  "p2": 0,
+  "p3": 1,
+  "code_hash": "1e302169cfddf7dea60ddef915990cfa06d5fcab03db303a4526fb691c6f214b",
+  "dropped_without_evidence": 0,
+  "dropped_findings": []
+}
