@@ -1,6 +1,10 @@
 :root {
   --background: #f5f7fa;
   --foreground: #1a2433;
+  --card: #fff;
+  --primary: #1d4ed8;
+  --danger: #b42318;
+  --muted: #4b5563;
 }
 
 body {
@@ -55,4 +59,15 @@ body {
   .app-main {
     padding: 16px;
   }
+}
+
+.cancel-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(16, 24, 40, 0.55);
 }

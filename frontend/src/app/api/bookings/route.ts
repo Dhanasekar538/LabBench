@@ -128,7 +128,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const bookings = await listMyBookings(guard.user.userId);
+    const bookings = await listMyBookings(guard.user.userId, getNow(request));
     return successResponse(bookings, 200, requestId);
   } catch (error) {
     return internalError(requestId, error);

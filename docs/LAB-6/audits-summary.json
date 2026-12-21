@@ -1,0 +1,102 @@
+{
+  "audits": {
+    "security": {
+      "verdict": "CLEAR",
+      "findings": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "code_hash": "ed9001d6d2d4af81d7b42d83eb368f424c04b91b059a76eb0beaf0bc0e7aaf48",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    },
+    "a11y": {
+      "verdict": "CLEAR",
+      "findings": [
+        {
+          "id": "643853cb",
+          "severity": "P3",
+          "file": "frontend/src/components/bookings/index.tsx",
+          "line": 239,
+          "claim": "Pressing 'Confirm cancel' disables both dialog buttons while the request runs, including the one that has focus. Focus then falls to the document body and the 'working' state is never announced (WCAG 2.4.3 and 4.1.3, best practice). Focus does come back after the request ends.",
+          "evidence": "                disabled={busy}",
+          "fix": "While the request runs, use aria-disabled=\"true\" on the confirm button instead of the native disabled attribute, so it keeps focus and ignores clicks when busy. Also add a role=\"status\" text inside the dialog, for example 'Cancelling booking...'.",
+          "_from": "audit-a11y"
+        },
+        {
+          "id": "f1231ab5",
+          "severity": "P3",
+          "file": "frontend/src/components/bookings/index.tsx",
+          "line": 215,
+          "claim": "The dialog's accessible name is a fixed aria-label that does not match its visible heading 'Cancel this booking?'. Screen readers announce a different name from the one sighted users see, and the refund text is not linked to the dialog as its description.",
+          "evidence": "            aria-label=\"Cancel booking\"",
+          "fix": "Give the h2 an id and use aria-labelledby to point at it. Add aria-describedby pointing at the refund paragraph.",
+          "_from": "audit-a11y"
+        }
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 2,
+      "code_hash": "ed9001d6d2d4af81d7b42d83eb368f424c04b91b059a76eb0beaf0bc0e7aaf48",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    },
+    "design": {
+      "verdict": "CLEAR",
+      "findings": [
+        {
+          "id": "90025a0d",
+          "severity": "P2",
+          "file": "frontend/src/components/bookings/index.tsx",
+          "line": 99,
+          "claim": "The new secondary button style uses the hard-coded border colour #c3ccd8. The same colour already appears in the th and td styles, so a token is missing. The mockup defines this colour as --line.",
+          "evidence": "    border: \"1px solid #c3ccd8\",",
+          "fix": "Add a --line token to :root in globals.css and use var(--line) here and in the th/td borders.",
+          "_from": "audit-design"
+        },
+        {
+          "id": "597825f9",
+          "severity": "P3",
+          "file": "frontend/src/components/bookings/index.tsx",
+          "line": 96,
+          "claim": "dangerFilled uses the raw hex #fff for its text colour. The diff adds a --card token, but nothing provides an on-danger foreground colour.",
+          "evidence": "    color: \"#fff\",",
+          "fix": "Add an --on-danger (or similar) token and use it, or reuse var(--card) if the white is meant to be the same.",
+          "_from": "audit-design"
+        },
+        {
+          "id": "735719dd",
+          "severity": "P3",
+          "file": "frontend/src/app/globals.css",
+          "line": 69,
+          "claim": "The scrim colour of the modal overlay is a raw rgba() value, not a token.",
+          "evidence": "  background: rgba(16, 24, 40, 0.55);",
+          "fix": "Move it to a --overlay token in :root and use var(--overlay).",
+          "_from": "audit-design"
+        },
+        {
+          "id": "5938e0b3",
+          "severity": "P3",
+          "file": "frontend/src/components/bookings/index.tsx",
+          "line": 102,
+          "claim": "The muted text style hard-codes a font size of 14 px. The project has no type-scale token.",
+          "evidence": "  muted: { color: \"var(--muted)\", fontSize: 14 },",
+          "fix": "Add a small font-size token (e.g. --text-sm) and use it, or record 14px as part of the type scale.",
+          "_from": "audit-design"
+        }
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 1,
+      "p3": 3,
+      "code_hash": "ed9001d6d2d4af81d7b42d83eb368f424c04b91b059a76eb0beaf0bc0e7aaf48",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    }
+  }
+}

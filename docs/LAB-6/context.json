@@ -1,0 +1,95 @@
+{
+ "CLOUD_ID": "69ff8680-5937-4551-951b-d75133d6616d",
+ "ISSUE_TYPE": "Story",
+ "TICKET_STATUS": "To Do",
+ "ASSIGNEE_ACCOUNT_ID": null,
+ "REMOTE_LINKS": [],
+ "API_SPECS": [],
+ "CROSS_PROJECT_LINKS": [],
+ "DEPENDENCIES": [],
+ "CODE_ARTIFACTS": [],
+ "CURRENT_USER_ACCOUNT_ID": "712020:cb9b8025-9000-4856-a689-64291a3ae97a",
+ "TICKET_KEY": "LAB-6",
+ "TICKET_URL": "https://bitcot-team-fxa09g1l.atlassian.net/browse/LAB-6",
+ "STORY_ID": "US-006",
+ "STORY_TITLE": "Cancel a booking and get a refund",
+ "STORY_PERSONA": "As a researcher I want to cancel a booking and get credits back according to the policy so that unused time is not wasted.",
+ "STORY_PRIORITY": "High",
+ "LABELS": [
+  "booking",
+  "ledger",
+  "ui"
+ ],
+ "LINKED_REQUIREMENTS": [
+  "FR-006",
+  "FR-014",
+  "NFR-008"
+ ],
+ "ACCEPTANCE_CRITERIA": [
+  {
+   "id": "AC-028",
+   "text": "[API] Given BK-1001 starts 2026-03-03 10:00 (26 h away) and cost 36, when its owner cancels it, then status Cancelled, a Refund ledger row of +36, G-BIO balance +36, and an activity event.",
+   "requirement": "FR-006"
+  },
+  {
+   "id": "AC-029",
+   "text": "[API] Given BK-1004 starts 2026-03-02 18:00 (10 h away) and cost 6, when its owner cancels it, then the refund is 3 (50% rounded down).",
+   "requirement": "FR-006"
+  },
+  {
+   "id": "AC-030",
+   "text": "[Unit] Given a booking starts exactly 24 h from now and cost 9, when it is cancelled, then the refund is the full 9; at 23h59 it would be 4.",
+   "requirement": "FR-006"
+  },
+  {
+   "id": "AC-031",
+   "text": "[API] Given BK-1009 is in progress and BK-1005 has ended, when either is cancelled, then 409 BOOKING_STARTED is returned and no ledger row is written.",
+   "requirement": "FR-006"
+  },
+  {
+   "id": "AC-032",
+   "text": "[API] Given BK-1001 belongs to U-01, when U-02 (same group, not owner) tries to cancel it, then the Lab Manager does, then U-02 gets 403 FORBIDDEN_NOT_OWNER; the manager succeeds.",
+   "requirement": "FR-014"
+  },
+  {
+   "id": "AC-033",
+   "text": "[API] Given each booking has a version number, when cancel is sent without If-Match, with a stale If-Match, then with the current version, then 428 PRECONDITION_REQUIRED, then 412 VERSION_MISMATCH, then 200; cancelling again returns 409 ALREADY_CANCELLED with no second refund.",
+   "requirement": "FR-006"
+  },
+  {
+   "id": "AC-034",
+   "text": "[E2E] Given a researcher opens My bookings, when they press Cancel on BK-1001, then a dialog states 'You will get 36 credits back' (or the 50% amount), and confirming updates the row to Cancelled without a page reload.",
+   "requirement": "FR-006"
+  }
+ ],
+ "TEST_CASES": [
+  {
+   "id": "TC-028",
+   "text": "Test case for AC-028"
+  },
+  {
+   "id": "TC-029",
+   "text": "Test case for AC-029"
+  },
+  {
+   "id": "TC-030",
+   "text": "Test case for AC-030"
+  },
+  {
+   "id": "TC-031",
+   "text": "Test case for AC-031"
+  },
+  {
+   "id": "TC-032",
+   "text": "Test case for AC-032"
+  },
+  {
+   "id": "TC-033",
+   "text": "Test case for AC-033"
+  },
+  {
+   "id": "TC-034",
+   "text": "Test case for AC-034"
+  }
+ ]
+}

@@ -1,0 +1,299 @@
+[
+  {
+    "file": "01-ac-001-signed-out-visit-to-equipment-tc-001-ac-001-signed-ou.png",
+    "test": "AC-001 signed-out visit to /equipment [TC-001][AC-001] signed-out visit to /equipment redirects to /login with no equipment data",
+    "tc": [
+      "TC-001"
+    ],
+    "ac": [
+      "AC-001"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "02-ac-002-sign-in-as-u-01-tc-002-ac-002-html-login-form-default.png",
+    "test": "AC-002 sign in as U-01 [TC-002][AC-002][HTML-LOGIN-FORM] default state shows heading, labelled fields and button",
+    "tc": [
+      "TC-002"
+    ],
+    "ac": [
+      "AC-002"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "03-ac-002-sign-in-as-u-01-tc-002-ac-002-u-01-signs-in-lands-on-.png",
+    "test": "AC-002 sign in as U-01 [TC-002][AC-002] U-01 signs in, lands on /equipment, header shows Rina Shah and Researcher",
+    "tc": [
+      "TC-002"
+    ],
+    "ac": [
+      "AC-002"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "04-ac-002-sign-in-as-u-01-tc-002-ac-002-html-login-error-invali.png",
+    "test": "AC-002 sign in as U-01 [TC-002][AC-002][HTML-LOGIN-ERROR] invalid credentials show the generic alert",
+    "tc": [
+      "TC-002"
+    ],
+    "ac": [
+      "AC-002"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "05-ac-002-sign-in-as-u-01-tc-002-ac-002-html-login-validation-e.png",
+    "test": "AC-002 sign in as U-01 [TC-002][AC-002][HTML-LOGIN-VALIDATION] empty fields show both field messages",
+    "tc": [
+      "TC-002"
+    ],
+    "ac": [
+      "AC-002"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "06-ac-002-sign-in-as-u-01-tc-002-ac-002-html-login-validation-m.png",
+    "test": "AC-002 sign in as U-01 [TC-002][AC-002][HTML-LOGIN-VALIDATION] malformed e-mail shows the e-mail message only",
+    "tc": [
+      "TC-002"
+    ],
+    "ac": [
+      "AC-002"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "07-ac-002-sign-in-as-u-01-tc-002-ac-002-signed-in-visit-to-logi.png",
+    "test": "AC-002 sign in as U-01 [TC-002][AC-002] signed-in visit to /login redirects to /equipment",
+    "tc": [
+      "TC-002"
+    ],
+    "ac": [
+      "AC-002"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "08-ac-005-equipment-list-shows-eight-items-tc-005-ac-005-eight-.png",
+    "test": "AC-005 equipment list shows eight items [TC-005][AC-005] eight items with name, category, location, credits, status and certification badge",
+    "tc": [
+      "TC-005"
+    ],
+    "ac": [
+      "AC-005"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "09-ac-006-category-filter-tc-006-ac-006-category-imaging-shows-.png",
+    "test": "AC-006 category filter [TC-006][AC-006] category Imaging shows only E-101 and E-102",
+    "tc": [
+      "TC-006"
+    ],
+    "ac": [
+      "AC-006"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "10-ac-008-empty-state-tc-008-ac-008-imaging-plus-search-laser-s.png",
+    "test": "AC-008 empty state [TC-008][AC-008] Imaging plus search 'laser' shows empty state, Clear filters restores all eight",
+    "tc": [
+      "TC-008"
+    ],
+    "ac": [
+      "AC-008"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "11-ac-009-slot-grid-for-a-day-tc-009-ac-009-e-101-on-2026-03-03.png",
+    "test": "AC-009 slot grid for a day [TC-009][AC-009] E-101 on 2026-03-03 shows 24 slots, 6 booked and 18 free, labelled UTC",
+    "tc": [
+      "TC-009"
+    ],
+    "ac": [
+      "AC-009"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "12-ac-010-booker-identity-masking-tc-010-ac-010-u-02-sees-group.png",
+    "test": "AC-010 booker identity masking [TC-010][AC-010] U-02 sees group code for others, You for own booking, and no other user's name",
+    "tc": [
+      "TC-010"
+    ],
+    "ac": [
+      "AC-010"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "13-ac-010-booker-identity-masking-tc-010-ac-010-lab-manager-u-0.png",
+    "test": "AC-010 booker identity masking [TC-010][AC-010] Lab Manager U-04 sees booker names with the group code",
+    "tc": [
+      "TC-010"
+    ],
+    "ac": [
+      "AC-010"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "14-ac-010-booker-identity-masking-tc-010-ac-010-lab-manager-slo.png",
+    "test": "AC-010 booker identity masking [TC-010][AC-010] Lab Manager slot label does not call a person's name a group",
+    "tc": [
+      "TC-010"
+    ],
+    "ac": [
+      "AC-010"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "15-ac-011-out-of-service-equipment-tc-011-ac-011-e-302-shows-th.png",
+    "test": "AC-011 Out of Service equipment [TC-011][AC-011] E-302 shows the red banner with its text and no slot is interactive",
+    "tc": [
+      "TC-011"
+    ],
+    "ac": [
+      "AC-011"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "16-ac-011-out-of-service-equipment-tc-011-ac-011-a-fully-past-d.png",
+    "test": "AC-011 Out of Service equipment [TC-011][AC-011] a fully past date shows no Out of Service banner",
+    "tc": [
+      "TC-011"
+    ],
+    "ac": [
+      "AC-011"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "17-nfr-011-accessibility-tc-011-ac-011-slot-status-is-text-plus.png",
+    "test": "NFR-011 accessibility [TC-011][AC-011] slot status is text plus icon, legend lists all four states",
+    "tc": [
+      "TC-011"
+    ],
+    "ac": [
+      "AC-011"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "18-nfr-011-accessibility-tc-009-ac-009-date-picker-is-reachable.png",
+    "test": "NFR-011 accessibility [TC-009][AC-009] date picker is reachable by keyboard and changes the day",
+    "tc": [
+      "TC-009"
+    ],
+    "ac": [
+      "AC-009"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "19-nfr-011-accessibility-tc-009-ac-009-axe-scan-of-the-availabi.png",
+    "test": "NFR-011 accessibility [TC-009][AC-009] axe scan of the availability page",
+    "tc": [
+      "TC-009"
+    ],
+    "ac": [
+      "AC-009"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "20-navigation-from-the-equipment-list-tc-009-ac-009-equipment-l.png",
+    "test": "Navigation from the equipment list [TC-009][AC-009] equipment list item links to its availability page",
+    "tc": [
+      "TC-009"
+    ],
+    "ac": [
+      "AC-009"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "21-ac-027-booking-from-the-grid-tc-027-ac-027-picking-10-00-11-.png",
+    "test": "AC-027 booking from the grid [TC-027][AC-027] picking 10:00-11:00 shows a live quote and Balance after, Book is enabled",
+    "tc": [
+      "TC-027"
+    ],
+    "ac": [
+      "AC-027"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "22-ac-027-booking-from-the-grid-tc-027-ac-027-book-is-disabled-.png",
+    "test": "AC-027 booking from the grid [TC-027][AC-027] Book is disabled when the balance would go negative",
+    "tc": [
+      "TC-027"
+    ],
+    "ac": [
+      "AC-027"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "23-ac-027-booking-from-the-grid-tc-027-ac-027-on-success-the-to.png",
+    "test": "AC-027 booking from the grid [TC-027][AC-027] on success the toast Booking confirmed appears and the booking is listed in My bookings",
+    "tc": [
+      "TC-027"
+    ],
+    "ac": [
+      "AC-027"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "24-ac-034-cancel-from-my-bookings-tc-034-ac-034-cancel-on-a-boo.png",
+    "test": "AC-034 cancel from My bookings [TC-034][AC-034] Cancel on a booking 26 h away says 'You will get 36 credits back' and confirming shows Cancelled without reload",
+    "tc": [
+      "TC-034"
+    ],
+    "ac": [
+      "AC-034"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "25-ac-034-cancel-from-my-bookings-tc-034-ac-034-cancel-on-a-boo.png",
+    "test": "AC-034 cancel from My bookings [TC-034][AC-034] Cancel on a booking 12 h away says the 50% amount 'You will get 3 credits back'",
+    "tc": [
+      "TC-034"
+    ],
+    "ac": [
+      "AC-034"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "26-ac-034-cancel-from-my-bookings-tc-034-ac-034-keep-booking-cl.png",
+    "test": "AC-034 cancel from My bookings [TC-034][AC-034] Keep booking closes the dialog and leaves the booking Confirmed",
+    "tc": [
+      "TC-034"
+    ],
+    "ac": [
+      "AC-034"
+    ],
+    "status": "expected"
+  },
+  {
+    "file": "27-ac-034-cancel-from-my-bookings-tc-034-ac-034-a-stale-version.png",
+    "test": "AC-034 cancel from My bookings [TC-034][AC-034] a stale version shows a role=alert message and reloads the list",
+    "tc": [
+      "TC-034"
+    ],
+    "ac": [
+      "AC-034"
+    ],
+    "status": "expected"
+  }
+]

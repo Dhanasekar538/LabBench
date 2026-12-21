@@ -55,6 +55,13 @@ export function validateSlotShape(start: DateInput, end: DateInput): SlotShapeRe
   return { ok: true };
 }
 
+const FULL_REFUND_MS = 24 * 60 * 60 * 1000;
+
+/** BR-004 refund: full cost at 24 h or more before start, else half rounded down. */
+export function refundFor(cost: number, startMs: number, nowMs: number): number {
+  return startMs - nowMs >= FULL_REFUND_MS ? cost : Math.floor(cost / 2);
+}
+
 /** Peak: slot start 09:00-16:30 UTC, Monday to Friday. */
 function isPeakSlot(slotStartMs: number): boolean {
   const day = new Date(slotStartMs).getUTCDay();
