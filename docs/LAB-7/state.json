@@ -6,7 +6,7 @@
   "base_branch": "main",
   "harness_version": "2.6.0",
   "created": "2026-12-21T13:00:35Z",
-  "updated": "2026-12-21T14:22:54Z",
+  "updated": "2026-12-21T14:23:11Z",
   "context": {
     "CLOUD_ID": "69ff8680-5937-4551-951b-d75133d6616d",
     "ISSUE_TYPE": "Story",
@@ -158,27 +158,15 @@
       "next_agent": "main:writing-docs"
     },
     "docs": {
-      "status": "running",
-      "at": "2026-12-21T14:18:44Z",
-      "baseline": {
-        "frontend/playwright_tests/e2e/LAB-7.spec.ts": "b1efe1e8cf7eae75db363497ed66cf8858586548bd90d56b91d24b1493c279af",
-        "frontend/src/app/(private)/credits/page.tsx": "2da3b52f7b86bb98db03a115fe7a6e5788c5252996837bf1fb4b8c47dd9e06d0",
-        "frontend/src/app/api/groups/[groupId]/credits/route.ts": "34a411392c9cb3947b6233d1c39197531bcddd97ba07200fc9a3575e52c2ba9d",
-        "frontend/src/components/credits/index.tsx": "88369e47971f706f9651ee464690bd9af638fdb5a17dcc5e9b894d17da437c87",
-        "frontend/src/components/hoc/header.tsx": "40e2b539b64c3f23b1800ec9b2690cbe5056dc65992c4b5c65bb31607dfffa31",
-        "frontend/src/types/credits-type.ts": "91a8da8575ffee09810857581d7334faa169587759e2482d09f30c35145d40c0",
-        "frontend/src/utils/credits-query.ts": "549fce661ca01708874322fd8ee7337e1bf3a017c13cd17d0f6ff5f24b8977b1",
-        "frontend/src/utils/credits-service.ts": "cdcbe21cbf6cd31a134f1d506de939af29d1cc14bab9bc9358e2291b439cd21b",
-        "frontend/src/utils/routes.ts": "baa174731d7ccd6153967d305385e05d8c9dc7bf35366661c93ec74fd49537dd",
-        "frontend/tests/api/credits.api.test.ts": "65d7cba56c616fbdb5f5a655822043cfd07643334662f12672e89f7c95ca9723",
-        "frontend/tests/unit/credits-service.test.ts": "fb3975c4bb15db03668783517cec9ae5a9685026b019b0b144240657e3651197"
-      }
+      "status": "done",
+      "at": "2026-12-21T14:23:08Z",
+      "next_agent": "done"
     }
   },
   "next_agent": {
-    "agent": "main:writing-docs",
-    "after": "pr_review",
-    "at": "2026-12-21T14:18:36Z"
+    "agent": "done",
+    "after": "docs",
+    "at": "2026-12-21T14:23:11Z"
   },
   "flags": {
     "CHECKS_PASSED": {
