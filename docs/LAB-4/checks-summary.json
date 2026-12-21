@@ -1,0 +1,61 @@
+{
+  "code_hash": "20f959ba1599960c6260a2db5939544cd0a609bb2de5c3df4f7bed19304cee0d",
+  "changed_files": 9,
+  "checks": {
+    "lint-frontend": {
+      "status": "pass",
+      "exit_code": 0,
+      "tail": ""
+    },
+    "typecheck-frontend": {
+      "status": "pass",
+      "exit_code": 0,
+      "tail": ""
+    },
+    "format-frontend": {
+      "status": "pass",
+      "exit_code": 0,
+      "tail": ""
+    },
+    "build-frontend": {
+      "status": "pass",
+      "exit_code": 0,
+      "tail": ""
+    },
+    "lint-backend": {
+      "status": "na",
+      "reason": "no files in scope changed"
+    },
+    "format-backend": {
+      "status": "na",
+      "reason": "no files in scope changed"
+    },
+    "typecheck-backend": {
+      "status": "na",
+      "reason": "no files in scope changed"
+    },
+    "structure": {
+      "status": "pass",
+      "count": 0,
+      "violations": [],
+      "reason": ""
+    }
+  },
+  "secret_scan": {
+    "status": "pass",
+    "findings": [],
+    "files_scanned": 36
+  },
+  "advisory": {
+    "dependencies": {
+      "frontend": {
+        "status": "clean",
+        "counts": {}
+      },
+      "backend": {
+        "status": "skipped",
+        "reason": "no requirements.txt"
+      }
+    }
+  }
+}

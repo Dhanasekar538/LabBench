@@ -1,0 +1,43 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    {
+      "id": "6981669b",
+      "severity": "P2",
+      "file": "frontend/tests/api/quote.api.test.ts",
+      "line": 476,
+      "claim": "The 403, 401 and 404 API tests check only status and error.code. They never check the exact error.message, but CLAUDE.md Tests says to assert exact text. A change to the envelope message would go unnoticed at the API tier.",
+      "evidence": "expect(res.status).toBe(403);\n      expect(body.error.code).toBe(\"FORBIDDEN_ROLE\");",
+      "fix": "Add expect(body.error.message).toBe(<exact text>) to the 403, 401 and 404 tests (404: \"Equipment not found\"; 403/401: the exact strings requireRole returns), and to the 422 cases (\"The requested slot is not valid\").",
+      "_from": "review-quality"
+    },
+    {
+      "id": "8125a7d5",
+      "severity": "P2",
+      "file": "frontend/tests/api/quote.api.test.ts",
+      "line": 599,
+      "claim": "The non-JSON body test only checks that details.fields is an array. It would pass with an empty or wrong list. The route always sends a known value here (\"body\" when json is undefined), so the test should assert it exactly.",
+      "evidence": "expect(Array.isArray(body.error.details.fields)).toBe(true);",
+      "fix": "Assert expect(body.error.details.fields).toEqual([\"body\"]) (or the exact list zod produces for undefined input) and expect(body.error.message).toBe(\"The request body is not valid\").",
+      "_from": "review-quality"
+    },
+    {
+      "id": "209c6bca",
+      "severity": "P3",
+      "file": "frontend/src/app/api/bookings/quote/route.ts",
+      "line": 60,
+      "claim": "Logging the raw DB error.message on the server is acceptable here. This path runs only SELECT reads on equipment, profiles and credit_ledger, so Postgres/PostgREST messages carry table and relation names, not row values, and details/hint (where row data such as 'Key (x)=(...)' appears) are not logged. Code that copies this pattern into a write handler could log row data through the message, though. That risk is not marked in the code.",
+      "evidence": "message: detail?.message,",
+      "fix": "Optional: add a comment that only code and message are logged on purpose, never details/hint/the whole error object, or cap the message length. No change needed for this read-only route.",
+      "_from": "review-quality"
+    }
+  ],
+  "blocking_open": 0,
+  "p0": 0,
+  "p1": 0,
+  "p2": 2,
+  "p3": 1,
+  "code_hash": "20f959ba1599960c6260a2db5939544cd0a609bb2de5c3df4f7bed19304cee0d",
+  "dropped_without_evidence": 0,
+  "dropped_findings": []
+}
