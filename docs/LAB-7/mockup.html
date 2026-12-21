@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-7 mockup: /credits</title>
+<style>
+:root{--background:#f5f7fa;--foreground:#1a2433;--card:#fff;--border:#cfd6e0;--muted:#4a5668;--primary:#0b5cad;--ok:#0a6b3a;--warn:#8a5a00;--err:#a4161a;--radius:8px}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--background);color:var(--foreground);line-height:1.45}
+header.app{background:var(--foreground);color:#fff;padding:12px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header.app a{color:#fff;text-decoration:underline}
+nav.states{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px;background:#e8edf4;border-bottom:1px solid var(--border)}
+nav.states button{border:1px solid var(--primary);background:#fff;color:var(--primary);padding:6px 10px;border-radius:var(--radius);cursor:pointer;font:inherit}
+nav.states button[aria-selected=true]{background:var(--primary);color:#fff}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #f2a900;outline-offset:2px}
+main{max-width:1000px;margin:0 auto;padding:16px}
+section.state{display:none}section.state.on{display:block}
+.note{font-size:.85rem;color:var(--muted);margin:0 0 12px}
+.controls{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.controls label{display:flex;flex-direction:column;font-weight:600;gap:4px;font-size:.9rem}
+select{min-width:200px;padding:8px;border:1px solid var(--border);border-radius:var(--radius);font:inherit;background:#fff}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.balance{font-size:2rem;font-weight:700}
+.balance small{font-size:1rem;font-weight:400;color:var(--muted)}
+.stats{display:flex;gap:24px;flex-wrap:wrap;color:var(--muted)}
+.stats b{color:var(--foreground)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--border)}
+caption{text-align:left;font-weight:600;padding:8px 0}
+th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+th{background:#eef2f7;font-size:.85rem}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:1px 8px;border-radius:12px;border:1px solid;font-size:.8rem}
+.tag.alloc{color:var(--ok);border-color:var(--ok)}
+.tag.debit{color:var(--warn);border-color:var(--warn)}
+.tag.refund{color:var(--primary);border-color:var(--primary)}
+.skel{height:14px;border-radius:4px;background:linear-gradient(90deg,#e3e8ef,#f3f5f8,#e3e8ef);background-size:200% 100%;animation:sh 1.2s infinite;margin:10px 0}
+@keyframes sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.skel{animation:none}}
+.empty,.error{text-align:center;padding:32px 16px}
+.error{border-color:var(--err)}
+.error h2{color:var(--err);margin-top:0}
+.code{font-family:ui-monospace,Consolas,monospace;font-size:.85rem;color:var(--muted)}
+.fixed{padding:8px 10px;background:#fff;border:1px solid var(--border);border-radius:var(--radius);display:inline-block}
+@media (max-width:767px){.balance{font-size:1.6rem}select{min-width:0;width:100%}.controls label{width:100%}}
+@media (min-width:768px) and (max-width:1279px){main{padding:20px 24px}}
+@media (min-width:1280px){main{padding:24px 0}}
+</style>
+</head>
+<body>
+<header class="app"><strong>LabBench</strong><a href="#">Equipment</a><a href="#">Bookings</a><a href="#" aria-current="page">Credits</a></header>
+<nav class="states" role="tablist" aria-label="Mockup states">
+<button role="tab" aria-selected="true" data-s="mgr">Manager: default</button>
+<button role="tab" aria-selected="false" data-s="res">Researcher view</button>
+<button role="tab" aria-selected="false" data-s="load">Loading</button>
+<button role="tab" aria-selected="false" data-s="empty">Empty</button>
+<button role="tab" aria-selected="false" data-s="e403">Error 403</button>
+<button role="tab" aria-selected="false" data-s="e404">Error 404</button>
+</nav>
+<main>
+<p class="note">Mockup with synthetic data only. Fixed clock 2026-03-02T08:00:00Z. All times are UTC. Manager and Auditor see the group picker; a Researcher sees only their own group.</p>
+
+<section class="state on" id="mgr" aria-label="Manager default state">
+<h1>Credits</h1>
+<div class="controls">
+<label>Group
+<select id="grp" aria-label="Group">
+<option>G-BIO</option><option selected>G-CHEM</option><option>G-PHYS</option>
+</select></label>
+<label>Period (UTC month)
+<select id="per" aria-label="Period">
+<option>2026-01</option><option>2026-02</option><option selected>2026-03</option>
+</select></label>
+</div>
+<div class="card" role="status" aria-live="polite">
+<div class="balance" aria-label="Balance 150 of 250 credits">150 <small>of 250</small></div>
+<div class="stats"><span>Allocated <b>250</b></span><span>Used <b>100</b></span><span>Balance <b>150</b></span><span>Period <b>2026-03 (UTC)</b></span></div>
+</div>
+<div class="tablewrap">
+<table aria-label="Credit ledger for G-CHEM, 2026-03, newest first">
+<caption>Ledger, newest first (5 entries)</caption>
+<thead><tr><th scope="col">Time (UTC)</th><th scope="col">Type</th><th scope="col" class="num">Amount</th><th scope="col">Booking</th><th scope="col" class="num">Balance after</th></tr></thead>
+<tbody>
+<tr><td>2026-03-02 07:10 UTC</td><td><span class="tag debit">Debit</span></td><td class="num">-10</td><td>BK-1005</td><td class="num">150</td></tr>
+<tr><td>2026-03-02 06:30 UTC</td><td><span class="tag debit">Debit</span></td><td class="num">-20</td><td>BK-1004</td><td class="num">160</td></tr>
+<tr><td>2026-03-01 15:00 UTC</td><td><span class="tag debit">Debit</span></td><td class="num">-30</td><td>BK-1003</td><td class="num">180</td></tr>
+<tr><td>2026-03-01 09:00 UTC</td><td><span class="tag debit">Debit</span></td><td class="num">-40</td><td>BK-1002</td><td class="num">210</td></tr>
+<tr><td>2026-03-01 00:00 UTC</td><td><span class="tag alloc">Allocation</span></td><td class="num">+250</td><td>none</td><td class="num">250</td></tr>
+</tbody></table></div>
+<p class="note">Type is shown as text, not colour alone. A Refund row would show as a positive amount with a "Refund" tag. Changing group or period reloads data from GET /api/groups/{groupId}/credits?period=YYYY-MM. No user ids or names appear in the ledger.</p>
+</section>
+
+<section class="state" id="res" aria-label="Researcher view">
+<h1>Credits</h1>
+<div class="controls">
+<div><span class="note" style="display:block;margin:0 0 4px;font-weight:600">Group</span><span class="fixed">G-CHEM (your group)</span></div>
+<label>Period (UTC month)
+<select aria-label="Period"><option>2026-02</option><option selected>2026-03</option></select></label>
+</div>
+<div class="card" role="status"><div class="balance" aria-label="Balance 150 of 250 credits">150 <small>of 250</small></div>
+<div class="stats"><span>Allocated <b>250</b></span><span>Used <b>100</b></span><span>Balance <b>150</b></span></div></div>
+<div class="tablewrap"><table aria-label="Credit ledger for G-CHEM, 2026-03, newest first"><caption>Ledger, newest first (5 entries)</caption>
+<thead><tr><th scope="col">Time (UTC)</th><th scope="col">Type</th><th scope="col" class="num">Amount</th><th scope="col">Booking</th><th scope="col" class="num">Balance after</th></tr></thead>
+<tbody>
+<tr><td>2026-03-02 07:10 UTC</td><td><span class="tag debit">Debit</span></td><td class="num">-10</td><td>BK-1005</td><td class="num">150</td></tr>
+<tr><td>2026-03-02 06:30 UTC</td><td><span class="tag debit">Debit</span></td><td class="num">-20</td><td>BK-1004</td><td class="num">160</td></tr>
+<tr><td>2026-03-01 15:00 UTC</td><td><span class="tag debit">Debit</span></td><td class="num">-30</td><td>BK-1003</td><td class="num">180</td></tr>
+<tr><td>2026-03-01 09:00 UTC</td><td><span class="tag debit">Debit</span></td><td class="num">-40</td><td>BK-1002</td><td class="num">210</td></tr>
+<tr><td>2026-03-01 00:00 UTC</td><td><span class="tag alloc">Allocation</span></td><td class="num">+250</td><td>none</td><td class="num">250</td></tr>
+</tbody></table></div>
+<p class="note">No group picker: the researcher is fixed to the group on their profile.</p>
+</section>
+
+<section class="state" id="load" aria-label="Loading state">
+<h1>Credits</h1>
+<div class="controls"><label>Group<select disabled aria-label="Group"><option>G-CHEM</option></select></label><label>Period (UTC month)<select disabled aria-label="Period"><option>2026-03</option></select></label></div>
+<div class="card" role="status" aria-busy="true" aria-live="polite"><span class="note">Loading credits...</span><div class="skel" style="width:40%;height:32px"></div><div class="skel" style="width:70%"></div></div>
+<div class="card" aria-busy="true"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+</section>
+
+<section class="state" id="empty" aria-label="Empty state">
+<h1>Credits</h1>
+<div class="controls"><label>Group<select aria-label="Group"><option selected>G-PHYS</option></select></label><label>Period (UTC month)<select aria-label="Period"><option selected>2026-01</option></select></label></div>
+<div class="card" role="status"><div class="balance">0 <small>of 0</small></div><div class="stats"><span>Allocated <b>0</b></span><span>Used <b>0</b></span><span>Balance <b>0</b></span></div></div>
+<div class="card empty"><h2>No credit movements</h2><p>G-PHYS has no ledger entries for 2026-01 (UTC). Choose another period.</p></div>
+</section>
+
+<section class="state" id="e403" aria-label="Error 403 state">
+<h1>Credits</h1>
+<div class="card error" role="alert"><h2>You cannot view this group</h2><p>You can only see credits for your own group.</p><p class="code">403 FORBIDDEN_GROUP</p><p class="code">Request id: 0f3c2a7e-synthetic</p><button type="button" style="font:inherit;padding:8px 12px">Back to my group</button></div>
+</section>
+
+<section class="state" id="e404" aria-label="Error 404 state">
+<h1>Credits</h1>
+<div class="controls"><label>Group<select aria-label="Group"><option>G-BIO</option><option>G-CHEM</option><option>G-PHYS</option></select></label></div>
+<div class="card error" role="alert"><h2>Group not found</h2><p>No group matches the selected code. Pick a group from the list.</p><p class="code">404 NOT_FOUND</p><p class="code">Request id: 7b19d4c0-synthetic</p></div>
+<p class="note">Shown to Lab Manager and Auditor only; a Researcher asking for another group gets 403. A bad period would show a 400 VALIDATION_ERROR message in the same alert style.</p>
+</section>
+</main>
+<script>
+var tabs=document.querySelectorAll('nav.states button');
+tabs.forEach(function(b){b.addEventListener('click',function(){
+tabs.forEach(function(x){x.setAttribute('aria-selected',x===b)});
+document.querySelectorAll('section.state').forEach(function(s){s.classList.toggle('on',s.id===b.dataset.s)});
+});});
+</script>
+</body>
+</html>
