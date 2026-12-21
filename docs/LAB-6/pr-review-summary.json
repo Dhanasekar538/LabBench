@@ -1,0 +1,23 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    {
+      "id": "cd5b3cc5",
+      "severity": "P3",
+      "file": "frontend/src/components/bookings/index.tsx",
+      "line": 220,
+      "claim": "The dialog shows a refund preview worked out when the list loaded. If the 24 h boundary passes before the user confirms, the server refunds half while the dialog promised the full amount. The server amount is correct; only the text shown to the user is out of date.",
+      "evidence": "<p>You will get {confirming.refundPreview ?? 0} credits back</p>",
+      "fix": "After a successful cancel, show the refund the server returns (refund.credits) in the confirmation notice, so the user sees the amount actually credited.",
+      "_from": "pr-review"
+    }
+  ],
+  "blocking_open": 0,
+  "p0": 0,
+  "p1": 0,
+  "p2": 0,
+  "p3": 1,
+  "code_hash": "ed9001d6d2d4af81d7b42d83eb368f424c04b91b059a76eb0beaf0bc0e7aaf48",
+  "dropped_without_evidence": 0,
+  "dropped_findings": []
+}

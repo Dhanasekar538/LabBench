@@ -1,0 +1,3 @@
+Pull request opened for this story: https://github.com/Dhanasekar538/LabBench/pull/10
+
+Adds cancelling a booking with a refund: a new cancel endpoint backed by a single database function (so the cancel, the refund and the activity record succeed or fail together), a Cancel button and confirm dialog on My bookings, and a refund of the full cost at 24 hours or more before the start, otherwise half rounded down. The database function is already applied to the project. Unit, API and end-to-end tests pass and the audits are clear. The PR body lists the open decision about cancelling a booking that needs rescheduling and a few minor findings.

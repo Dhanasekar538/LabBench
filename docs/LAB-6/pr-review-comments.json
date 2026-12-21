@@ -1,0 +1,7 @@
+[
+  {
+    "path": "frontend/src/components/bookings/index.tsx",
+    "line": 220,
+    "body": "P3: The dialog shows a refund preview worked out when the list loaded. If the 24 h boundary passes before the user confirms, the server refunds half while the dialog promised the full amount. The server amount is correct; only the text shown is out of date.\n\nFix: after a successful cancel, show the refund the server returns (refund.credits) in the confirmation notice, so the user sees the amount actually credited."
+  }
+]
