@@ -15,6 +15,8 @@ export default defineConfig(({ mode }) => {
       env: {
         NEXT_PUBLIC_SUPABASE_URL: env.NEXT_PUBLIC_SUPABASE_URL ?? "",
         NEXT_PUBLIC_SUPABASE_ANON_KEY: env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "",
+        SUPABASE_SERVICE_ROLE_KEY:
+          env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
         SEED_USER_PASSWORD: env.SEED_USER_PASSWORD ?? process.env.SEED_USER_PASSWORD ?? "",
         API_BASE_URL:
           process.env.TEST_API_BASE_URL ??

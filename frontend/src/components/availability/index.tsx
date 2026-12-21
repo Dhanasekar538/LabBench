@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 import type { Availability, Slot, SlotState } from "@/types/availability-type";
+import { BookingPanel } from "@/components/booking";
 
 interface AvailabilityViewProps {
   equipmentId: string;
@@ -92,6 +93,30 @@ const styles: Record<string, CSSProperties> = {
     gap: 8,
   },
   slot: { borderWidth: 2, borderRadius: 6, padding: "8px 10px", minHeight: 64, cursor: "default" },
+  selected: { outline: "3px solid #1d4ed8", outlineOffset: 1 },
+  pick: {
+    marginTop: 6,
+    padding: "2px 10px",
+    font: "inherit",
+    fontSize: 13,
+    border: "1px solid #05603a",
+    borderRadius: 6,
+    background: "#fff",
+    color: "#05603a",
+    cursor: "pointer",
+  },
+  toast: {
+    position: "fixed",
+    right: 16,
+    bottom: 16,
+    border: "2px solid #166534",
+    borderRadius: 8,
+    padding: "12px 16px",
+    background: "#f0fdf4",
+    color: "#166534",
+    fontWeight: 700,
+    zIndex: 5,
+  },
   skeleton: { height: 64, borderRadius: 6, background: "#e4e8ee" },
   meta: { fontSize: 13, color: "#4a5568", marginTop: 12 },
   retry: {
@@ -142,6 +167,10 @@ export function AvailabilityView({
   const [attempt, setAttempt] = useState(0);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const key = `${date}#${attempt}`;
+  const [reload, setReload] = useState(0);
+  const [range, setRange] = useState<{ from: number; to: number } | null>(null);
+  const [anchor, setAnchor] = useState<number | null>(null);
+  const [bookedNote, setBookedNote] = useState(false);
 
   useEffect(() => {
     if (!date) return;
@@ -164,11 +193,56 @@ export function AvailabilityView({
         setOutcome({ key, kind: "error" });
       });
     return () => controller.abort();
-  }, [equipmentId, date, key]);
+  }, [equipmentId, date, key, reload]);
+
+  useEffect(() => {
+    if (!bookedNote) return;
+    const t = setTimeout(() => setBookedNote(false), 5000);
+    return () => clearTimeout(t);
+  }, [bookedNote]);
 
   const loading = !!date && outcome?.key !== key;
   const current = outcome && outcome.key === key ? outcome : null;
   const data = current?.kind === "ok" ? current.data : null;
+
+  function pick(index: number) {
+    if (!data) return;
+    if (anchor === null || range === null || (range.from !== range.to && anchor !== null)) {
+      // start a new selection
+      if (range && range.from === index && range.to === index) {
+        setRange(null);
+        setAnchor(null);
+        return;
+      }
+      setAnchor(index);
+      setRange({ from: index, to: index });
+      return;
+    }
+    if (index === anchor) {
+      setRange(null);
+      setAnchor(null);
+      return;
+    }
+    const from = Math.min(anchor, index);
+    const to = Math.max(anchor, index);
+    const allFree = data.slots.slice(from, to + 1).every((sl) => sl.state === "free");
+    if (allFree) {
+      setRange({ from, to });
+    } else {
+      setAnchor(index);
+      setRange({ from: index, to: index });
+    }
+  }
+
+  function changeDate(value: string) {
+    setDate(value);
+    setRange(null);
+    setAnchor(null);
+    setBookedNote(false);
+  }
+
+  const first = data && range ? data.slots[range.from] : undefined;
+  const last = data && range ? data.slots[range.to] : undefined;
 
   return (
     <section aria-label="Equipment availability">
@@ -184,7 +258,7 @@ export function AvailabilityView({
             type="date"
             value={date}
             max={maxDate}
-            onChange={(e) => setDate(e.target.value)}
+            onChange={(e) => changeDate(e.target.value)}
             style={styles.control}
           />
         </label>
@@ -211,7 +285,15 @@ export function AvailabilityView({
       {!loading && current?.kind === "error" && (
         <div role="alert" style={styles.alert}>
           <strong>Could not load availability.</strong> Something went wrong.
-          <button type="button" style={styles.retry} onClick={() => setAttempt((n) => n + 1)}>
+          <button
+            type="button"
+            style={styles.retry}
+            onClick={() => {
+              setRange(null);
+              setAnchor(null);
+              setAttempt((n) => n + 1);
+            }}
+          >
             Try again
           </button>
         </div>
@@ -245,21 +327,58 @@ export function AvailabilityView({
             <p role="status">No slots are available on this date.</p>
           ) : (
             <ul aria-label={`Slots on ${data.date}, all times UTC`} style={styles.grid}>
-              {data.slots.map((slot) => (
-                <li
-                  key={slot.start}
-                  aria-label={slotName(slot)}
-                  style={{ ...styles.slot, ...SLOT_STYLE[slot.state] }}
-                >
-                  <div style={{ fontWeight: 700, fontSize: 14 }}>
-                    {utcTime(slot.start)} to {utcTime(slot.end)} UTC
-                  </div>
-                  <div style={{ fontSize: 14 }}>
-                    <span aria-hidden="true">{ICON[slot.state]}</span> {slotLabel(slot)}
-                  </div>
-                </li>
-              ))}
+              {data.slots.map((slot, index) => {
+                const selected = !!range && index >= range.from && index <= range.to;
+                return (
+                  <li
+                    key={slot.start}
+                    aria-label={slotName(slot)}
+                    style={{
+                      ...styles.slot,
+                      ...SLOT_STYLE[slot.state],
+                      ...(selected ? styles.selected : {}),
+                    }}
+                  >
+                    <div style={{ fontWeight: 700, fontSize: 14 }}>
+                      {utcTime(slot.start)} to {utcTime(slot.end)} UTC
+                    </div>
+                    <div style={{ fontSize: 14 }}>
+                      <span aria-hidden="true">{ICON[slot.state]}</span> {slotLabel(slot)}
+                    </div>
+                    {slot.state === "free" && (
+                      <button
+                        type="button"
+                        aria-pressed={selected}
+                        aria-label={`${selected ? "Selected" : "Select"} ${utcTime(slot.start)} to ${utcTime(slot.end)} UTC`}
+                        onClick={() => pick(index)}
+                        style={styles.pick}
+                      >
+                        {selected ? "Selected" : "Select"}
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
+          )}
+          <div role="status" aria-live="polite" style={bookedNote ? styles.toast : undefined}>
+            {bookedNote ? "Booking confirmed" : null}
+          </div>
+          {first && last && (
+            <div style={{ marginTop: 16 }}>
+              <BookingPanel
+                equipmentId={equipmentId}
+                equipmentName={equipmentName}
+                start={first.start}
+                end={last.end}
+                onBooked={() => {
+                  setRange(null);
+                  setAnchor(null);
+                  setBookedNote(true);
+                  setReload((n) => n + 1);
+                }}
+              />
+            </div>
           )}
           <p style={styles.meta}>All times are UTC.</p>
         </>

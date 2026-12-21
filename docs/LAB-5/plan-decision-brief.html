@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-5: Book equipment, plan decision</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1f2937;--muted:#5b6472;--line:#e3e6eb;--accent:#3b5bdb;--accent-soft:#eef4ff;
+  --ok:#1a7f37;--ok-soft:#e6f4ea;--warn:#9a6700;--warn-soft:#fff4e5;--bad:#cf222e;--bad-soft:#fdecee;--radius:12px}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a21;--fg:#e8eaed;--muted:#9aa3af;--line:#2a2f3a;
+  --accent:#8ea2ff;--accent-soft:#1d2440;--ok-soft:#13261a;--warn-soft:#2b2210;--bad-soft:#2d1518}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg)}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 64px}
+header.hero{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:var(--radius);padding:24px 28px}
+.eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.2;margin:0 0 12px}
+h2{font-size:clamp(20px,2.6vw,28px);line-height:1.3;margin:0 0 12px}
+h3{font-size:17px;margin:0 0 8px}
+.decision{font-size:19px;margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.chip{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--fg);border:1px solid var(--line)}
+.chip.wait{background:var(--warn-soft)}
+.reply{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.reply div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.reply code{font-weight:700}
+nav.toc{position:sticky;top:0;z-index:2;background:var(--bg);padding:12px 0;margin:8px 0;display:flex;gap:6px;flex-wrap:wrap}
+nav.toc a{font-size:14px;color:var(--fg);text-decoration:none;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--accent);outline:none}
+section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 26px;margin:16px 0;scroll-margin-top:64px}
+.lead{color:var(--muted);margin-top:-4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+tr.chosen td:first-child{font-weight:700}
+tr.chosen td:first-child::after{content:" (chosen)";color:var(--ok);font-weight:600}
+.table-scroll{overflow-x:auto}
+[data-status]{border-left:4px solid var(--line)}
+[data-status=confirmed],[data-status=tested]{border-left-color:var(--ok)}
+[data-status=proposed],[data-status=inference]{border-left-color:var(--warn)}
+[data-status=assumption],[data-status=unknown]{border-left-color:var(--bad)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px}
+.pill.confirmed,.pill.tested{background:var(--ok-soft);color:var(--ok)}
+.pill.proposed,.pill.inference{background:var(--warn-soft);color:var(--warn)}
+.pill.assumption,.pill.unknown{background:var(--bad-soft);color:var(--bad)}
+figure.diagram-card{margin:18px 0 0;border:1px solid var(--line);border-radius:10px;background:#fff;padding:14px;overflow-x:auto}
+figure.diagram-card svg{display:block;min-width:560px;margin:0 auto}
+figcaption{font-weight:600;color:#1f2937;margin-bottom:8px}
+figcaption span{display:block;font-weight:400;font-size:14px;color:#5b6472}
+.scroll-hint{display:none;font-size:13px;color:var(--muted)}
+ul.risks{list-style:none;padding:0;margin:0}
+ul.risks li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--bg)}
+.sev{font-size:12px;font-weight:700;margin-right:6px}
+ol.steps{padding-left:20px}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
+@media (max-width:680px){.wrap{padding:12px 10px 40px}header.hero,section{padding:18px 16px;scroll-margin-top:112px}.scroll-hint{display:block}}
+@media print{nav.toc{display:none}body{background:#fff}section,header.hero{break-inside:avoid;border-color:#ccc}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="wrap">
+<header class="hero" id="decision">
+  <p class="eyebrow">LAB-5 · Plan decision</p>
+  <h1>Researchers can book an instrument without clashing with others</h1>
+  <p class="decision">Decision: approve a plan where one database function writes the booking, its credit Debit and the audit event in a single transaction, including new database permissions (RLS and grants) that THARUN signs off as part of this approval.</p>
+  <ul class="chips">
+    <li class="chip wait">Awaiting your decision</li>
+    <li class="chip">AC-017 to AC-027 covered</li>
+    <li class="chip">Tiers: unit · api · e2e</li>
+  </ul>
+  <div class="reply">
+    <div><code>APPROVED</code><br>Build it as planned.</div>
+    <div><code>SUGGESTIONS: ...</code><br>Change the plan first.</div>
+    <div><code>REJECTED</code><br>Stop this run.</div>
+  </div>
+</header>
+<nav class="toc" aria-label="Sections">
+  <a href="#problem">Problem</a><a href="#plan">Plan</a><a href="#permissions">Permissions</a><a href="#tradeoffs">Trade-offs</a>
+  <a href="#evidence">Evidence</a><a href="#risks">Risks</a><a href="#next">Next</a>
+</nav>
+<section id="problem">
+  <h2>Problem and outcome</h2>
+  <p class="lead">Researchers (US-005) need guaranteed access to equipment for a time range.</p>
+  <div class="grid2">
+    <div class="card"><h3>Today</h3><p>Researchers can see availability and get a price quote (LAB-3, LAB-4), but cannot book. There is no credit ledger, so the quote falls back to a balance of 0 when the table is missing.</p></div>
+    <div class="card"><h3>After this change</h3><p>A researcher picks a range on the grid, sees the quote and "Balance after", books, sees the toast "Booking confirmed" and finds the booking in My bookings (AC-017, AC-027). Overlaps are refused (AC-018, AC-019, AC-026), and the charge always equals the quote.</p></div>
+  </div>
+</section>
+<section id="plan">
+  <h2>Plan</h2>
+  <p class="lead">Postgres function does the write, TypeScript validates. Order: migration, API, UI.</p>
+  <h3>Scope facts (confirm before APPROVED)</h3>
+  <ul>
+    <li><strong>has_ui = true</strong>: booking panel on the availability grid and a My bookings page (AC-027).</li>
+    <li><strong>has_schema = true</strong>: four new tables, one function, RLS and grants.</li>
+    <li><strong>has_phi = false</strong>: synthetic data only, so no HIPAA audit and no PHI scan.</li>
+    <li><strong>has_figma = false</strong>: no Figma link; the mockup is the reference.</li>
+  </ul>
+  <ol class="steps">
+    <li>Migration <code>supabase/migrations/&lt;version&gt;_us005_booking_ledger.sql</code>, additive and repeatable (IF NOT EXISTS, CREATE OR REPLACE, ON CONFLICT DO NOTHING; btree_gist re-declared only). No DROP TABLE, TRUNCATE or DELETE. The dry run is read first, then the dispatcher applies it, before any API test runs. No reset, no delete.</li>
+    <li>RLS and grants on certifications, lab_groups, credit_ledger, activity_log (see Permissions).</li>
+    <li>Function <code>create_booking</code> (SECURITY DEFINER, search_path public, pg_temp, execute for service_role only): takes a per-group lock before reading the balance, then replay check, equipment status, certification, balance for the booking's start month (same rule as the quote), booking insert, Debit row, activity_log row, all in one transaction.</li>
+    <li><code>frontend/src/types/booking-type.ts</code>, <code>utils/booking-rules.ts</code> (slot shape, hours, booking window from the injected clock), <code>utils/booking-query.ts</code> (zod body, Idempotency-Key, request hash), <code>utils/booking-service.ts</code> (calls the function, maps errors to the contract envelope).</li>
+    <li><code>utils/quote-pricing.ts</code> stays the single pricing function for quote and booking.</li>
+    <li><code>app/api/bookings/route.ts</code>: POST (Researcher only, 403 FORBIDDEN_ROLE otherwise; 201 create, 200 replay) and GET <code>?mine=true</code>.</li>
+    <li><code>utils/quote-service.ts</code>: remove the missing-table fallback; update the quote unit and API tests.</li>
+    <li>UI: <code>components/availability/index.tsx</code> range selection, <code>components/booking/index.tsx</code> panel, <code>app/(private)/bookings/page.tsx</code> and <code>components/bookings/index.tsx</code>, route and header link.</li>
+    <li>Tests: unit <code>booking-rules.test.ts</code> (AC-020, AC-022), API <code>booking.api.test.ts</code> (AC-017, AC-018, AC-019, AC-021, AC-023, AC-024, AC-025, AC-026), e2e <code>LAB-5.spec.ts</code> (AC-027). Balance tests create their own G-US005-xx groups and U-US005-xx users and delete only those rows. AC-026 fires two real parallel requests and expects exactly one 201, one 409 SLOT_CONFLICT and one debit. All e2e screenshots go in <code>docs/LAB-5/evidence</code> and are uploaded and embedded on the Confluence page.</li>
+  </ol>
+  <p class="scroll-hint">Swipe diagrams sideways to see all of them →</p>
+  <figure class="diagram-card" id="fig-flow"><figcaption>Flow<span>What happens, step by step.</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plan flow diagram" data-diagram="flow" viewBox="0 0 614 2014" width="100%" style="max-width:614px;height:auto">
+<title>Plan flow diagram</title>
+<defs><marker id="arrow-flow" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3B5BDB"/></marker></defs>
+<line data-edge="A-B" x1="282.0" y1="94.0" x2="282.0" y2="177.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="B-C" x1="282.0" y1="231.0" x2="282.0" y2="323.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="C-D" x1="282.0" y1="377.0" x2="282.0" y2="469.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="D-E" x1="282.0" y1="523.0" x2="282.0" y2="615.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="E-F" x1="282.0" y1="669.0" x2="282.0" y2="761.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="F-G" x1="282.0" y1="815.0" x2="282.0" y2="907.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="G-H" x1="282.0" y1="961.0" x2="282.0" y2="1053.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="H-I" x1="282.0" y1="1107.0" x2="282.0" y2="1199.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="I-J" x1="282.0" y1="1253.0" x2="282.0" y2="1336.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="J-K" x1="282.0" y1="1408.0" x2="282.0" y2="1491.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="K-L" x1="282.0" y1="1545.0" x2="282.0" y2="1628.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="L-M" x1="282.0" y1="1700.0" x2="282.0" y2="1772.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="M-N" x1="255.9" y1="1840.8" x2="176.7" y2="1934.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<text x="222.3" y="1883.4" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">yes</text>
+<line data-edge="M-O" x1="312.7" y1="1839.5" x2="411.1" y2="1934.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<text x="367.9" y="1882.7" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">no</text>
+<path data-edge="O-L" d="M544.0,1956.0 L568.0,1956.0 L568.0,1664.0 L418.0,1664.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-flow)"/>
+<g data-node="A"><rect x="164.0" y="22.0" width="236" height="72" rx="22" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="282.0" y="44.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="282.0" dy="0">Researcher opens the</tspan><tspan x="282.0" dy="18">availability grid to book</tspan><tspan x="282.0" dy="18">equipment</tspan></text></g>
+<g data-node="B"><rect x="152.0" y="177.0" width="260" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="282.0" y="199.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="282.0" dy="0">Write the migration with the</tspan><tspan x="282.0" dy="18">four tables, RLS and grants</tspan></text></g>
+<g data-node="C"><rect x="156.0" y="323.0" width="252" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="282.0" y="345.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="282.0" dy="0">Apply the RLS and grants as</tspan><tspan x="282.0" dy="18">signed off by THARUN</tspan></text></g>
+<g data-node="D"><rect x="148.0" y="469.0" width="268" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="282.0" y="491.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="282.0" dy="0">Create the RPC create_booking</tspan><tspan x="282.0" dy="18">in one transaction</tspan></text></g>
+<g data-node="E"><rect x="152.0" y="615.0" width="260" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="282.0" y="637.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="282.0" dy="0">Create booking types and the</tspan><tspan x="282.0" dy="18">booking-rules validators</tspan></text></g>
+<g data-node="F"><rect x="160.0" y="761.0" width="244" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="282.0" y="783.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="282.0" dy="0">Reuse quote-pricing as the</tspan><tspan x="282.0" dy="18">single pricing function</tspan></text></g>
+<g data-node="G"><rect x="168.0" y="907.0" width="228" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="282.0" y="929.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="282.0" dy="0">Create the booking-query</tspan><tspan x="282.0" dy="18">schema and request hash</tspan></text></g>
+<g data-node="H"><rect x="144.0" y="1053.0" width="276" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="282.0" y="1075.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="282.0" dy="0">Create the booking-service and</tspan><tspan x="282.0" dy="18">map RPC errors</tspan></text></g>
+<g data-node="I"><rect x="144.0" y="1199.0" width="276" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="282.0" y="1221.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="282.0" dy="0">Modify POST /api/bookings with</tspan><tspan x="282.0" dy="18">the Researcher role guard</tspan></text></g>
+<g data-node="J"><rect x="156.0" y="1336.0" width="252" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="282.0" y="1358.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="282.0" dy="0">Remove the missing</tspan><tspan x="282.0" dy="18">credit_ledger fallback from</tspan><tspan x="282.0" dy="18">the quote-service</tspan></text></g>
+<g data-node="K"><rect x="144.0" y="1491.0" width="276" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="282.0" y="1513.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="282.0" dy="0">Build the booking panel and My</tspan><tspan x="282.0" dy="18">bookings UI</tspan></text></g>
+<g data-node="L"><rect x="148.0" y="1628.0" width="268" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="282.0" y="1650.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="282.0" dy="0">Tests titles carry the TC and</tspan><tspan x="282.0" dy="18">AC ids, fixed clock, own-row</tspan><tspan x="282.0" dy="18">test data</tspan></text></g>
+<g data-node="M"><polygon points="282.0,1772.0 419.0,1810.0 282.0,1848.0 145.0,1810.0" fill="#FFF4E5" stroke="#3B5BDB" stroke-width="1.6"/><text x="282.0" y="1805.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="282.0" dy="0">Do all acceptance criteria</tspan><tspan x="282.0" dy="18">pass?</tspan></text></g>
+<g data-node="N"><rect x="20.0" y="1934.0" width="276" height="44" rx="22" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="158.0" y="1960.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="158.0" dy="0">Booking story ready for review</tspan></text></g>
+<g data-node="O"><rect x="324.0" y="1934.0" width="220" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="434.0" y="1960.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="434.0" dy="0">Fix and rerun the tests</tspan></text></g>
+</svg></figure>
+  <figure class="diagram-card" id="fig-sequence"><figcaption>Sequence<span>Who talks to whom on the main path.</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sequence diagram" data-diagram="sequence" viewBox="0 0 1538 754" width="100%" style="max-width:1538px;height:auto">
+<title>Sequence diagram</title>
+<defs><marker id="arrow-sequence" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3B5BDB"/></marker></defs>
+<line x1="85.0" y1="64.0" x2="85.0" y2="744.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="R"><rect x="20.0" y="20" width="130" height="44" rx="22" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="85.0" y="46.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="85.0" dy="0">Researcher</tspan></text></g>
+<line x1="306.0" y1="64.0" x2="306.0" y2="744.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="P"><rect x="190.0" y="20" width="232" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="306.0" y="38.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="306.0" dy="0">frontend/src/components/</tspan><tspan x="306.0" dy="16">booking/index.tsx</tspan></text></g>
+<line x1="554.0" y1="64.0" x2="554.0" y2="744.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="API"><rect x="462.0" y="20" width="184" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="554.0" y="46.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="554.0" dy="0">POST /api/bookings</tspan></text></g>
+<line x1="778.0" y1="64.0" x2="778.0" y2="744.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="RPC"><rect x="686.0" y="20" width="184" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="778.0" y="46.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="778.0" dy="0">create_booking RPC</tspan></text></g>
+<line x1="986.0" y1="64.0" x2="986.0" y2="744.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="BK"><rect x="910.0" y="20" width="152" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="986.0" y="46.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="986.0" dy="0">bookings table</tspan></text></g>
+<line x1="1198.0" y1="64.0" x2="1198.0" y2="744.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="CL"><rect x="1102.0" y="20" width="192" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="1198.0" y="46.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="1198.0" dy="0">credit_ledger table</tspan></text></g>
+<line x1="1426.0" y1="64.0" x2="1426.0" y2="744.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="AL"><rect x="1334.0" y="20" width="184" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="1426.0" y="46.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="1426.0" dy="0">activity_log table</tspan></text></g>
+<line data-edge="R-P" x1="85.0" y1="100.0" x2="304.0" y2="100.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="194.5" y="93.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">1. pick 10:00-11:00 and press Book</text>
+<line data-edge="P-API" x1="306.0" y1="146.0" x2="552.0" y2="146.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="429.0" y="139.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">2. POST /api/bookings with Idempotency-Key</text>
+<line data-edge="API-RPC" x1="554.0" y1="192.0" x2="776.0" y2="192.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="665.0" y="185.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">3. create_booking with credits from quote-pricing</text>
+<line data-edge="RPC-CL" x1="778.0" y1="238.0" x2="1196.0" y2="238.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="987.0" y="231.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">4. lock the group, read balance for the start month</text>
+<line data-edge="CL-RPC" x1="1198.0" y1="284.0" x2="780.0" y2="284.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="989.0" y="277.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">5. balance</text>
+<line data-edge="RPC-BK" x1="778.0" y1="330.0" x2="984.0" y2="330.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="881.0" y="323.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">6. insert booking guarded by the exclusion constraint</text>
+<line data-edge="BK-RPC" x1="986.0" y1="376.0" x2="780.0" y2="376.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="883.0" y="369.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">7. booking row</text>
+<line data-edge="RPC-CL" x1="778.0" y1="422.0" x2="1196.0" y2="422.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="987.0" y="415.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">8. insert Debit row</text>
+<line data-edge="CL-RPC" x1="1198.0" y1="468.0" x2="780.0" y2="468.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="989.0" y="461.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">9. ledger row</text>
+<line data-edge="RPC-AL" x1="778.0" y1="514.0" x2="1424.0" y2="514.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="1101.0" y="507.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">10. insert booking.create event</text>
+<line data-edge="AL-RPC" x1="1426.0" y1="560.0" x2="780.0" y2="560.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="1103.0" y="553.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">11. activity row</text>
+<line data-edge="RPC-API" x1="778.0" y1="606.0" x2="556.0" y2="606.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="667.0" y="599.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">12. booking</text>
+<line data-edge="API-P" x1="554.0" y1="652.0" x2="308.0" y2="652.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="431.0" y="645.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">13. 201 booking envelope with requestId</text>
+<line data-edge="P-R" x1="306.0" y1="698.0" x2="87.0" y2="698.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="196.5" y="691.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">14. toast Booking confirmed and listed in My bookings</text>
+</svg></figure>
+  <figure class="diagram-card" id="fig-component"><figcaption>Components<span>Files and routes by layer, and the tests that cover them.</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Component architecture diagram" data-diagram="component" viewBox="0 0 2122 940" width="100%" style="max-width:2122px;height:auto">
+<title>Component architecture diagram</title>
+<defs><marker id="arrow-component" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3B5BDB"/></marker></defs>
+<rect x="10" y="115.0" width="2102.0" height="102.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="139.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">UI layer</text>
+<rect x="10" y="267.0" width="2102.0" height="102.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="291.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">API layer</text>
+<rect x="10" y="419.0" width="2102.0" height="102.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="443.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">Service layer</text>
+<rect x="10" y="571.0" width="2102.0" height="102.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="595.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">Database</text>
+<rect x="10" y="723.0" width="2102.0" height="102.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="747.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">Test coverage</text>
+<line data-edge="GRID-PANEL" x1="400.0" y1="179.0" x2="428.0" y2="179.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="HDR-ROUTES" x1="1480.0" y1="179.0" x2="1508.0" y2="179.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="PANEL-TYPES" x1="656.0" y1="179.0" x2="1796.0" y2="179.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="ROUTE-ENV" x1="1173.2" y1="358.0" x2="1520.0" y2="456.3" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="RULES-CLOCK" x1="564.0" y1="483.0" x2="1240.0" y2="483.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="BSVC-SVC" x1="348.0" y1="483.0" x2="1736.0" y2="483.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<path data-edge="QUT-QSVC" d="M1346.0,814.0 L1346.0,835.0 L2020.0,835.0 L2020.0,435.0 L1118.0,435.0 L1118.0,454.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="2026.0" y="631.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<path data-edge="QAT-QSVC" d="M1664.0,787.0 L2034.0,787.0 L2034.0,421.0 L1118.0,421.0 L1118.0,454.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="2040.0" y="600.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<line data-edge="PAGE-LIST" x1="940.0" y1="179.0" x2="912.0" y2="179.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="PANEL-ROUTE" x1="637.2" y1="206.0" x2="982.8" y2="304.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="LIST-ROUTE" x1="847.7" y1="206.0" x2="1028.3" y2="304.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="ROUTE-BSVC" x1="940.0" y1="356.5" x2="348.0" y2="465.7" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="ROUTE-QUERY" x1="1008.4" y1="358.0" x2="755.6" y2="456.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="BSVC-RULES" x1="348.0" y1="483.0" x2="376.0" y2="483.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="BSVC-PRICE" x1="348.0" y1="483.0" x2="808.0" y2="483.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="QSVC-PRICE" x1="1024.0" y1="483.0" x2="996.0" y2="483.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="BSVC-BK" x1="325.8" y1="510.0" x2="584.0" y2="607.2" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="BSVC-CL" x1="348.0" y1="506.8" x2="760.0" y2="611.2" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="BSVC-AL" x1="348.0" y1="500.6" x2="976.0" y2="618.2" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="BSVC-CERT" x1="348.0" y1="496.9" x2="1184.0" y2="620.5" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="QSVC-CL" x1="1071.1" y1="510.0" x2="902.6" y2="607.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="QSVC-GRP" x1="1184.1" y1="510.0" x2="1421.5" y2="607.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<path data-edge="UT-RULES" d="M594.0,814.0 L594.0,863.0 L2048.0,863.0 L2048.0,407.0 L470.0,407.0 L470.0,454.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="2054.0" y="631.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<path data-edge="AT-ROUTE" d="M818.0,814.0 L818.0,877.0 L2062.0,877.0 L2062.0,331.0 L1218.0,331.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="1446.0" y="873.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<path data-edge="ET-PANEL" d="M1078.0,814.0 L1078.0,891.0 L2076.0,891.0 L2076.0,75.0 L542.0,75.0 L542.0,150.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="2082.0" y="479.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<g data-node="GRID"><rect x="172.0" y="152.0" width="228" height="54" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/><text x="286.0" y="174.5" text-anchor="middle" font-size="13" fill="#78350f" font-family="system-ui,sans-serif"><tspan x="286.0" dy="0">frontend/src/components/</tspan><tspan x="286.0" dy="18">availability/index.tsx</tspan></text></g>
+<g data-node="PANEL"><rect x="428.0" y="152.0" width="228" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="542.0" y="174.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="542.0" dy="0">frontend/src/components/</tspan><tspan x="542.0" dy="18">booking/index.tsx</tspan></text></g>
+<g data-node="LIST"><rect x="684.0" y="152.0" width="228" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="798.0" y="174.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="798.0" dy="0">frontend/src/components/</tspan><tspan x="798.0" dy="18">bookings/index.tsx</tspan></text></g>
+<g data-node="PAGE"><rect x="940.0" y="152.0" width="252" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="1066.0" y="174.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="1066.0" dy="0">frontend/src/app/(private)/</tspan><tspan x="1066.0" dy="18">bookings/page.tsx</tspan></text></g>
+<g data-node="HDR"><rect x="1220.0" y="152.0" width="260" height="54" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/><text x="1350.0" y="174.5" text-anchor="middle" font-size="13" fill="#78350f" font-family="system-ui,sans-serif"><tspan x="1350.0" dy="0">frontend/src/components/hoc/</tspan><tspan x="1350.0" dy="18">header.tsx</tspan></text></g>
+<g data-node="ROUTES"><rect x="1508.0" y="157.0" width="260" height="44" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/><text x="1638.0" y="183.5" text-anchor="middle" font-size="13" fill="#78350f" font-family="system-ui,sans-serif"><tspan x="1638.0" dy="0">frontend/src/utils/routes.ts</tspan></text></g>
+<g data-node="TYPES"><rect x="1796.0" y="152.0" width="188" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="1890.0" y="174.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="1890.0" dy="0">frontend/src/types/</tspan><tspan x="1890.0" dy="18">booking-type.ts</tspan></text></g>
+<g data-node="ROUTE"><rect x="940.0" y="304.0" width="276" height="54" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.6"/><text x="1078.0" y="326.5" text-anchor="middle" font-size="13" fill="#3b0764" font-family="system-ui,sans-serif"><tspan x="1078.0" dy="0">POST /api/bookings (frontend/</tspan><tspan x="1078.0" dy="18">src/app/api/bookings/route.ts)</tspan></text></g>
+<g data-node="BSVC"><rect x="160.0" y="456.0" width="188" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="254.0" y="478.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="254.0" dy="0">frontend/src/utils/</tspan><tspan x="254.0" dy="18">booking-service.ts</tspan></text></g>
+<g data-node="RULES"><rect x="376.0" y="456.0" width="188" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="470.0" y="478.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="470.0" dy="0">frontend/src/utils/</tspan><tspan x="470.0" dy="18">booking-rules.ts</tspan></text></g>
+<g data-node="QUERY"><rect x="592.0" y="456.0" width="188" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="686.0" y="478.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="686.0" dy="0">frontend/src/utils/</tspan><tspan x="686.0" dy="18">booking-query.ts</tspan></text></g>
+<g data-node="PRICE"><rect x="808.0" y="456.0" width="188" height="54" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/><text x="902.0" y="478.5" text-anchor="middle" font-size="13" fill="#78350f" font-family="system-ui,sans-serif"><tspan x="902.0" dy="0">frontend/src/utils/</tspan><tspan x="902.0" dy="18">quote-pricing.ts</tspan></text></g>
+<g data-node="QSVC"><rect x="1024.0" y="456.0" width="188" height="54" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/><text x="1118.0" y="478.5" text-anchor="middle" font-size="13" fill="#78350f" font-family="system-ui,sans-serif"><tspan x="1118.0" dy="0">frontend/src/utils/</tspan><tspan x="1118.0" dy="18">quote-service.ts</tspan></text></g>
+<g data-node="CLOCK"><rect x="1240.0" y="461.0" width="252" height="44" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/><text x="1366.0" y="487.5" text-anchor="middle" font-size="13" fill="#78350f" font-family="system-ui,sans-serif"><tspan x="1366.0" dy="0">frontend/src/utils/clock.ts</tspan></text></g>
+<g data-node="ENV"><rect x="1520.0" y="456.0" width="188" height="54" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/><text x="1614.0" y="478.5" text-anchor="middle" font-size="13" fill="#78350f" font-family="system-ui,sans-serif"><tspan x="1614.0" dy="0">frontend/src/utils/</tspan><tspan x="1614.0" dy="18">api-envelope.ts</tspan></text></g>
+<g data-node="SVC"><rect x="1736.0" y="456.0" width="260" height="54" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/><text x="1866.0" y="478.5" text-anchor="middle" font-size="13" fill="#78350f" font-family="system-ui,sans-serif"><tspan x="1866.0" dy="0">frontend/src/utils/supabase/</tspan><tspan x="1866.0" dy="18">service.ts</tspan></text></g>
+<g data-node="BK"><path d="M584.0,614.0 A74.0,7 0 0 1 732.0,614.0 L732.0,656.0 A74.0,7 0 0 1 584.0,656.0 Z" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.6"/><path d="M584.0,614.0 A74.0,7 0 0 0 732.0,614.0" fill="none" stroke="#9333ea" stroke-width="1.6"/><text x="658.0" y="639.5" text-anchor="middle" font-size="13" fill="#581c87" font-family="system-ui,sans-serif"><tspan x="658.0" dy="0">bookings table</tspan></text></g>
+<g data-node="CL"><path d="M760.0,614.0 A94.0,7 0 0 1 948.0,614.0 L948.0,656.0 A94.0,7 0 0 1 760.0,656.0 Z" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.6"/><path d="M760.0,614.0 A94.0,7 0 0 0 948.0,614.0" fill="none" stroke="#9333ea" stroke-width="1.6"/><text x="854.0" y="639.5" text-anchor="middle" font-size="13" fill="#581c87" font-family="system-ui,sans-serif"><tspan x="854.0" dy="0">credit_ledger table</tspan></text></g>
+<g data-node="AL"><path d="M976.0,614.0 A90.0,7 0 0 1 1156.0,614.0 L1156.0,656.0 A90.0,7 0 0 1 976.0,656.0 Z" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.6"/><path d="M976.0,614.0 A90.0,7 0 0 0 1156.0,614.0" fill="none" stroke="#9333ea" stroke-width="1.6"/><text x="1066.0" y="639.5" text-anchor="middle" font-size="13" fill="#581c87" font-family="system-ui,sans-serif"><tspan x="1066.0" dy="0">activity_log table</tspan></text></g>
+<g data-node="CERT"><path d="M1184.0,614.0 A98.0,7 0 0 1 1380.0,614.0 L1380.0,656.0 A98.0,7 0 0 1 1184.0,656.0 Z" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.6"/><path d="M1184.0,614.0 A98.0,7 0 0 0 1380.0,614.0" fill="none" stroke="#9333ea" stroke-width="1.6"/><text x="1282.0" y="639.5" text-anchor="middle" font-size="13" fill="#581c87" font-family="system-ui,sans-serif"><tspan x="1282.0" dy="0">certifications table</tspan></text></g>
+<g data-node="GRP"><path d="M1408.0,614.0 A82.0,7 0 0 1 1572.0,614.0 L1572.0,656.0 A82.0,7 0 0 1 1408.0,656.0 Z" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.6"/><path d="M1408.0,614.0 A82.0,7 0 0 0 1572.0,614.0" fill="none" stroke="#9333ea" stroke-width="1.6"/><text x="1490.0" y="639.5" text-anchor="middle" font-size="13" fill="#581c87" font-family="system-ui,sans-serif"><tspan x="1490.0" dy="0">lab_groups table</tspan></text></g>
+<g data-node="UT"><rect x="492.0" y="760.0" width="204" height="54" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="594.0" y="782.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="594.0" dy="0">frontend/tests/unit/</tspan><tspan x="594.0" dy="18">booking-rules.test.ts</tspan></text></g>
+<g data-node="AT"><rect x="724.0" y="760.0" width="188" height="54" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="818.0" y="782.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="818.0" dy="0">frontend/tests/api/</tspan><tspan x="818.0" dy="18">booking.api.test.ts</tspan></text></g>
+<g data-node="ET"><rect x="940.0" y="760.0" width="276" height="54" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="1078.0" y="782.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="1078.0" dy="0">frontend/playwright_tests/e2e/</tspan><tspan x="1078.0" dy="18">LAB-5.spec.ts</tspan></text></g>
+<g data-node="QUT"><rect x="1244.0" y="760.0" width="204" height="54" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="1346.0" y="782.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="1346.0" dy="0">frontend/tests/unit/</tspan><tspan x="1346.0" dy="18">quote-service.test.ts</tspan></text></g>
+<g data-node="QAT"><rect x="1476.0" y="760.0" width="188" height="54" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="1570.0" y="782.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="1570.0" dy="0">frontend/tests/api/</tspan><tspan x="1570.0" dy="18">quote.api.test.ts</tspan></text></g>
+</svg></figure>
+  <figure class="diagram-card" id="fig-journey"><figcaption>User journey<span>What the user does, ending in the acceptance criteria.</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="User journey diagram" data-diagram="journey" viewBox="0 0 508 1216" width="100%" style="max-width:508px;height:auto">
+<title>User journey diagram</title>
+<defs><marker id="arrow-journey" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3B5BDB"/></marker></defs>
+<line data-edge="Start-S1" x1="254.0" y1="101.0" x2="254.0" y2="225.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="S1-S2" x1="254.0" y1="279.0" x2="254.0" y2="403.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="S2-D1" x1="254.0" y1="457.0" x2="254.0" y2="575.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="D1-Dis" x1="225.8" y1="641.0" x2="120.8" y2="764.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<text x="179.3" y="698.5" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">Yes</text>
+<line data-edge="D1-S3" x1="271.8" y1="641.0" x2="335.4" y2="759.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<text x="309.6" y="696.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">No</text>
+<line data-edge="Dis-AC" x1="111.4" y1="808.0" x2="230.9" y2="1088.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="S3-S4" x1="335.4" y1="813.0" x2="268.6" y2="937.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="S4-AC" x1="254.0" y1="991.0" x2="254.0" y2="1088.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<g data-node="Start"><rect x="128.0" y="47.0" width="252" height="54" rx="22" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="254.0" y="69.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="254.0" dy="0">Researcher wants to book an</tspan><tspan x="254.0" dy="18">instrument for a time range</tspan></text></g>
+<g data-node="S1"><rect x="116.0" y="225.0" width="276" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="254.0" y="247.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="254.0" dy="0">Pick free slots 10:00-11:00 on</tspan><tspan x="254.0" dy="18">the availability grid</tspan></text></g>
+<g data-node="S2"><rect x="124.0" y="403.0" width="260" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="254.0" y="425.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="254.0" dy="0">Booking panel shows the live</tspan><tspan x="254.0" dy="18">quote and Balance after</tspan></text></g>
+<g data-node="D1"><polygon points="119.0,575.0 389.0,575.0 407.0,608.0 389.0,641.0 119.0,641.0 101.0,608.0" fill="#FFF4E5" stroke="#3B5BDB" stroke-width="1.6"/><text x="254.0" y="612.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="254.0" dy="0">Would the balance go negative?</tspan></text></g>
+<g data-node="Dis"><rect x="20.0" y="764.0" width="164" height="44" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/><text x="102.0" y="790.5" text-anchor="middle" font-size="13" fill="#7f1d1d" font-family="system-ui,sans-serif"><tspan x="102.0" dy="0">Book is disabled</tspan></text></g>
+<g data-node="S3"><rect x="212.0" y="759.0" width="276" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="350.0" y="781.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="350.0" dy="0">Press Book, POST /api/bookings</tspan><tspan x="350.0" dy="18">creates the booking</tspan></text></g>
+<g data-node="S4"><rect x="120.0" y="937.0" width="268" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="254.0" y="959.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="254.0" dy="0">Toast Booking confirmed and</tspan><tspan x="254.0" dy="18">booking listed in My bookings</tspan></text></g>
+<g data-node="AC"><rect x="140.0" y="1088.0" width="228" height="108" rx="22" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="254.0" y="1110.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="254.0" dy="0">AC verified for booking:</tspan><tspan x="254.0" dy="18">AC-017, AC-018, AC-019,</tspan><tspan x="254.0" dy="18">AC-020, AC-021, AC-022,</tspan><tspan x="254.0" dy="18">AC-023, AC-024, AC-025,</tspan><tspan x="254.0" dy="18">AC-026, AC-027</tspan></text></g>
+</svg></figure>
+</section>
+<section id="permissions">
+  <h2>Database permission changes for sign-off (THARUN)</h2>
+  <p class="lead">Signed off as part of plan approval, on the condition that writes are service-role-only through the function and researchers read only their own group's ledger.</p>
+  <div class="table-scroll"><table>
+    <tr><th>Table</th><th>Researcher (authenticated) read</th><th>Writes</th></tr>
+    <tr><td>credit_ledger</td><td>Select only rows where group_id equals the signed-in user's profile group</td><td>service_role only, through create_booking</td></tr>
+    <tr><td>certifications</td><td>Select own rows</td><td>service_role only</td></tr>
+    <tr><td>lab_groups</td><td>Select own group</td><td>service_role only</td></tr>
+    <tr><td>activity_log</td><td>No select (managers and auditors read through server routes)</td><td>service_role only, through create_booking</td></tr>
+  </table></div>
+  <ul>
+    <li>RLS enabled on all four tables; all privileges revoked from anon and authenticated, then select granted only where a policy limits rows; no insert, update or delete for authenticated.</li>
+    <li>create_booking is SECURITY DEFINER with fixed search_path (public, pg_temp); execute is revoked from public, anon and authenticated and granted to service_role only.</li>
+    <li>Inside the function a per-group lock is taken before the balance is read, so two concurrent bookings cannot both pass the balance check.</li>
+    <li>No destructive statement in the migration.</li>
+    <li><strong>Removal of the LAB-4 fallback:</strong> the "missing credit_ledger gives balance 0" path and <code>isMissingTableError</code> in the quote route are deleted, along with its marked API test. A ledger read error now returns 500, so the migration must be applied before quote tests run.</li>
+  </ul>
+</section>
+<section id="tradeoffs">
+  <h2>Trade-offs</h2>
+  <p class="lead">Options from brainstorm.md.</p>
+  <div class="table-scroll"><table>
+    <tr><th>Option</th><th>Gains</th><th>Costs</th></tr>
+    <tr class="chosen"><td>Option A: Postgres RPC does the write, TypeScript validates</td><td>True atomicity and concurrency safety (AC-026, AC-023); one round trip; pure validators stay unit-testable</td><td>Logic split between TypeScript and SQL; needs a careful function and migration</td></tr>
+    <tr><td>Option B: Multi-step writes from the route handler</td><td>All logic in TypeScript</td><td>No real transaction; a crash can leave a booking without a Debit; balance race can overdraw</td></tr>
+    <tr><td>Option C: All validation and pricing inside the RPC</td><td>Single source of truth in the database</td><td>Duplicates quote-pricing.ts so quote and charge could drift; unit tests need a database</td></tr>
+  </table></div>
+</section>
+<section id="evidence">
+  <h2>Evidence</h2>
+  <p class="lead">Claims the plan relies on.</p>
+  <div class="table-scroll"><table>
+    <tr><th>Claim</th><th>Status</th><th>Source</th></tr>
+    <tr data-status="confirmed"><td>btree_gist and the bookings exclusion constraint exist from LAB-3</td><td><span class="pill confirmed">confirmed</span></td><td>supabase/migrations/20261220172817_us003_bookings.sql</td></tr>
+    <tr data-status="confirmed"><td>Sign-off on grants and RLS is given on the stated condition; POST /bookings is Researcher-only with 403 FORBIDDEN_ROLE</td><td><span class="pill confirmed">confirmed</span></td><td>Answers 2a and 4a with notes</td></tr>
+    <tr data-status="proposed"><td>The per-group lock plus the exclusion constraint settle parallel requests (AC-026)</td><td><span class="pill proposed">proposed</span></td><td>Planned real Promise.all API test: one 201, one 409, one debit</td></tr>
+    <tr data-status="inference"><td>Exactly 09:00 at now 08:00 means start minus now is at least 1 h</td><td><span class="pill inference">inference</span></td><td>AC-022 boundary</td></tr>
+    <tr data-status="assumption"><td>The four new tables do not exist yet</td><td><span class="pill assumption">assumption</span></td><td>Code search; the dry run will show a mismatch</td></tr>
+    <tr data-status="assumption"><td>Operating hours 08:00 to 20:00 UTC are enforced as INVALID_SLOT</td><td><span class="pill assumption">assumption</span></td><td>BR-001 per user note</td></tr>
+  </table></div>
+  <p class="lead">Statuses: confirmed, tested, proposed, inference, assumption, unknown.</p>
+</section>
+<section id="risks">
+  <h2>Risks</h2>
+  <ul class="risks">
+    <li><span class="sev">P1</span>Removing the LAB-4 fallback makes the quote route return 500 if credit_ledger is not migrated. Mitigation: apply the migration before quote tests.</li>
+    <li><span class="sev">P1</span>New RLS and grants are a permission change. Mitigation: writes service-role-only, own-group reads, signed off by THARUN in this approval.</li>
+    <li><span class="sev">P1</span>Two concurrent bookings could both pass the balance check. Mitigation: per-group lock before the balance read; AC-026 parallel test.</li>
+    <li><span class="sev">P2</span>A table that already exists with another shape would be skipped by IF NOT EXISTS. Mitigation: read the dry run; revisit the plan if so.</li>
+    <li><span class="sev">P2</span>Tests that change balances could disturb shared seed rows. Mitigation: own G-US005-xx groups, delete only those rows.</li>
+    <li><span class="sev">P3</span>Out of scope: Lab Manager on-behalf booking, cancelling Needs Reschedule bookings, next free slot in GET /equipment.</li>
+  </ul>
+</section>
+<section id="next">
+  <h2>What happens next</h2>
+  <p>After approval: branch, task list, implementation, tests, checks, review, audits, then the pull request, which needs your approval again.</p>
+</section>
+<footer>Plan decision brief · generated by agent-sdlc from docs/LAB-5/plan.md</footer>
+</div>
+</body>
+</html>

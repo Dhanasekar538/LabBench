@@ -1,0 +1,107 @@
+{
+  "audits": {
+    "security": {
+      "verdict": "CLEAR",
+      "findings": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "code_hash": "1e302169cfddf7dea60ddef915990cfa06d5fcab03db303a4526fb691c6f214b",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    },
+    "a11y": {
+      "verdict": "CLEAR",
+      "findings": [
+        {
+          "id": "29470171",
+          "severity": "P2",
+          "file": "frontend/src/components/bookings/index.tsx",
+          "line": 31,
+          "claim": "WCAG 1.3.1. Below 767px the table, tbody, tr and td are set to display:block (td then becomes flex). Chromium and WebKit drop the native table, row and cell roles when this happens. Screen readers would then no longer announce My bookings as a table, and the visually hidden thead (line 32) would not be linked to the cells as column headers.",
+          "evidence": "table.resp, table.resp tbody, table.resp tr, table.resp td { display: block; width: 100%; }",
+          "fix": "Add the roles back explicitly: role=\"table\" on the table, role=\"rowgroup\" on thead and tbody, role=\"row\" on each tr, role=\"columnheader\" on each th and role=\"cell\" on each td. Keep the clipped thead.",
+          "_from": "audit-a11y"
+        },
+        {
+          "id": "8e9dac3f",
+          "severity": "P3",
+          "file": "frontend/src/components/bookings/index.tsx",
+          "line": 35,
+          "claim": "Generated content is included in the accessible text, so on mobile each cell reads its label twice: once from data-label and once from the column header. This is noise, not a barrier.",
+          "evidence": "table.resp td::before { content: attr(data-label); font-weight: 600; }",
+          "fix": "Use the alternative-text form of content, e.g. content: attr(data-label) / \"\"; where supported. Or render the label as a span with aria-hidden=\"true\" inside the cell.",
+          "_from": "audit-a11y"
+        }
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 1,
+      "p3": 1,
+      "code_hash": "1e302169cfddf7dea60ddef915990cfa06d5fcab03db303a4526fb691c6f214b",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    },
+    "design": {
+      "verdict": "CLEAR",
+      "findings": [
+        {
+          "id": "94e76f70",
+          "severity": "P2",
+          "file": "frontend/src/components/bookings/index.tsx",
+          "line": 13,
+          "claim": "Hard-coded hex colours repeat across the new booking components (#c3ccd8, #1d4ed8, #fff in bookings/index.tsx and booking/index.tsx). globals.css declares only --background and --foreground, so these are candidates for new tokens, not breaks of an existing token contract.",
+          "evidence": "th: { textAlign: \"left\", padding: \"8px 10px\", borderBottom: \"2px solid #c3ccd8\" },",
+          "fix": "Add colour tokens to globals.css (for example --color-border: #c3ccd8, --color-primary: #1d4ed8, --color-danger: #b91c1c) and use var(--color-*) in both components.",
+          "_from": "audit-design"
+        }
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 1,
+      "p3": 0,
+      "code_hash": "1e302169cfddf7dea60ddef915990cfa06d5fcab03db303a4526fb691c6f214b",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    },
+    "performance": {
+      "verdict": "CLEAR",
+      "findings": [
+        {
+          "id": "799d2839",
+          "severity": "P3",
+          "file": "frontend/src/utils/booking-service.ts",
+          "line": 1506,
+          "claim": "listMyBookings filters on user_id and sorts by start_at desc. The diff adds no index on bookings(user_id, start_at desc), so once the table grows each request scans and sorts it before applying the limit of 100. This is a suggestion only.",
+          "evidence": "+    .eq(\"user_id\", userId)\n+    .order(\"start_at\", { ascending: false })",
+          "fix": "In a later additive migration, add: create index if not exists bookings_user_start_idx on public.bookings (user_id, start_at desc);",
+          "_from": "audit-performance"
+        }
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 1,
+      "code_hash": "1e302169cfddf7dea60ddef915990cfa06d5fcab03db303a4526fb691c6f214b",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    },
+    "hipaa": {
+      "verdict": "CLEAR",
+      "findings": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "code_hash": "1e302169cfddf7dea60ddef915990cfa06d5fcab03db303a4526fb691c6f214b",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    }
+  }
+}

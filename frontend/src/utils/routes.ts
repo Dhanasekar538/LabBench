@@ -4,4 +4,5 @@ export const PUBLIC_PATH = {
 
 export const AUTHENTICATED_PATH = {
   EQUIPMENT: "/equipment",
+  BOOKINGS: "/bookings",
 } as const;
