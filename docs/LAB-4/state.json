@@ -1,0 +1,258 @@
+{
+  "schema": 1,
+  "key": "LAB-4",
+  "mode": "jira",
+  "branch": "feature/LAB-4-get-a-price-quote-for",
+  "base_branch": "main",
+  "harness_version": "2.6.0",
+  "created": "2026-12-21T06:36:35Z",
+  "updated": "2026-12-21T07:13:08Z",
+  "context": {
+    "TICKET_KEY": "LAB-4",
+    "TICKET_URL": "https://bitcot-team-fxa09g1l.atlassian.net/browse/LAB-4",
+    "CLOUD_ID": "69ff8680-5937-4551-951b-d75133d6616d",
+    "STORY_ID": "US-004",
+    "STORY_TITLE": "Get a price quote for a slot",
+    "STORY_PERSONA": "As a researcher I want to see the credit cost of a time range before booking so that I can stay within my group budget.",
+    "STORY_PRIORITY": "Medium",
+    "ISSUE_TYPE": "Story",
+    "TICKET_STATUS": "To Do",
+    "LABELS": [
+      "logic",
+      "pricing"
+    ],
+    "ASSIGNEE_ACCOUNT_ID": null,
+    "LINKED_REQUIREMENTS": [
+      "FR-004",
+      "NFR-006",
+      "NFR-008"
+    ],
+    "ACCEPTANCE_CRITERIA": [
+      {
+        "id": "AC-013",
+        "text": "[Unit] Given E-102 costs 3 credits per 30 min, when a quote is requested for Mon 2026-03-09 18:00-19:00, then credits = 6 and the breakdown lists two slots at multiplier 1.0.",
+        "requirement": "FR-004"
+      },
+      {
+        "id": "AC-014",
+        "text": "[Unit] Given E-101 costs 6 credits per 30 min, when a quote is requested for Wed 2026-03-04 10:00-12:00, then credits = 36 (four slots at multiplier 1.5).",
+        "requirement": "FR-004"
+      },
+      {
+        "id": "AC-015",
+        "text": "[Unit] Given slots starting 09:00 to 16:30 on weekdays are peak, when quotes are requested for E-201 (4 credits) Thu 2026-03-05 08:00-10:00 and E-102 Mon 2026-03-09 16:00-17:30, then the first is 20 (4+4+6+6) and the second is 12 (4.5+4.5+3).",
+        "requirement": "FR-004"
+      },
+      {
+        "id": "AC-016",
+        "text": "[Unit] Given weekends have no peak multiplier and totals are rounded up to whole credits, when a quote is requested for E-101 Sat 2026-03-07 10:00-11:00 and for E-102 Mon 2026-03-09 09:00-09:30, then the first is 12 and the second is 5 (4.5 rounded up).",
+        "requirement": "FR-004"
+      }
+    ],
+    "TEST_CASES": [
+      {
+        "id": "TC-013",
+        "text": "AC-013 quote E-102 Mon 18:00-19:00 = 6 credits, two slots at 1.0"
+      },
+      {
+        "id": "TC-014",
+        "text": "AC-014 quote E-101 Wed 10:00-12:00 = 36 credits, four slots at 1.5"
+      },
+      {
+        "id": "TC-015",
+        "text": "AC-015 quotes E-201 Thu 08:00-10:00 = 20 and E-102 Mon 16:00-17:30 = 12"
+      },
+      {
+        "id": "TC-016",
+        "text": "AC-016 weekend no peak E-101 Sat 10:00-11:00 = 12; E-102 Mon 09:00-09:30 = 5 (rounded up)"
+      }
+    ],
+    "CODE_ARTIFACTS": [],
+    "REMOTE_LINKS": [],
+    "API_SPECS": [],
+    "CROSS_PROJECT_LINKS": [],
+    "DEPENDENCIES": [
+      "US-002"
+    ],
+    "CURRENT_USER_ACCOUNT_ID": "712020:cb9b8025-9000-4856-a689-64291a3ae97a"
+  },
+  "facts": {
+    "scope": "bounded",
+    "has_ui": false,
+    "has_schema": false,
+    "has_phi": false,
+    "has_figma": false,
+    "tiers_not_applicable": [
+      {
+        "tier": "e2e",
+        "reason": "API-only story with no UI to drive in a browser"
+      }
+    ]
+  },
+  "stages": {
+    "context": {
+      "status": "done",
+      "at": "2026-12-21T06:36:56Z",
+      "note": "Jira In Progress + assigned (auto start); ids kept from ticket AC-013..016",
+      "next_agent": "plan-writer:brainstorming"
+    },
+    "brainstorm": {
+      "status": "done",
+      "at": "2026-12-21T06:40:26Z",
+      "next_agent": "plan-writer:planning"
+    },
+    "plan": {
+      "status": "done",
+      "at": "2026-12-21T06:41:37Z",
+      "next_agent": "plan-writer:decision-brief"
+    },
+    "decision": {
+      "status": "done",
+      "at": "2026-12-21T06:44:54Z",
+      "next_agent": "main:branch"
+    },
+    "branch": {
+      "status": "done",
+      "at": "2026-12-21T06:52:04Z",
+      "note": "branch from origin/main after PR 4 merged; decisions.md added",
+      "next_agent": "plan-writer:task-breakdown"
+    },
+    "tasks": {
+      "status": "done",
+      "at": "2026-12-21T06:52:39Z",
+      "next_agent": "code-implementer:implementing-tasks"
+    },
+    "implement": {
+      "status": "done",
+      "at": "2026-12-21T06:56:29Z",
+      "next_agent": "test-writer:writing-tests"
+    },
+    "tests": {
+      "status": "done",
+      "at": "2026-12-21T07:02:51Z",
+      "next_agent": "main:running-checks"
+    },
+    "checks": {
+      "status": "done",
+      "at": "2026-12-21T07:05:47Z",
+      "next_agent": "code-reviewer:code-review"
+    },
+    "review": {
+      "status": "done",
+      "at": "2026-12-21T07:10:29Z",
+      "next_agent": "code-reviewer:auditing"
+    },
+    "audits": {
+      "status": "done",
+      "at": "2026-12-21T07:11:56Z",
+      "next_agent": "main:pr-gate"
+    },
+    "pr_gate": {
+      "status": "done",
+      "at": "2026-12-21T07:13:02Z",
+      "next_agent": "main:shipping-pr"
+    },
+    "ship": {
+      "status": "running",
+      "at": "2026-12-21T07:13:03Z"
+    }
+  },
+  "next_agent": {
+    "agent": "main:shipping-pr",
+    "after": "pr_gate",
+    "at": "2026-12-21T07:13:03Z"
+  },
+  "flags": {
+    "CHECKS_PASSED": {
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-21T07:13:08Z"
+    },
+    "BUILD_PASSED": {
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-21T07:13:08Z"
+    },
+    "CODE_REVIEW_PASSED": {
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-21T07:13:08Z"
+    },
+    "UNIT_TESTS_PASSED": {
+      "status": "pass",
+      "reason": "112/112 passed",
+      "at": "2026-12-21T07:13:08Z"
+    },
+    "API_TESTS_PASSED": {
+      "status": "pass",
+      "reason": "74/74 passed",
+      "at": "2026-12-21T07:13:08Z"
+    },
+    "E2E_PASSED": {
+      "status": "na",
+      "reason": "API-only story with no UI to drive in a browser",
+      "at": "2026-12-21T07:13:08Z"
+    },
+    "TRACEABILITY_PASSED": {
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-21T07:13:08Z"
+    },
+    "AUDITS_PASSED": {
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-21T07:13:08Z"
+    },
+    "FIGMA_CHECK_PASSED": {
+      "status": "na",
+      "reason": "no Figma link",
+      "at": "2026-12-21T07:13:08Z"
+    },
+    "PR_REVIEW_PASSED": {
+      "status": "pending",
+      "reason": "the opened PR has not been reviewed yet",
+      "at": "2026-12-21T07:13:08Z"
+    },
+    "DOCS_PUBLISHED": {
+      "status": "pending",
+      "reason": "docs not published",
+      "at": "2026-12-21T07:13:08Z"
+    }
+  },
+  "waivers": [],
+  "signoffs": [],
+  "approvals": {
+    "plan-approval": {
+      "source": "user-prompt",
+      "note": "APPROVED LAB-4",
+      "at": "2026-12-21T06:44:50+00:00",
+      "input_keys": [
+        "cwd",
+        "hook_event_name",
+        "permission_mode",
+        "prompt",
+        "prompt_id",
+        "scratchpad_dir",
+        "session_id",
+        "transcript_path"
+      ]
+    },
+    "pr-gate": {
+      "source": "user-prompt",
+      "note": "APPROVED",
+      "at": "2026-12-21T07:12:58+00:00",
+      "input_keys": [
+        "cwd",
+        "hook_event_name",
+        "permission_mode",
+        "prompt",
+        "prompt_id",
+        "scratchpad_dir",
+        "session_id",
+        "transcript_path"
+      ]
+    }
+  },
+  "deviations": [],
+  "decisions": []
+}

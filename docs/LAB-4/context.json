@@ -1,0 +1,11 @@
+{"TICKET_KEY":"LAB-4","TICKET_URL":"https://bitcot-team-fxa09g1l.atlassian.net/browse/LAB-4","CLOUD_ID":"69ff8680-5937-4551-951b-d75133d6616d","STORY_ID":"US-004",
+"STORY_TITLE":"Get a price quote for a slot","STORY_PERSONA":"As a researcher I want to see the credit cost of a time range before booking so that I can stay within my group budget.","STORY_PRIORITY":"Medium","ISSUE_TYPE":"Story","TICKET_STATUS":"To Do","LABELS":["logic","pricing"],"ASSIGNEE_ACCOUNT_ID":null,
+"LINKED_REQUIREMENTS":["FR-004","NFR-006","NFR-008"],
+"ACCEPTANCE_CRITERIA":[
+{"id":"AC-013","text":"[Unit] Given E-102 costs 3 credits per 30 min, when a quote is requested for Mon 2026-03-09 18:00-19:00, then credits = 6 and the breakdown lists two slots at multiplier 1.0.","requirement":"FR-004"},
+{"id":"AC-014","text":"[Unit] Given E-101 costs 6 credits per 30 min, when a quote is requested for Wed 2026-03-04 10:00-12:00, then credits = 36 (four slots at multiplier 1.5).","requirement":"FR-004"},
+{"id":"AC-015","text":"[Unit] Given slots starting 09:00 to 16:30 on weekdays are peak, when quotes are requested for E-201 (4 credits) Thu 2026-03-05 08:00-10:00 and E-102 Mon 2026-03-09 16:00-17:30, then the first is 20 (4+4+6+6) and the second is 12 (4.5+4.5+3).","requirement":"FR-004"},
+{"id":"AC-016","text":"[Unit] Given weekends have no peak multiplier and totals are rounded up to whole credits, when a quote is requested for E-101 Sat 2026-03-07 10:00-11:00 and for E-102 Mon 2026-03-09 09:00-09:30, then the first is 12 and the second is 5 (4.5 rounded up).","requirement":"FR-004"}
+],
+"TEST_CASES":[{"id":"TC-013","text":"AC-013 quote E-102 Mon 18:00-19:00 = 6 credits, two slots at 1.0"},{"id":"TC-014","text":"AC-014 quote E-101 Wed 10:00-12:00 = 36 credits, four slots at 1.5"},{"id":"TC-015","text":"AC-015 quotes E-201 Thu 08:00-10:00 = 20 and E-102 Mon 16:00-17:30 = 12"},{"id":"TC-016","text":"AC-016 weekend no peak E-101 Sat 10:00-11:00 = 12; E-102 Mon 09:00-09:30 = 5 (rounded up)"}],
+"CODE_ARTIFACTS":[],"REMOTE_LINKS":[],"API_SPECS":[],"CROSS_PROJECT_LINKS":[],"DEPENDENCIES":["US-002"],"CURRENT_USER_ACCOUNT_ID":"712020:cb9b8025-9000-4856-a689-64291a3ae97a"}
