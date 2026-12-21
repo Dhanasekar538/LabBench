@@ -1,0 +1,13 @@
+{"TICKET_KEY":"LAB-3","TICKET_URL":"https://bitcot-team-fxa09g1l.atlassian.net/browse/LAB-3","CLOUD_ID":"69ff8680-5937-4551-951b-d75133d6616d","STORY_ID":"US-003","STORY_TITLE":"See equipment availability for a day","STORY_PERSONA":"As a researcher I want a day view of 30-minute slots so that I can see when an instrument is free.","STORY_PRIORITY":"High","ISSUE_TYPE":"Story","TICKET_STATUS":"To Do","LABELS":["availability","ui"],"ASSIGNEE_ACCOUNT_ID":null,
+"LINKED_REQUIREMENTS":["FR-003","NFR-003","NFR-011"],
+"ACCEPTANCE_CRITERIA":[
+{"id":"AC-009","text":"[API] Given E-101 has BK-1001 (10:00-12:00) and BK-1002 (14:00-15:00) on 2026-03-03, when GET /equipment/E-101/availability?date=2026-03-03 is called, then 24 half-hour slots from 08:00 to 20:00 UTC are returned; the six slots covered by those bookings are 'booked' and the other eighteen are 'free'.","requirement":"FR-003"},
+{"id":"AC-010","text":"[E2E] Given researcher U-02 views E-101 on 2026-03-03, when the grid renders, then slots of other groups' bookings show only the group code, U-02's own booking shows 'You', and no other user's name appears; a Lab Manager sees booker names.","requirement":"FR-003"},
+{"id":"AC-011","text":"[API] Given equipment E-302 is Out of Service, when its availability is requested for any bookable date, then every slot is 'unavailable' and the response includes reason 'EQUIPMENT_OUT_OF_SERVICE'; the UI shows a red banner and no slot is selectable.","requirement":"FR-003"},
+{"id":"AC-012","text":"[API] Given today is 2026-03-02, when availability is requested for 2026-03-17 (15 days ahead), then the API returns 422 OUTSIDE_BOOKING_WINDOW; a past date such as 2026-02-27 returns slots all marked 'past'.","requirement":"FR-003"}],
+"TEST_CASES":[
+{"id":"TC-009","text":"AC-009 availability API returns 24 slots, six booked and eighteen free for E-101 on 2026-03-03"},
+{"id":"TC-010","text":"AC-010 slot grid shows group codes, 'You' for own booking, no other user's name; Lab Manager sees names"},
+{"id":"TC-011","text":"AC-011 Out of Service E-302 returns all slots unavailable with reason EQUIPMENT_OUT_OF_SERVICE; red banner, no slot selectable"},
+{"id":"TC-012","text":"AC-012 date 15 days ahead returns 422 OUTSIDE_BOOKING_WINDOW; past date returns all slots 'past'"}],
+"CODE_ARTIFACTS":[],"REMOTE_LINKS":[],"API_SPECS":[],"CROSS_PROJECT_LINKS":[],"DEPENDENCIES":["US-002"],"CURRENT_USER_ACCOUNT_ID":"712020:cb9b8025-9000-4856-a689-64291a3ae97a"}
