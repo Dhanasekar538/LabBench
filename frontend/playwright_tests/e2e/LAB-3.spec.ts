@@ -1,5 +1,6 @@
 // LAB-3: See equipment availability for a day. Fixed clock 2026-03-02T08:00:00Z via X-Test-Now.
 import { test, expect, type Page, type BrowserContext } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright"; // a missing package must fail the file, not skip the scan
 
 const U02_EMAIL = "omar.khan@labbench.test"; // seed profiles U-02, Researcher, G-BIO
 const U04_EMAIL = "marcus.odum@labbench.test"; // seed profiles U-04, Lab Manager
@@ -218,13 +219,6 @@ test.describe("NFR-011 accessibility", () => {
   });
 
   test("[TC-009][AC-009] axe scan of the availability page", async ({ page, context }) => {
-    let AxeBuilder: typeof import("@axe-core/playwright").default;
-    try {
-      AxeBuilder = (await import("@axe-core/playwright")).default;
-    } catch {
-      test.skip(true, "@axe-core/playwright not installed");
-      return;
-    }
     await signIn(page, context, U02_EMAIL);
     await openDay(page, "E-101", "2026-03-03");
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
