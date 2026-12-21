@@ -13,7 +13,13 @@ Shared lab equipment booking and maintenance hub. Next.js + Supabase + Vitest + 
 - Use the online Supabase project directly. No Docker, no local copy.
 - Before any remote database change run `supabase db push --dry-run` and read it. Then apply it. Reading the dry run is the check; it is not a human approval.
 - Additive changes (new tables, columns, indexes, extensions such as `btree_gist`, RLS policies, grants) go ahead without asking.
-- A migration that contains `DROP`, `TRUNCATE` or `DELETE` needs the user's APPROVED before it is applied (see Approvals). Treat an unfiltered `UPDATE`, `ALTER ... DROP` and column type changes the same way.
+- A migration that contains `DROP`, `TRUNCATE` or `DELETE` does not need the user's APPROVED: the data is synthetic and the project's `.env` sets `HUMAN_DB_DESTRUCTIVE=false`. Still run the dry run and read it first, and name any destructive statement in the plan so the plan approval covers it. A subagent never applies a migration.
+- Prefer migrations that can be run twice. With `HUMAN_DB_DESTRUCTIVE=false` a destructive statement no longer needs approval, but it still cannot be undone.
+  - Seed with `INSERT ... ON CONFLICT DO NOTHING` (or `DO UPDATE` for a fixed row) rather than `DELETE FROM` or `TRUNCATE`, so a re-run does not wipe rows other stories created.
+  - Use `CREATE TABLE IF NOT EXISTS`, `ADD COLUMN IF NOT EXISTS` and `CREATE OR REPLACE`. To change a policy, trigger, view, function or index, use `DROP ... IF EXISTS x;` then `CREATE ... x;` in the same file.
+  - To change a column, add a new one, backfill it with `UPDATE ... WHERE` and move the code over, then remove the old column in a later migration.
+  - Never edit a migration that is already applied. A fix is a new migration.
+  - Never pick or type a migration version. Get the file name from `python "${CLAUDE_PLUGIN_ROOT}/skills/supabase-migrations/scripts/migration_version.py" next --slug <name>`; it is later than everything in the folder and on the remote, so two tickets cannot collide or push out of order. Before the dry run, `migration_version.py check --fix` repairs a duplicate or out-of-order version of a file that is not yet applied (`db-apply.sh remote` does it for you).
 - Seed passwords come from an environment variable, never from the repo.
 - Select only the columns the code needs.
 - Never overwrite existing saved data with an empty value. Check the stored value first.
@@ -60,11 +66,10 @@ Shared lab equipment booking and maintenance hub. Next.js + Supabase + Vitest + 
 - Ambiguous rules are raised during planning, before the plan is approved, not after the code is written.
 
 ## Approvals
-Human approval is needed in exactly four cases. Everything else (dry-run reads, additive migrations, checks, audits that pass, commits, fix rounds, re-runs) proceeds without asking.
+Human approval is needed in exactly three cases. Everything else (dry-run reads, migrations including destructive ones, checks, audits that pass, commits, fix rounds, re-runs) proceeds without asking.
 1. Plan approval, once per story.
 2. PR approval. A person opens and merges the PR; Claude never merges or closes it.
 3. Decision questions that the package leaves open (the soft spots above) or that planning raises.
-4. A migration containing `DROP`, `TRUNCATE` or `DELETE`.
 - Only the user's own message containing APPROVED counts. An approval that quotes an agent message does not.
 - A waiver can only cover a skipped check, not a failed audit. A failed audit needs THARUN's sign-off recorded and a re-run.
 - Never run `git push --force`, `git reset --hard`, `gh pr merge`, `gh pr close`, or delete issues or repos.

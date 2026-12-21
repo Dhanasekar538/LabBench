@@ -1,0 +1,9 @@
+# Keep line endings the same on every machine. Windows checkouts (core.autocrlf=true) otherwise show files as modified
+# after a formatter run, because prettier is set to endOfLine "lf".
+* text=auto eol=lf
+*.sh text eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.woff2 binary
