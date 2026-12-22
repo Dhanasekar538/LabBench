@@ -1,0 +1,7 @@
+[
+  {
+    "path": "frontend/tests/api/faults.api.test.ts",
+    "line": 47,
+    "body": "**P2 (test reliability, not blocking):** `credits.api.test.ts` picks any equipment row with `.limit(1)` and attaches bookings to it. The API test files can run in parallel on the shared database, so it could pick a temporary `E-US008-*` row and make this cleanup or the credits setup fail. Found by reading the code, not reproduced.\n\n**Fix:** in `credits.api.test.ts`, select a fixed seed row, for example `.eq(\"equipment_id\", \"E-101\")`."
+  }
+]

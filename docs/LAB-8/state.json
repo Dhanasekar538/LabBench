@@ -6,7 +6,7 @@
   "base_branch": "main",
   "harness_version": "2.6.0",
   "created": "2026-12-22T04:44:51Z",
-  "updated": "2026-12-22T05:23:34Z",
+  "updated": "2026-12-22T05:34:19Z",
   "context": {
     "TICKET_KEY": "LAB-8",
     "TICKET_URL": "https://bitcot-team-fxa09g1l.atlassian.net/browse/LAB-8",
@@ -146,70 +146,81 @@
       "next_agent": "main:shipping-pr"
     },
     "ship": {
-      "status": "running",
-      "at": "2026-12-22T05:23:33Z"
+      "status": "done",
+      "at": "2026-12-22T05:24:19Z",
+      "next_agent": "code-reviewer:reviewing-pr"
+    },
+    "pr_review": {
+      "status": "done",
+      "at": "2026-12-22T05:25:35Z",
+      "next_agent": "main:writing-docs"
+    },
+    "docs": {
+      "status": "done",
+      "at": "2026-12-22T05:34:16Z",
+      "next_agent": "done"
     }
   },
   "next_agent": {
-    "agent": "main:shipping-pr",
-    "after": "pr_gate",
-    "at": "2026-12-22T05:23:33Z"
+    "agent": "done",
+    "after": "docs",
+    "at": "2026-12-22T05:34:17Z"
   },
   "flags": {
     "CHECKS_PASSED": {
       "status": "pass",
       "reason": "",
-      "at": "2026-12-22T05:23:34Z"
+      "at": "2026-12-22T05:34:19Z"
     },
     "BUILD_PASSED": {
       "status": "pass",
       "reason": "",
-      "at": "2026-12-22T05:23:34Z"
+      "at": "2026-12-22T05:34:19Z"
     },
     "CODE_REVIEW_PASSED": {
       "status": "pass",
       "reason": "",
-      "at": "2026-12-22T05:23:34Z"
+      "at": "2026-12-22T05:34:19Z"
     },
     "UNIT_TESTS_PASSED": {
       "status": "pass",
       "reason": "193/193 passed",
-      "at": "2026-12-22T05:23:34Z"
+      "at": "2026-12-22T05:34:19Z"
     },
     "API_TESTS_PASSED": {
       "status": "pass",
       "reason": "128/128 passed",
-      "at": "2026-12-22T05:23:34Z"
+      "at": "2026-12-22T05:34:19Z"
     },
     "E2E_PASSED": {
       "status": "pass",
       "reason": "37/37 passed",
-      "at": "2026-12-22T05:23:34Z"
+      "at": "2026-12-22T05:34:19Z"
     },
     "TRACEABILITY_PASSED": {
       "status": "pass",
       "reason": "",
-      "at": "2026-12-22T05:23:34Z"
+      "at": "2026-12-22T05:34:19Z"
     },
     "AUDITS_PASSED": {
       "status": "pass",
       "reason": "",
-      "at": "2026-12-22T05:23:34Z"
+      "at": "2026-12-22T05:34:19Z"
     },
     "FIGMA_CHECK_PASSED": {
       "status": "na",
       "reason": "no Figma link",
-      "at": "2026-12-22T05:23:34Z"
+      "at": "2026-12-22T05:34:19Z"
     },
     "PR_REVIEW_PASSED": {
-      "status": "pending",
-      "reason": "the opened PR has not been reviewed yet",
-      "at": "2026-12-22T05:23:34Z"
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-22T05:34:19Z"
     },
     "DOCS_PUBLISHED": {
-      "status": "pending",
-      "reason": "docs not published",
-      "at": "2026-12-22T05:23:34Z"
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-22T05:34:19Z"
     }
   },
   "waivers": [],
@@ -244,8 +255,27 @@
         "session_id",
         "transcript_path"
       ]
+    },
+    "docs-publish": {
+      "source": "user-prompt",
+      "note": "APPROVED",
+      "at": "2026-12-22T05:28:20+00:00",
+      "input_keys": [
+        "cwd",
+        "hook_event_name",
+        "permission_mode",
+        "prompt",
+        "prompt_id",
+        "scratchpad_dir",
+        "session_id",
+        "transcript_path"
+      ]
     }
   },
   "deviations": [],
-  "decisions": []
+  "decisions": [],
+  "pr": {
+    "number": 11,
+    "url": "https://github.com/Dhanasekar538/LabBench/pull/11"
+  }
 }

@@ -1,0 +1,23 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    {
+      "id": "cfd9f3ba",
+      "severity": "P2",
+      "file": "frontend/tests/api/faults.api.test.ts",
+      "line": 47,
+      "claim": "The new API tests can collide with the credits API tests. frontend/tests/api/credits.api.test.ts line 73 picks any equipment row with `.select(\"equipment_id\").limit(1)`, with no order or filter, and attaches bookings BK-US007-01..03 to it. vitest.api.config.ts does not turn off file parallelism, so both files can run at the same time against the shared hosted database. If that query returns a temporary E-US008-* row, either this cleanup delete fails on the bookings foreign key and leaves test equipment in the shared list, or the credits setup fails because the row is already gone. The plan's '-US' filter covered only the two equipment list tests. Test reliability only, no effect on users. Derived from code, not reproduced; the recorded API run passed 128/128.",
+      "evidence": "await db.from(\"equipment\").delete().in(\"equipment_id\", OWN_IDS),",
+      "fix": "In frontend/tests/api/credits.api.test.ts line 73, select a fixed seed row, for example `.eq(\"equipment_id\", \"E-101\").single()`, instead of `.limit(1).single()`. The bookings only need a valid equipment id. Check that the chosen item has no overlapping Confirmed bookings on 2026-03-10 to 2026-03-12, 09:00 to 10:00 UTC.",
+      "_from": "pr-review"
+    }
+  ],
+  "blocking_open": 0,
+  "p0": 0,
+  "p1": 0,
+  "p2": 1,
+  "p3": 0,
+  "code_hash": "d618ffeb06fc19f78791dde86c638d58bdb931a5e7774e5ba54469597e8247a0",
+  "dropped_without_evidence": 0,
+  "dropped_findings": []
+}
