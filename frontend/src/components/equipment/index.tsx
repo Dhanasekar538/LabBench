@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } f
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
+import { ReportFaultDialog, type FaultTarget } from "@/components/equipment/report-fault-dialog";
 import { AUTHENTICATED_PATH } from "@/utils/routes";
 import { EQUIPMENT_CATEGORIES, EQUIPMENT_STATUSES } from "@/utils/equipment-query";
 import type { Equipment } from "@/types/equipment-type";
@@ -20,6 +21,8 @@ export interface EquipmentFilters {
 interface EquipmentListProps {
   equipment: Equipment[];
   filters: EquipmentFilters;
+  /** False disables "Report fault" (Auditor). The API role guard is the real check. */
+  canReportFault?: boolean;
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -41,14 +44,17 @@ const styles: Record<string, CSSProperties> = {
     color: "#1d4ed8",
     cursor: "pointer",
   },
+  actions: { display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center", marginTop: 12 },
+  reportDisabled: { opacity: 0.55, cursor: "not-allowed" },
 };
 
-export function EquipmentList({ equipment, filters }: EquipmentListProps) {
+export function EquipmentList({ equipment, filters, canReportFault = false }: EquipmentListProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [search, setSearch] = useState(filters.q ?? "");
   const [syncedQ, setSyncedQ] = useState(filters.q);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [reporting, setReporting] = useState<FaultTarget | null>(null);
 
   if (syncedQ !== filters.q) {
     setSyncedQ(filters.q);
@@ -92,6 +98,7 @@ export function EquipmentList({ equipment, filters }: EquipmentListProps) {
 
   return (
     <section>
+      <ReportFaultDialog equipment={reporting} onClose={() => setReporting(null)} />
       <div role="search" aria-label="Equipment filters" style={styles.bar}>
         <label style={styles.field}>
           Category
@@ -157,7 +164,7 @@ export function EquipmentList({ equipment, filters }: EquipmentListProps) {
                 <Badge>Status: {item.status}</Badge>
                 {item.requiresCert && <Badge>Certification required</Badge>}
               </div>
-              <div style={{ marginTop: 12 }}>
+              <div style={styles.actions}>
                 <Link
                   href={`${AUTHENTICATED_PATH.EQUIPMENT}/${encodeURIComponent(item.equipmentId)}/availability`}
                   aria-label={`Availability for ${item.name}`}
@@ -165,6 +172,25 @@ export function EquipmentList({ equipment, filters }: EquipmentListProps) {
                 >
                   Availability
                 </Link>
+                <button
+                  type="button"
+                  disabled={!canReportFault}
+                  aria-label={`Report fault for ${item.name}`}
+                  onClick={(e) =>
+                    setReporting({
+                      equipmentId: item.equipmentId,
+                      name: item.name,
+                      opener: e.currentTarget,
+                    })
+                  }
+                  style={{
+                    ...styles.button,
+                    marginTop: 0,
+                    ...(canReportFault ? {} : styles.reportDisabled),
+                  }}
+                >
+                  Report fault
+                </button>
               </div>
             </li>
           ))}

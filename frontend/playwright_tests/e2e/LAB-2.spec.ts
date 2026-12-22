@@ -16,6 +16,12 @@ const SEED = [
   ["E-402", "Laser Cutter", "Fabrication", "Workshop W01", 2, true, "Available"],
 ] as const;
 
+// Rows other stories' tests create (ids containing "-US") are ignored; only the seed rows count.
+const seedItems = (page: Page) =>
+  page
+    .getByRole("list", { name: "Equipment list" })
+    .locator(':scope > li:not([data-equipment-id*="-US"])');
+
 async function signIn(page: Page) {
   await page.goto("/login");
   await page.getByLabel("E-mail").fill(U01_EMAIL);
@@ -36,7 +42,7 @@ test.describe("AC-005 equipment list shows eight items", () => {
     await expect(page.getByRole("heading", { name: "Equipment", level: 1 })).toBeVisible();
     const list = page.getByRole("list", { name: "Equipment list" });
     await expect(list).toBeVisible();
-    const items = list.getByRole("listitem");
+    const items = seedItems(page);
     await expect(items).toHaveCount(8);
 
     for (const [, name, category, location, credits, cert, status] of SEED) {
@@ -50,8 +56,8 @@ test.describe("AC-005 equipment list shows eight items", () => {
       const certBadge = item.getByText("Certification required", { exact: true });
       await expect(certBadge).toHaveCount(cert ? 1 : 0);
     }
-    await expect(list.getByText("Certification required", { exact: true })).toHaveCount(4);
-    await expect(list.getByText("Status: Out of Service")).toHaveCount(1);
+    await expect(items.getByText("Certification required", { exact: true })).toHaveCount(4);
+    await expect(items.getByText("Status: Out of Service")).toHaveCount(1);
   });
 });
 
@@ -60,7 +66,7 @@ test.describe("AC-006 category filter", () => {
     await signIn(page);
     await page.getByLabel("Category").selectOption("Imaging");
     await expect(page).toHaveURL(/\/equipment\?category=Imaging$/);
-    const items = page.getByRole("list", { name: "Equipment list" }).getByRole("listitem");
+    const items = seedItems(page);
     await expect(items).toHaveCount(2);
     await expect(items.nth(0).getByRole("heading")).toHaveText("Confocal Microscope");
     await expect(items.nth(1).getByRole("heading")).toHaveText("Fluorescence Microscope");
@@ -89,9 +95,7 @@ test.describe("AC-008 empty state", () => {
     await clear.click();
     await expect(page).toHaveURL(/\/equipment$/);
     await expect(page.getByText("No equipment matches your filters")).toHaveCount(0);
-    await expect(
-      page.getByRole("list", { name: "Equipment list" }).getByRole("listitem"),
-    ).toHaveCount(8);
+    await expect(seedItems(page)).toHaveCount(8);
     await expect(page.getByLabel("Category")).toHaveValue("");
     await expect(search).toHaveValue("");
   });

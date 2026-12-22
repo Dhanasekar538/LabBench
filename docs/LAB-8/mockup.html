@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-8 mockup: Report an equipment fault</title>
+<style>
+  :root {
+    --background: #f5f7fa;
+    --foreground: #1a2433;
+    --card: #fff;
+    --primary: #1d4ed8;
+    --danger: #b42318;
+    --muted: #4b5563;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    line-height: 1.5;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+
+  /* Mockup controls: not part of the product */
+  .mock { background: #fff7e0; border-bottom: 2px dashed #92600a; padding: 12px 24px; font-size: 0.9rem; }
+  .mock h2 { margin: 0 0 8px; font-size: 1rem; }
+  .mock .states { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mock button { font: inherit; padding: 4px 10px; border: 1px solid #92600a; border-radius: 6px; background: #fff; cursor: pointer; }
+  .mock button[aria-pressed="true"] { background: #92600a; color: #fff; }
+  .mock p { margin: 8px 0 0; }
+
+  /* Product: tokens and styles from origin/main */
+  .app-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; background: #10203a; color: #fff; padding: 16px 24px; }
+  .app-header .right { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+  .app-header a { color: #fff; }
+  .role { padding: 2px 10px; border: 1px solid #fff; border-radius: 999px; font-size: 0.85rem; }
+  .app-main { padding: 24px; }
+  h1 { margin-top: 0; }
+  .bar { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; margin: 0 0 16px; }
+  .field { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+  .control { padding: 8px 10px; font: inherit; border: 1px solid #c3ccd8; border-radius: 8px; background: #fff; color: var(--foreground); }
+  .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .item { border: 1px solid #c3ccd8; border-radius: 8px; padding: 16px; }
+  .item h2 { margin: 0 0 4px; font-size: 1.1rem; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; border: 1px solid currentColor; font-size: 0.75rem; font-weight: 600; }
+  .links { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: 12px; }
+  .links a { color: var(--primary); font-weight: 600; }
+  .empty { padding: 24px; text-align: center; }
+  .btn { padding: 8px 16px; font: inherit; font-weight: 600; border: 1px solid var(--primary); border-radius: 8px; background: var(--card); color: var(--primary); cursor: pointer; }
+  .btn.secondary { border-color: #c3ccd8; color: var(--foreground); }
+  .btn.filled { background: var(--primary); color: #fff; }
+  .btn:disabled { cursor: not-allowed; opacity: 0.55; }
+  .notice { font-weight: 600; }
+
+  .overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(16, 24, 40, 0.55); }
+  .dialog { width: 100%; max-width: 440px; max-height: calc(100vh - 32px); overflow-y: auto; padding: 20px; border-radius: 8px; background: var(--card); }
+  .dialog h2 { margin-top: 0; font-size: 1.25rem; }
+  fieldset { border: 0; margin: 0 0 12px; padding: 0; }
+  legend { font-weight: 600; padding: 0; margin-bottom: 4px; }
+  .choices { display: flex; flex-wrap: wrap; gap: 16px; }
+  textarea { width: 100%; min-height: 110px; resize: vertical; }
+  textarea[aria-invalid="true"] { border-color: var(--danger); }
+  .error { color: var(--danger); font-weight: 600; margin: 4px 0 0; }
+  .policy { color: var(--muted); font-size: 14px; }
+  .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+
+  @media (max-width: 767px) {
+    .app-header, .app-main, .mock { padding: 16px; }
+    .bar .field { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<section class="mock" aria-label="Mockup controls">
+  <h2>Mockup states (this yellow panel is not part of the product)</h2>
+  <div class="states" id="states">
+    <button type="button" data-state="default">1. Default list</button>
+    <button type="button" data-state="open">2. Dialog open</button>
+    <button type="button" data-state="invalid">3. AC-041 errors</button>
+    <button type="button" data-state="toolong">4. Over 500 characters</button>
+    <button type="button" data-state="loading">5. Submitting</button>
+    <button type="button" data-state="server">6. Request failed</button>
+    <button type="button" data-state="minor">7. Minor reported (AC-039)</button>
+    <button type="button" data-state="critical">8. Critical reported (AC-040)</button>
+    <button type="button" data-state="auditor">9. Auditor</button>
+    <button type="button" data-state="empty">10. Empty list</button>
+  </div>
+  <p id="mock-note" aria-live="polite"></p>
+  <p><strong>Proposed copy (the plan does not name it):</strong> dialog title "Report a fault for &lt;equipment name&gt;", field labels "Severity" and "Description", buttons "Cancel" and "Submit report". The message in state 6 is a sample; the real one comes from the server.</p>
+  <p><strong>Known gap until US-010:</strong> the policy sentence about refunding future bookings is the spec wording, but no booking is flagged or refunded yet.</p>
+  <p>The form is clickable: the field checks run in this page and nothing is sent.</p>
+</section>
+
+<header class="app-header">
+  <strong>LabBench</strong>
+  <div class="right">
+    <a href="#" data-noop>My bookings</a>
+    <a href="#" data-noop>Credits</a>
+    <span class="sr-only">Signed in as </span><span id="who"></span>
+    <span class="sr-only">Role: </span><span class="role" id="role"></span>
+  </div>
+</header>
+
+<main class="app-main">
+  <h1>Equipment</h1>
+  <p class="notice" id="notice" role="status" tabindex="-1" hidden>Fault reported</p>
+
+  <div class="bar" role="search" aria-label="Equipment filters">
+    <label class="field">Category <select class="control"><option>All</option></select></label>
+    <label class="field">Status <select class="control"><option>All</option><option>Available</option><option>Out of Service</option></select></label>
+    <label class="field">Search by name <input class="control" id="search" type="search"></label>
+  </div>
+
+  <ul class="list" id="list" aria-label="Equipment list"></ul>
+  <div class="empty" id="empty" role="status" hidden>
+    <p>No equipment matches your filters</p>
+    <button type="button" class="btn" id="clear">Clear filters</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+    <h2 id="dlg-title"></h2>
+    <form id="form" novalidate>
+      <p class="error" id="form-error" role="alert" hidden></p>
+      <fieldset id="severity" aria-describedby="sev-error">
+        <legend>Severity</legend>
+        <div class="choices">
+          <label><input type="radio" name="severity" value="Minor"> Minor</label>
+          <label><input type="radio" name="severity" value="Major"> Major</label>
+          <label><input type="radio" name="severity" value="Critical"> Critical</label>
+        </div>
+        <p class="error" id="sev-error" hidden></p>
+      </fieldset>
+      <label class="field" for="desc">Description</label>
+      <textarea class="control" id="desc" aria-describedby="desc-error policy"></textarea>
+      <p class="error" id="desc-error" hidden></p>
+      <p class="policy" id="policy">Choose Critical only if the instrument is unsafe or unusable. Critical faults take the instrument offline and refund future bookings.</p>
+      <div class="actions">
+        <button type="button" class="btn secondary" id="cancel">Cancel</button>
+        <button type="submit" class="btn filled" id="submit">Submit report</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var SEED = [
+    ["E-101", "Confocal Microscope", "Imaging", "Room B12", 6, true, "Available"],
+    ["E-102", "Fluorescence Microscope", "Imaging", "Room B12", 3, false, "Available"],
+    ["E-201", "HPLC System", "Chromatography", "Room C03", 4, true, "Available"],
+    ["E-202", "Mass Spectrometer", "Spectrometry", "Room C05", 10, true, "Available"],
+    ["E-301", "Ultracentrifuge", "Sample Prep", "Room A01", 1, false, "Available"],
+    ["E-302", "PCR Thermocycler", "Sample Prep", "Room A02", 2, false, "Out of Service"],
+    ["E-401", "3D Printer", "Fabrication", "Workshop W01", 1, false, "Available"],
+    ["E-402", "Laser Cutter", "Fabrication", "Workshop W01", 2, true, "Available"]
+  ];
+  var M = {
+    severity: "Choose a severity: Minor, Major or Critical",
+    short: "Describe the fault in at least 10 characters",
+    long: "Keep the description to 500 characters or fewer"
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var items, auditor = false, current = null, opener = null, busy = false, timer = null;
+
+  function reset() {
+    items = SEED.map(function (r) {
+      return { id: r[0], name: r[1], category: r[2], location: r[3], credits: r[4], cert: r[5], status: r[6] };
+    });
+  }
+
+  function el(tag, text, cls) {
+    var node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  }
+
+  function render(empty) {
+    $("who").textContent = auditor ? "Auditor (synthetic user)" : "Researcher (synthetic user)";
+    $("role").textContent = auditor ? "Auditor" : "Researcher";
+    var list = $("list");
+    list.textContent = "";
+    list.hidden = !!empty;
+    $("empty").hidden = !empty;
+    $("search").value = empty ? "zzz" : "";
+    items.forEach(function (item) {
+      var li = el("li", "", "item");
+      li.appendChild(el("h2", item.name));
+      li.appendChild(el("div", item.category));
+      li.appendChild(el("div", item.location));
+      li.appendChild(el("div", item.credits + " credits per 30 min"));
+      var badges = el("div", "", "badges");
+      badges.appendChild(el("span", "Status: " + item.status, "badge"));
+      if (item.cert) badges.appendChild(el("span", "Certification required", "badge"));
+      li.appendChild(badges);
+      var row = el("div", "", "links");
+      var link = el("a", "Availability");
+      link.href = "#";
+      link.setAttribute("aria-label", "Availability for " + item.name);
+      link.addEventListener("click", function (e) { e.preventDefault(); });
+      var button = el("button", "Report fault", "btn");
+      button.type = "button";
+      button.disabled = auditor;
+      button.setAttribute("aria-label", "Report fault for " + item.name);
+      button.addEventListener("click", function () {
+        opener = button;
+        $("notice").hidden = true;
+        openDialog(item);
+        $("form").querySelector("input[name=severity]").focus();
+      });
+      row.appendChild(link);
+      row.appendChild(button);
+      li.appendChild(row);
+      list.appendChild(li);
+    });
+  }
+
+  function setError(id, message) {
+    $(id).textContent = message || "";
+    $(id).hidden = !message;
+  }
+
+  function setFieldErrors(sev, desc) {
+    setError("sev-error", sev);
+    setError("desc-error", desc);
+    $("desc").setAttribute("aria-invalid", desc ? "true" : "false");
+  }
+
+  function setBusy(value) {
+    busy = value;
+    $("submit").disabled = value;
+    $("cancel").disabled = value;
+    $("form").setAttribute("aria-busy", value ? "true" : "false");
+  }
+
+  function openDialog(item) {
+    current = item;
+    $("form").reset();
+    setFieldErrors("", "");
+    setError("form-error", "");
+    setBusy(false);
+    $("dlg-title").textContent = "Report a fault for " + item.name;
+    $("overlay").hidden = false;
+  }
+
+  function closeDialog() {
+    clearTimeout(timer);
+    setBusy(false);
+    $("overlay").hidden = true;
+  }
+
+  function chosen() {
+    var radio = $("form").querySelector("input[name=severity]:checked");
+    return radio ? radio.value : "";
+  }
+
+  function succeed(severity) {
+    if (severity === "Critical") current.status = "Out of Service";
+    closeDialog();
+    render(false);
+    $("notice").hidden = false;
+    $("notice").focus();
+  }
+
+  $("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (busy) return;
+    var severity = chosen();
+    var length = Array.from($("desc").value.trim()).length;
+    var sevError = severity ? "" : M.severity;
+    var descError = length < 10 ? M.short : length > 500 ? M.long : "";
+    setFieldErrors(sevError, descError);
+    setError("form-error", "");
+    if (sevError) { $("form").querySelector("input[name=severity]").focus(); return; }
+    if (descError) { $("desc").focus(); return; }
+    setBusy(true);
+    timer = setTimeout(function () { succeed(severity); }, 900);
+  });
+
+  $("cancel").addEventListener("click", function () {
+    closeDialog();
+    if (opener && opener.isConnected) opener.focus();
+  });
+
+  $("dialog").addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      if (!busy) $("cancel").click();
+      return;
+    }
+    if (e.key !== "Tab") return;
+    var nodes = Array.prototype.slice.call($("dialog").querySelectorAll("input, textarea, button:not([disabled])"));
+    var first = nodes[0], last = nodes[nodes.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+
+  $("clear").addEventListener("click", function () { show("default"); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-noop]"), function (a) {
+    a.addEventListener("click", function (e) { e.preventDefault(); });
+  });
+
+  var NOTES = {
+    "default": "Each card has a Report fault button next to the Availability link.",
+    open: "Dialog with severity, description and the fault policy text. No severity is preselected.",
+    invalid: "A 4-character description and no valid severity. The screen only offers the three valid severities, so 'Urgent' can only be sent to the API.",
+    toolong: "501 characters.",
+    loading: "While the request runs both buttons are disabled and Escape does nothing. Press another state to leave.",
+    server: "The typed values stay and the server message is shown.",
+    minor: "Dialog closed, 'Fault reported' shown, 3D Printer stays Available.",
+    critical: "Mass Spectrometer now shows Status: Out of Service.",
+    auditor: "Report fault is disabled for an Auditor. The server also refuses with 403.",
+    empty: "Existing empty state of the list, unchanged."
+  };
+
+  function show(state) {
+    closeDialog();
+    reset();
+    auditor = state === "auditor";
+    opener = null;
+    $("notice").hidden = true;
+    render(state === "empty");
+
+    if (state === "open" || state === "invalid" || state === "toolong" || state === "loading" || state === "server") {
+      openDialog(items[state === "server" || state === "loading" ? 3 : 6]);
+      if (state === "invalid") {
+        $("desc").value = "Jams";
+        setFieldErrors(M.severity, M.short);
+      }
+      if (state === "toolong") {
+        $("form").querySelector("input[value=Minor]").checked = true;
+        $("desc").value = new Array(502).join("x");
+        setFieldErrors("", M.long);
+      }
+      if (state === "loading" || state === "server") {
+        $("form").querySelector("input[value=Critical]").checked = true;
+        $("desc").value = "Vacuum pump is making a grinding noise.";
+      }
+      if (state === "loading") setBusy(true);
+      if (state === "server") setError("form-error", "Something went wrong. Try again.");
+    }
+    if (state === "minor") { current = items[6]; succeed("Minor"); }
+    if (state === "critical") { current = items[3]; succeed("Critical"); }
+
+    $("mock-note").textContent = NOTES[state];
+    Array.prototype.forEach.call(document.querySelectorAll("#states button"), function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-state") === state ? "true" : "false");
+    });
+    // The overlay covers the state buttons, so give a way back.
+    $("back").hidden = $("overlay").hidden;
+  }
+
+  // Floating control to leave a dialog state (mockup only).
+  var back = el("button", "Mockup: back to default");
+  back.type = "button";
+  back.id = "back";
+  back.style.cssText = "position:fixed;right:8px;bottom:8px;z-index:60;font:inherit;font-size:0.8rem;padding:4px 10px;border:1px dashed #92600a;border-radius:6px;background:#fff7e0;cursor:pointer";
+  back.addEventListener("click", function () { show("default"); });
+  document.body.appendChild(back);
+
+  new MutationObserver(function () { back.hidden = $("overlay").hidden; })
+    .observe($("overlay"), { attributes: true, attributeFilter: ["hidden"] });
+
+  Array.prototype.forEach.call(document.querySelectorAll("#states button"), function (b) {
+    b.addEventListener("click", function () { show(b.getAttribute("data-state")); });
+  });
+
+  show("default");
+})();
+</script>
+</body>
+</html>

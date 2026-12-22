@@ -1,0 +1,145 @@
+{
+  "audits": {
+    "hipaa": {
+      "verdict": "CLEAR",
+      "findings": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "code_hash": "d618ffeb06fc19f78791dde86c638d58bdb931a5e7774e5ba54469597e8247a0",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    },
+    "security": {
+      "verdict": "CLEAR",
+      "findings": [
+        {
+          "id": "a95d7dc2",
+          "severity": "P3",
+          "file": "frontend/src/utils/fault-rules.ts",
+          "line": 35,
+          "claim": "The parser checks only the type and length of the description. A JSON body containing the escape \\u0000 passes validation, but Postgres text cannot store a NUL character, so the RPC should fail and the caller gets a generic 500 INTERNAL_ERROR instead of 400 VALIDATION_ERROR. Nothing is saved or leaked. Found by reading the code, not reproduced.",
+          "evidence": "const description = typeof body.description === \"string\" ? body.description.trim() : \"\";",
+          "fix": "Treat a description containing \\u0000 as invalid in parseFaultReport (or strip the character before counting), and add a unit test for it.",
+          "_from": "audit-security"
+        }
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 1,
+      "code_hash": "d618ffeb06fc19f78791dde86c638d58bdb931a5e7774e5ba54469597e8247a0",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    },
+    "design": {
+      "verdict": "CLEAR",
+      "findings": [
+        {
+          "id": "14e3f1e0",
+          "severity": "P2",
+          "file": "frontend/src/components/equipment/report-fault-dialog.tsx",
+          "line": 262,
+          "claim": "While the report is being sent, both dialog buttons are disabled but look enabled. The inline styles keep the full primary fill, white text and pointer cursor, so the submitting state has no visual cue. The approved mockup (state 5) dims disabled buttons with '.btn:disabled { cursor: not-allowed; opacity: 0.55; }', and this change already does so for the disabled Report fault button on the cards.",
+          "evidence": "<button type=\"submit\" disabled={busy} style={styles.button}>",
+          "fix": "Add a style 'disabled: { opacity: 0.55, cursor: \"not-allowed\" }' and spread it on Cancel and Submit report when busy is true, e.g. style={{ ...styles.button, ...(busy ? styles.disabled : {}) }}.",
+          "_from": "audit-design"
+        },
+        {
+          "id": "d2b18462",
+          "severity": "P2",
+          "file": "frontend/src/components/equipment/report-fault-dialog.tsx",
+          "line": 860,
+          "claim": "The invalid state adds the longhand borderColor on top of the shorthand border in styles.textarea. When the error clears, React removes only borderColor and does not re-apply the unchanged shorthand, so the border colour falls back to currentColor (dark) instead of #c3ccd8. The user sees this after correcting the description and submitting again, while the request runs or if it fails. Derived from code; not rendered.",
+          "evidence": "style={{ ...styles.textarea, ...(errors.description ? styles.invalid : {}) }}",
+          "fix": "Make the invalid style override the whole shorthand: invalid: { border: \"1px solid var(--danger)\" }.",
+          "_from": "audit-design"
+        },
+        {
+          "id": "dea0255a",
+          "severity": "P3",
+          "file": "frontend/src/components/equipment/report-fault-dialog.tsx",
+          "line": 36,
+          "claim": "The dialog is 480px wide on desktop, not the 440px of the approved mockup. The mockup sets box-sizing: border-box globally, but globals.css does not, so the 20px padding is added outside maxWidth. The same applies to maxHeight: calc(100vh - 32px) plus 40px padding is 100vh + 8px, so a tall dialog on a short screen can lose its 16px margin and be clipped by about 4px at top and bottom. The e2e screenshot 32-ac-041 shows the dialog from about x=400 to x=880.",
+          "evidence": "maxWidth: 440,",
+          "fix": "Add boxSizing: \"border-box\" to styles.dialog. The existing cancel dialog in components/bookings has the same width behaviour, so align it in a later change if both should match.",
+          "_from": "audit-design"
+        },
+        {
+          "id": "582dc3f7",
+          "severity": "P3",
+          "file": "frontend/src/components/equipment/report-fault-dialog.tsx",
+          "line": 57,
+          "claim": "The new file has three raw hex values (#c3ccd8 on lines 57 and 81, #fff on line 77). globals.css has no border or on-primary token. #c3ccd8 is already repeated in the equipment, bookings, booking, credits and login components, so this is a candidate for a token, not a breach of an existing one.",
+          "evidence": "border: \"1px solid #c3ccd8\",",
+          "fix": "In a follow-up, add --border: #c3ccd8 and --on-primary: #fff to globals.css and use them here and in the other components.",
+          "_from": "audit-design"
+        }
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 2,
+      "p3": 2,
+      "code_hash": "d618ffeb06fc19f78791dde86c638d58bdb931a5e7774e5ba54469597e8247a0",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    },
+    "a11y": {
+      "verdict": "CLEAR",
+      "findings": [
+        {
+          "id": "14e3f1e0",
+          "severity": "P2",
+          "file": "frontend/src/components/equipment/report-fault-dialog.tsx",
+          "line": 262,
+          "claim": "WCAG 2.4.3 Focus order: submitting disables the button that has focus. Browsers can then drop focus to the document body. On a failed request the buttons are re-enabled but focus is never put back in the dialog. The Escape and Tab handler is on the dialog element, so with focus on the body Escape does nothing, and Tab from the last button can move to the page behind the modal, which is not inert.",
+          "evidence": "<button type=\"submit\" disabled={busy} style={styles.button}>",
+          "fix": "Keep focus in the dialog. Either use aria-disabled={busy} on the buttons instead of disabled (onSubmit already returns when busy; guard Cancel the same way), or, after a failed request has rendered, move focus to the first invalid field or to the request error (tabIndex={-1}).",
+          "_from": "audit-a11y"
+        },
+        {
+          "id": "ca89f1a4",
+          "severity": "P2",
+          "file": "frontend/src/components/equipment/report-fault-dialog.tsx",
+          "line": 180,
+          "claim": "WCAG 4.1.3 Status messages: client-side field errors have no live region and rely on a focus move. focusFirstInvalid runs in the submit handler before React has rendered the error, aria-describedby and aria-invalid, so a screen reader can announce the field without its error. If the user presses Enter on the first severity radio, which has focus when the dialog opens, focus does not move at all and nothing prompts an announcement.",
+          "evidence": "focusFirstInvalid(next);",
+          "fix": "Add role=\"alert\" to the sev-error and desc-error paragraphs, and move focus to the first invalid field in an effect that runs after the errors have rendered.",
+          "_from": "audit-a11y"
+        },
+        {
+          "id": "24aeb623",
+          "severity": "P2",
+          "file": "frontend/src/components/equipment/report-fault-dialog.tsx",
+          "line": 242,
+          "claim": "WCAG 3.3.2 Labels or instructions: the form does not say before submission that both fields are required or that the description must be 10 to 500 characters. Before an error, the only description on the textarea is the fault policy, which mentions neither. The approved mockup has the same gap.",
+          "evidence": "aria-describedby={errors.description ? \"desc-error policy\" : \"policy\"}",
+          "fix": "Add a visible hint such as \"Required, 10 to 500 characters\", link it through aria-describedby, and mark both fields as required (required on the radios and textarea; noValidate keeps the custom messages). This adds copy to the approved mockup and changes the accessible description that LAB-8.spec.ts checks exactly, so update that assertion.",
+          "_from": "audit-a11y"
+        },
+        {
+          "id": "872764d8",
+          "severity": "P2",
+          "file": "frontend/src/components/equipment/report-fault-dialog.tsx",
+          "line": 57,
+          "claim": "WCAG 1.4.11 Non-text contrast: the textarea border #c3ccd8 on the white dialog is about 1.6:1, below the required 3:1. The textarea has no different fill, so the border is the only thing that marks the field. The mockup and the existing filter controls use the same colour.",
+          "evidence": "border: \"1px solid #c3ccd8\",",
+          "fix": "Use a border of at least 3:1 on white for the textarea, for example #6b7280 or var(--muted).",
+          "_from": "audit-a11y"
+        }
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 4,
+      "p3": 0,
+      "code_hash": "d618ffeb06fc19f78791dde86c638d58bdb931a5e7774e5ba54469597e8247a0",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    }
+  }
+}

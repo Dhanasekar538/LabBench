@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-8: Report an equipment fault, plan decision</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1f2937;--muted:#5b6472;--line:#e3e6eb;--accent:#3b5bdb;--accent-soft:#eef4ff;
+  --ok:#1a7f37;--ok-soft:#e6f4ea;--warn:#9a6700;--warn-soft:#fff4e5;--bad:#cf222e;--bad-soft:#fdecee;--radius:12px}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a21;--fg:#e8eaed;--muted:#9aa3af;--line:#2a2f3a;
+  --accent:#8ea2ff;--accent-soft:#1d2440;--ok-soft:#13261a;--warn-soft:#2b2210;--bad-soft:#2d1518}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg)}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 64px}
+header.hero{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:var(--radius);padding:24px 28px}
+.eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.2;margin:0 0 12px}
+h2{font-size:clamp(20px,2.6vw,28px);line-height:1.3;margin:0 0 12px}
+h3{font-size:17px;margin:0 0 8px}
+.decision{font-size:19px;margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.chip{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--fg);border:1px solid var(--line)}
+.chip.wait{background:var(--warn-soft)}
+.reply{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.reply div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.reply code{font-weight:700}
+nav.toc{position:sticky;top:0;z-index:2;background:var(--bg);padding:12px 0;margin:8px 0;display:flex;gap:6px;flex-wrap:wrap}
+nav.toc a{font-size:14px;color:var(--fg);text-decoration:none;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--accent);outline:none}
+section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 26px;margin:16px 0;scroll-margin-top:64px}
+.lead{color:var(--muted);margin-top:-4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+tr.chosen td:first-child{font-weight:700}
+tr.chosen td:first-child::after{content:" (chosen)";color:var(--ok);font-weight:600}
+.table-scroll{overflow-x:auto}
+[data-status]{border-left:4px solid var(--line)}
+[data-status=confirmed],[data-status=tested]{border-left-color:var(--ok)}
+[data-status=proposed],[data-status=inference]{border-left-color:var(--warn)}
+[data-status=assumption],[data-status=unknown]{border-left-color:var(--bad)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px}
+.pill.confirmed,.pill.tested{background:var(--ok-soft);color:var(--ok)}
+.pill.proposed,.pill.inference{background:var(--warn-soft);color:var(--warn)}
+.pill.assumption,.pill.unknown{background:var(--bad-soft);color:var(--bad)}
+figure.diagram-card{margin:18px 0 0;border:1px solid var(--line);border-radius:10px;background:#fff;padding:14px;overflow-x:auto}
+figure.diagram-card svg{display:block;min-width:560px;margin:0 auto}
+figcaption{font-weight:600;color:#1f2937;margin-bottom:8px}
+figcaption span{display:block;font-weight:400;font-size:14px;color:#5b6472}
+.scroll-hint{display:none;font-size:13px;color:var(--muted)}
+ul.risks{list-style:none;padding:0;margin:0}
+ul.risks li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--bg)}
+.sev{font-size:12px;font-weight:700;margin-right:6px}
+ol.steps{padding-left:20px}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
+@media (max-width:680px){.wrap{padding:12px 10px 40px}header.hero,section{padding:18px 16px;scroll-margin-top:112px}.scroll-hint{display:block}}
+@media print{nav.toc{display:none}body{background:#fff}section,header.hero{break-inside:avoid;border-color:#ccc}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero" id="decision">
+  <p class="eyebrow">LAB-8 · US-008 · Plan decision</p>
+  <h1>Report an equipment fault</h1>
+  <p class="decision">Approve building fault reporting as one database function, <code>report_fault</code>, called by the existing faults route, in one story and one PR, including THARUN's sign-off on the new grants.</p>
+  <ul class="chips">
+    <li class="chip wait">Awaiting your decision</li>
+    <li class="chip">AC-039, AC-040, AC-041 covered by the plan</li>
+    <li class="chip">Tiers: unit · api · e2e</li>
+  </ul>
+  <div class="reply">
+    <div><code>APPROVED</code><br>Build it as planned. This also signs off the new grants and accepts the seven items below.</div>
+    <div><code>SUGGESTIONS: …</code><br>Change the plan first.</div>
+    <div><code>REJECTED</code><br>Stop this run.</div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#covered">What approval covers</a><a href="#problem">Problem</a><a href="#plan">Plan</a><a href="#tradeoffs">Trade-offs</a>
+  <a href="#evidence">Evidence</a><a href="#risks">Risks</a><a href="#next">Next</a>
+</nav>
+
+<section id="covered">
+  <h2>What your one approval covers</h2>
+  <p class="lead">There is no separate stop for any of these later.</p>
+  <div class="table-scroll"><table>
+<tr><th>What you are accepting</th><th>Detail</th></tr>
+<tr><td><b>1. THARUN's sign-off on new database permissions</b></td><td>Table <code>maintenance_tickets</code>: row level security on with no policy, <code>revoke all</code> from <code>anon</code> and <code>authenticated</code>, <code>select, insert, update, delete</code> to <code>service_role</code> only (delete is for test cleanup). Function <code>report_fault</code> (<code>security definer</code>): execute revoked from <code>public</code>, <code>anon</code> and <code>authenticated</code>, granted to <code>service_role</code> only. No existing policy, grant, session or cookie changes.</td></tr>
+<tr><td><b>2. One story, one PR: an exception to the split rule</b></td><td>CLAUDE.md says a story that adds a table, new permissions and screens at once is split. This story does all three and stays whole (your answer 1a): the migration is additive and the tasks put the table and function first.</td></tr>
+<tr><td><b>3. A booking race is left for US-010</b></td><td><code>create_booking</code> reads the equipment status without a row lock. A booking made at the same instant as a Critical report could still be saved on equipment that is going Out of Service. No criterion covers it. It is not changed here and goes in the PR body.</td></tr>
+<tr><td><b>4. The refund sentence is a known gap</b></td><td>The form will say: &quot;Critical faults take the instrument offline and refund future bookings.&quot; Until US-010 ships, a Critical fault takes the instrument offline but flags and refunds no booking. The wording stays because the spec is the contract. The gap goes in the PR body and the docs, with a code comment where <code>affectedBookings: []</code> is returned.</td></tr>
+<tr><td><b>5. Two existing tests change</b></td><td>The LAB-2 browser test <code>LAB-2.spec.ts</code> and the equipment API test <code>equipment.api.test.ts</code> will ignore rows whose id contains <code>-US</code>. Without this, the equipment this story's tests create would break their eight-seed checks. Those checks then no longer see any <code>-US</code> row. The role-guard test also changes: allowed roles now get 400 for an empty body instead of 501.</td></tr>
+<tr><td><b>6. Copy the plan does not name</b></td><td>Proposed in the mockup: dialog title &quot;Report a fault for &lt;equipment name&gt;&quot;, labels &quot;Severity&quot; and &quot;Description&quot;, buttons &quot;Cancel&quot; and &quot;Submit report&quot;. APPROVED accepts this copy.</td></tr>
+<tr><td><b>7. The mockup was not visually checked</b></td><td><a href="mockup.html">mockup.html</a> has not been looked at in a browser at 375, 768 or 1280 pixels wide. Its layout at those widths is unverified. Open it before replying if layout matters to your decision.</td></tr>
+</table></div>
+</section>
+
+<section id="problem">
+  <h2>Problem and outcome</h2>
+  <p class="lead">Researchers need to tell technicians about broken equipment so nobody books it.</p>
+  <div class="grid2">
+    <div class="card"><h3>Today</h3><p>There is no way to report a fault. The API route answers 501 Not Implemented.</p></div>
+    <div class="card"><h3>After this change</h3><p>A Researcher, Lab Manager or Lab Technician presses "Report fault" on an equipment card. A ticket is created (AC-039). A Critical fault also takes the instrument Out of Service (AC-040). Bad input is named field by field (AC-041). An Auditor sees the button disabled and the API refuses the call.</p></div>
+  </div>
+</section>
+
+<section id="plan">
+  <h2>Plan</h2>
+  <p class="lead">An additive migration adds the ticket table and the function; the route, a shared validator and a dialog sit on top. No DROP, TRUNCATE or DELETE in the migration.</p>
+  <ol class="steps">
+    <li>Migration <code>us008_report_fault</code> under <code>supabase/migrations/</code>: table <code>maintenance_tickets</code>, row level security, seed tickets T-1 to T-3. Dry run read, then applied.</li>
+    <li>Same migration: function <code>report_fault</code> (locks the equipment row, inserts the ticket, writes <code>activity_log</code>, sets Out of Service for Critical) and its grants.</li>
+    <li>Create <code>types/ticket-type.ts</code> and <code>utils/fault-rules.ts</code> (shared validation and policy text).</li>
+    <li>Create <code>utils/fault-service.ts</code>, with the code comment at <code>affectedBookings: []</code>.</li>
+    <li>Replace the 501 stub in <code>app/api/equipment/[equipmentId]/faults/route.ts</code>.</li>
+    <li>Create <code>components/equipment/report-fault-dialog.tsx</code>.</li>
+    <li>Change <code>components/equipment/index.tsx</code> and <code>app/(private)/equipment/page.tsx</code> (button, disabled for Auditor).</li>
+    <li>Unit and API tests: create <code>fault-rules.test.ts</code>, <code>report-fault.test.ts</code>, <code>faults.api.test.ts</code>; change <code>role-guard.api.test.ts</code> and <code>equipment.api.test.ts</code>.</li>
+    <li>Browser tests: create <code>LAB-8.spec.ts</code>, change <code>LAB-2.spec.ts</code>; screenshots to <code>docs/LAB-8/evidence</code>.</li>
+  </ol>
+  <p>Not in this story: flagging and refunding bookings (US-010), ticket steps and <code>ticket_events</code> (US-009), ticket list or detail routes, duplicate detection, changes to <code>create_booking</code>.</p>
+  <p><b>Recorded facts, please confirm:</b></p>
+  <ul>
+    <li><b>has_ui: true</b> (button and dialog on the equipment page, AC-041)</li>
+    <li><b>has_schema: true</b> (new table, new function, new grants)</li>
+    <li><b>has_phi: false</b> (synthetic data only, not a PHI project), so no HIPAA audit runs</li>
+    <li><b>has_figma: false</b> (no Figma link)</li>
+  </ul>
+  <p class="scroll-hint">Swipe diagrams sideways to see all of them →</p>
+  <figure class="diagram-card" id="fig-flow"><figcaption>Flow<span>Build steps, then what a report does.</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plan flow diagram" data-diagram="flow" viewBox="0 0 586 2050" width="100%" style="max-width:586px;height:auto">
+<title>Plan flow diagram</title>
+<defs><marker id="arrow-flow" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3B5BDB"/></marker></defs>
+<line data-edge="A-S1" x1="293.0" y1="92.0" x2="293.0" y2="189.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="S1-S2" x1="293.0" y1="261.0" x2="293.0" y2="340.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="S2-S3" x1="293.0" y1="430.0" x2="293.0" y2="509.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="S3-S4" x1="293.0" y1="581.0" x2="293.0" y2="669.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="S4-S5" x1="293.0" y1="741.0" x2="293.0" y2="829.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="S5-S6" x1="293.0" y1="901.0" x2="293.0" y2="989.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="S6-S7" x1="293.0" y1="1061.0" x2="293.0" y2="1149.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="S7-S8" x1="293.0" y1="1221.0" x2="293.0" y2="1309.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="S8-S9" x1="293.0" y1="1381.0" x2="293.0" y2="1469.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="S9-V" x1="293.0" y1="1541.0" x2="293.0" y2="1627.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="V-E" x1="264.4" y1="1694.6" x2="164.2" y2="1798.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<text x="220.3" y="1742.3" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">no</text>
+<line data-edge="V-C" x1="318.2" y1="1695.6" x2="399.4" y2="1793.9" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<text x="364.8" y="1740.7" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">yes</text>
+<line data-edge="C-O" x1="379.4" y1="1850.7" x2="188.9" y2="1958.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<text x="290.2" y="1900.4" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">yes</text>
+<line data-edge="C-M" x1="424.1" y1="1862.7" x2="421.7" y2="1958.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<text x="428.9" y="1906.4" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">no</text>
+<g data-node="A"><rect x="155.0" y="38.0" width="276" height="54" rx="22" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="293.0" y="60.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="293.0" dy="0">Researcher opens the equipment</tspan><tspan x="293.0" dy="18">page</tspan></text></g>
+<g data-node="S1"><rect x="155.0" y="189.0" width="276" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="293.0" y="211.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="293.0" dy="0">Add us008_report_fault</tspan><tspan x="293.0" dy="18">migration: maintenance_tickets</tspan><tspan x="293.0" dy="18">table, seeds T-1 T-2 T-3</tspan></text></g>
+<g data-node="S2"><rect x="159.0" y="340.0" width="268" height="90" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="293.0" y="362.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="293.0" dy="0">Create function report_fault:</tspan><tspan x="293.0" dy="18">lock equipment row, insert</tspan><tspan x="293.0" dy="18">ticket, activity_log event,</tspan><tspan x="293.0" dy="18">revoke and grant execute</tspan></text></g>
+<g data-node="S3"><rect x="167.0" y="509.0" width="252" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="293.0" y="531.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="293.0" dy="0">Create ticket types and</tspan><tspan x="293.0" dy="18">fault-rules parser with the</tspan><tspan x="293.0" dy="18">fault policy text</tspan></text></g>
+<g data-node="S4"><rect x="155.0" y="669.0" width="276" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="293.0" y="691.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="293.0" dy="0">Create fault-service:</tspan><tspan x="293.0" dy="18">reportFault calls report_fault</tspan><tspan x="293.0" dy="18">RPC, returns affectedBookings</tspan></text></g>
+<g data-node="S5"><rect x="163.0" y="829.0" width="260" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="293.0" y="851.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="293.0" dy="0">Replace 501 stub route: role</tspan><tspan x="293.0" dy="18">guard, parse body, clock,</tspan><tspan x="293.0" dy="18">service, envelope</tspan></text></g>
+<g data-node="S6"><rect x="163.0" y="989.0" width="260" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="293.0" y="1011.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="293.0" dy="0">Create report-fault-dialog:</tspan><tspan x="293.0" dy="18">severity, description field,</tspan><tspan x="293.0" dy="18">policy text, errors, focus</tspan></text></g>
+<g data-node="S7"><rect x="171.0" y="1149.0" width="244" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="293.0" y="1171.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="293.0" dy="0">Modify equipment cards and</tspan><tspan x="293.0" dy="18">page: Report fault button,</tspan><tspan x="293.0" dy="18">disabled for Auditor</tspan></text></g>
+<g data-node="S8"><rect x="159.0" y="1309.0" width="268" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="293.0" y="1331.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="293.0" dy="0">Unit and API tests:</tspan><tspan x="293.0" dy="18">fault-rules, report-fault,</tspan><tspan x="293.0" dy="18">faults, role-guard, equipment</tspan></text></g>
+<g data-node="S9"><rect x="159.0" y="1469.0" width="268" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="293.0" y="1491.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="293.0" dy="0">Browser tests: LAB-8 spec and</tspan><tspan x="293.0" dy="18">LAB-2 counts, screenshots</tspan><tspan x="293.0" dy="18">evidence</tspan></text></g>
+<g data-node="V"><polygon points="293.0,1627.0 422.0,1665.0 293.0,1703.0 164.0,1665.0" fill="#FFF4E5" stroke="#3B5BDB" stroke-width="1.6"/><text x="293.0" y="1660.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="293.0" dy="0">Severity and description</tspan><tspan x="293.0" dy="18">valid?</tspan></text></g>
+<g data-node="E"><rect x="20.0" y="1798.0" width="236" height="54" rx="22" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="138.0" y="1820.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="138.0" dy="0">400 VALIDATION_ERROR with</tspan><tspan x="138.0" dy="18">field messages</tspan></text></g>
+<g data-node="C"><polygon points="425.0,1787.0 566.0,1825.0 425.0,1863.0 284.0,1825.0" fill="#FFF4E5" stroke="#3B5BDB" stroke-width="1.6"/><text x="425.0" y="1820.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="425.0" dy="0">Critical fault on Available</tspan><tspan x="425.0" dy="18">equipment?</tspan></text></g>
+<g data-node="O"><rect x="27.0" y="1958.0" width="228" height="54" rx="22" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="141.0" y="1980.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="141.0" dy="0">201 ticket Reported and</tspan><tspan x="141.0" dy="18">equipment Out of Service</tspan></text></g>
+<g data-node="M"><rect x="283.0" y="1958.0" width="276" height="54" rx="22" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="421.0" y="1980.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="421.0" dy="0">201 ticket Reported and status</tspan><tspan x="421.0" dy="18">unchanged</tspan></text></g>
+</svg>
+</figure>
+  <figure class="diagram-card" id="fig-sequence"><figcaption>Sequence<span>Who talks to whom on the main path.</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sequence diagram" data-diagram="sequence" viewBox="0 0 1586 662" width="100%" style="max-width:1586px;height:auto">
+<title>Sequence diagram</title>
+<defs><marker id="arrow-sequence" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3B5BDB"/></marker></defs>
+<line x1="85.0" y1="64.0" x2="85.0" y2="652.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="U"><rect x="20.0" y="20" width="130" height="44" rx="22" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="85.0" y="46.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="85.0" dy="0">Researcher</tspan></text></g>
+<line x1="302.0" y1="64.0" x2="302.0" y2="652.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="D"><rect x="190.0" y="20" width="224" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="302.0" y="46.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="302.0" dy="0">report-fault-dialog.tsx</tspan></text></g>
+<line x1="554.0" y1="64.0" x2="554.0" y2="652.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="API"><rect x="454.0" y="20" width="200" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="554.0" y="38.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="554.0" dy="0">POST /api/equipment/</tspan><tspan x="554.0" dy="16">{equipmentId}/faults</tspan></text></g>
+<line x1="778.0" y1="64.0" x2="778.0" y2="652.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="S"><rect x="694.0" y="20" width="168" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="778.0" y="46.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="778.0" dy="0">fault-service.ts</tspan></text></g>
+<line x1="1022.0" y1="64.0" x2="1022.0" y2="652.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="DB"><rect x="902.0" y="20" width="240" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="1022.0" y="46.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="1022.0" dy="0">maintenance_tickets table</tspan></text></g>
+<line x1="1262.0" y1="64.0" x2="1262.0" y2="652.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="EQ"><rect x="1182.0" y="20" width="160" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="1262.0" y="46.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="1262.0" dy="0">equipment table</tspan></text></g>
+<line x1="1474.0" y1="64.0" x2="1474.0" y2="652.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="LOG"><rect x="1382.0" y="20" width="184" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="1474.0" y="46.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="1474.0" dy="0">activity_log table</tspan></text></g>
+<line data-edge="U-D" x1="85.0" y1="100.0" x2="300.0" y2="100.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="192.5" y="93.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">1. Choose severity and describe the fault</text>
+<line data-edge="D-API" x1="302.0" y1="146.0" x2="552.0" y2="146.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="427.0" y="139.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">2. severity, description</text>
+<line data-edge="API-S" x1="554.0" y1="192.0" x2="776.0" y2="192.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="665.0" y="185.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">3. reportFault with reporter, clock time, request id</text>
+<line data-edge="S-DB" x1="778.0" y1="238.0" x2="1020.0" y2="238.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="899.0" y="231.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">4. report_fault insert Reported ticket</text>
+<line data-edge="DB-S" x1="1022.0" y1="284.0" x2="780.0" y2="284.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="901.0" y="277.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">5. ticket</text>
+<line data-edge="S-EQ" x1="778.0" y1="330.0" x2="1260.0" y2="330.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="1019.0" y="323.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">6. report_fault set Out of Service when Critical</text>
+<line data-edge="EQ-S" x1="1262.0" y1="376.0" x2="780.0" y2="376.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="1021.0" y="369.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">7. equipment status</text>
+<line data-edge="S-LOG" x1="778.0" y1="422.0" x2="1472.0" y2="422.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="1125.0" y="415.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">8. report_fault write fault.report event</text>
+<line data-edge="LOG-S" x1="1474.0" y1="468.0" x2="780.0" y2="468.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="1127.0" y="461.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">9. saved</text>
+<line data-edge="S-API" x1="778.0" y1="514.0" x2="556.0" y2="514.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="667.0" y="507.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">10. ticket, equipmentStatus, affectedBookings empty</text>
+<line data-edge="API-D" x1="554.0" y1="560.0" x2="304.0" y2="560.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="429.0" y="553.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">11. 201 envelope</text>
+<line data-edge="D-U" x1="302.0" y1="606.0" x2="87.0" y2="606.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="194.5" y="599.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">12. Fault reported message and refreshed equipment list</text>
+</svg>
+</figure>
+  <figure class="diagram-card" id="fig-component"><figcaption>Components<span>Files and routes by layer, and the tests that cover them.</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Component architecture diagram" data-diagram="component" viewBox="0 0 2044 1194" width="100%" style="max-width:2044px;height:auto">
+<title>Component architecture diagram</title>
+<defs><marker id="arrow-component" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3B5BDB"/></marker></defs>
+<rect x="10" y="157.0" width="2024.0" height="136.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="181.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">UI layer</text>
+<rect x="10" y="343.0" width="2024.0" height="136.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="367.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">API layer</text>
+<rect x="10" y="529.0" width="2024.0" height="136.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="553.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">Service layer</text>
+<rect x="10" y="715.0" width="2024.0" height="136.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="739.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">Database</text>
+<rect x="10" y="901.0" width="2024.0" height="136.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="925.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">Test coverage</text>
+<line data-edge="PAGE-LIST" x1="888.0" y1="238.0" x2="916.0" y2="238.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="LIST-DIALOG" x1="1144.0" y1="238.0" x2="1172.0" y2="238.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="DIALOG-ROUTE" x1="1234.1" y1="274.0" x2="1082.8" y2="379.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="DIALOG-RULES" x1="1259.7" y1="274.0" x2="1033.7" y2="583.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="ROUTE-GUARD" x1="880.0" y1="459.8" x2="396.0" y2="585.6" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="ROUTE-ENV" x1="897.0" y1="469.0" x2="590.6" y2="583.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="ROUTE-CLOCK" x1="957.0" y1="469.0" x2="795.8" y2="588.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="ROUTE-RULES" x1="1017.0" y1="469.0" x2="1014.6" y2="583.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="ROUTE-SVC" x1="1069.3" y1="469.0" x2="1199.2" y2="583.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="SVC-CLIENT" x1="1324.0" y1="610.0" x2="1352.0" y2="610.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="SVC-TYPES" x1="1324.0" y1="610.0" x2="1640.0" y2="610.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="SVC-TICKETS" x1="1191.7" y1="637.0" x2="1005.7" y2="768.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="SVC-EQUIP" x1="1224.2" y1="637.0" x2="1196.0" y2="768.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="SVC-LOG" x1="1252.6" y1="637.0" x2="1362.5" y2="768.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="MIG-TICKETS" x1="820.0" y1="796.0" x2="848.0" y2="796.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<path data-edge="TRULES-RULES" d="M258.0,1009.0 L258.0,1026.0 L1900.0,1026.0 L1900.0,566.0 L1014.0,566.0 L1014.0,581.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="1906.0" y="792.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<path data-edge="TDIALOG-DIALOG" d="M482.0,1009.0 L482.0,1040.0 L1914.0,1040.0 L1914.0,238.0 L1402.0,238.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="1204.0" y="1036.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<path data-edge="TDIALOG-LIST" d="M482.0,1009.0 L482.0,1054.0 L1928.0,1054.0 L1928.0,166.0 L1030.0,166.0 L1030.0,209.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="1934.0" y="606.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<path data-edge="TAPI-ROUTE" d="M702.0,1009.0 L702.0,1068.0 L1942.0,1068.0 L1942.0,424.0 L1158.0,424.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="1328.0" y="1064.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<path data-edge="TGUARD-ROUTE" d="M930.0,1009.0 L930.0,1082.0 L1956.0,1082.0 L1956.0,424.0 L1158.0,424.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="1449.0" y="1078.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<path data-edge="TEQUIP-EQUIP" d="M1166.0,1009.0 L1166.0,1096.0 L1970.0,1096.0 L1970.0,682.0 L1190.0,682.0 L1190.0,766.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="1976.0" y="885.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<path data-edge="E2E-DIALOG" d="M1434.0,1009.0 L1434.0,1110.0 L1984.0,1110.0 L1984.0,238.0 L1402.0,238.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="1715.0" y="1106.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<path data-edge="E2E2-LIST" d="M1876.0,982.0 L1998.0,982.0 L1998.0,96.0 L1030.0,96.0 L1030.0,209.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="2004.0" y="535.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<g data-node="PAGE"><rect x="636.0" y="211.0" width="252" height="54" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/><text x="762.0" y="233.5" text-anchor="middle" font-size="13" fill="#78350f" font-family="system-ui,sans-serif"><tspan x="762.0" dy="0">frontend/src/app/(private)/</tspan><tspan x="762.0" dy="18">equipment/page.tsx</tspan></text></g>
+<g data-node="LIST"><rect x="916.0" y="211.0" width="228" height="54" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/><text x="1030.0" y="233.5" text-anchor="middle" font-size="13" fill="#78350f" font-family="system-ui,sans-serif"><tspan x="1030.0" dy="0">frontend/src/components/</tspan><tspan x="1030.0" dy="18">equipment/index.tsx</tspan></text></g>
+<g data-node="DIALOG"><rect x="1172.0" y="202.0" width="228" height="72" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="1286.0" y="224.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="1286.0" dy="0">frontend/src/components/</tspan><tspan x="1286.0" dy="18">equipment/</tspan><tspan x="1286.0" dy="18">report-fault-dialog.tsx</tspan></text></g>
+<g data-node="ROUTE"><rect x="880.0" y="379.0" width="276" height="90" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.6"/><text x="1018.0" y="401.5" text-anchor="middle" font-size="13" fill="#3b0764" font-family="system-ui,sans-serif"><tspan x="1018.0" dy="0">POST /api/equipment/</tspan><tspan x="1018.0" dy="18">{equipmentId}/faults frontend/</tspan><tspan x="1018.0" dy="18">src/app/api/equipment/</tspan><tspan x="1018.0" dy="18">[equipmentId]/faults/route.ts</tspan></text></g>
+<g data-node="GUARD"><rect x="208.0" y="583.0" width="188" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="302.0" y="605.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="302.0" dy="0">frontend/src/utils/</tspan><tspan x="302.0" dy="18">require-role.ts</tspan></text></g>
+<g data-node="ENV"><rect x="424.0" y="583.0" width="188" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="518.0" y="605.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="518.0" dy="0">frontend/src/utils/</tspan><tspan x="518.0" dy="18">api-envelope.ts</tspan></text></g>
+<g data-node="CLOCK"><rect x="640.0" y="588.0" width="252" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="766.0" y="614.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="766.0" dy="0">frontend/src/utils/clock.ts</tspan></text></g>
+<g data-node="RULES"><rect x="920.0" y="583.0" width="188" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="1014.0" y="605.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="1014.0" dy="0">frontend/src/utils/</tspan><tspan x="1014.0" dy="18">fault-rules.ts</tspan></text></g>
+<g data-node="SVC"><rect x="1136.0" y="583.0" width="188" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="1230.0" y="605.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="1230.0" dy="0">frontend/src/utils/</tspan><tspan x="1230.0" dy="18">fault-service.ts</tspan></text></g>
+<g data-node="CLIENT"><rect x="1352.0" y="583.0" width="260" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="1482.0" y="605.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="1482.0" dy="0">frontend/src/utils/supabase/</tspan><tspan x="1482.0" dy="18">service.ts</tspan></text></g>
+<g data-node="TYPES"><rect x="1640.0" y="583.0" width="188" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="1734.0" y="605.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="1734.0" dy="0">frontend/src/types/</tspan><tspan x="1734.0" dy="18">ticket-type.ts</tspan></text></g>
+<g data-node="MIG"><rect x="560.0" y="769.0" width="260" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="690.0" y="791.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="690.0" dy="0">us008_report_fault migration</tspan><tspan x="690.0" dy="18">in supabase/migrations/</tspan></text></g>
+<g data-node="TICKETS"><path d="M848.0,775.0 A118.0,7 0 0 1 1084.0,775.0 L1084.0,817.0 A118.0,7 0 0 1 848.0,817.0 Z" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.6"/><path d="M848.0,775.0 A118.0,7 0 0 0 1084.0,775.0" fill="none" stroke="#9333ea" stroke-width="1.6"/><text x="966.0" y="800.5" text-anchor="middle" font-size="13" fill="#581c87" font-family="system-ui,sans-serif"><tspan x="966.0" dy="0">maintenance_tickets table</tspan></text></g>
+<g data-node="EQUIP"><path d="M1112.0,775.0 A78.0,7 0 0 1 1268.0,775.0 L1268.0,817.0 A78.0,7 0 0 1 1112.0,817.0 Z" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.6"/><path d="M1112.0,775.0 A78.0,7 0 0 0 1268.0,775.0" fill="none" stroke="#9333ea" stroke-width="1.6"/><text x="1190.0" y="800.5" text-anchor="middle" font-size="13" fill="#581c87" font-family="system-ui,sans-serif"><tspan x="1190.0" dy="0">equipment table</tspan></text></g>
+<g data-node="LOG"><path d="M1296.0,775.0 A90.0,7 0 0 1 1476.0,775.0 L1476.0,817.0 A90.0,7 0 0 1 1296.0,817.0 Z" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.6"/><path d="M1296.0,775.0 A90.0,7 0 0 0 1476.0,775.0" fill="none" stroke="#9333ea" stroke-width="1.6"/><text x="1386.0" y="800.5" text-anchor="middle" font-size="13" fill="#581c87" font-family="system-ui,sans-serif"><tspan x="1386.0" dy="0">activity_log table</tspan></text></g>
+<g data-node="TRULES"><rect x="160.0" y="955.0" width="196" height="54" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="258.0" y="977.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="258.0" dy="0">frontend/tests/unit/</tspan><tspan x="258.0" dy="18">fault-rules.test.ts</tspan></text></g>
+<g data-node="TDIALOG"><rect x="384.0" y="955.0" width="196" height="54" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="482.0" y="977.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="482.0" dy="0">frontend/tests/unit/</tspan><tspan x="482.0" dy="18">report-fault.test.ts</tspan></text></g>
+<g data-node="TAPI"><rect x="608.0" y="955.0" width="188" height="54" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="702.0" y="977.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="702.0" dy="0">frontend/tests/api/</tspan><tspan x="702.0" dy="18">faults.api.test.ts</tspan></text></g>
+<g data-node="TGUARD"><rect x="824.0" y="955.0" width="212" height="54" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="930.0" y="977.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="930.0" dy="0">frontend/tests/api/</tspan><tspan x="930.0" dy="18">role-guard.api.test.ts</tspan></text></g>
+<g data-node="TEQUIP"><rect x="1064.0" y="955.0" width="204" height="54" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="1166.0" y="977.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="1166.0" dy="0">frontend/tests/api/</tspan><tspan x="1166.0" dy="18">equipment.api.test.ts</tspan></text></g>
+<g data-node="E2E"><rect x="1296.0" y="955.0" width="276" height="54" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="1434.0" y="977.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="1434.0" dy="0">frontend/playwright_tests/e2e/</tspan><tspan x="1434.0" dy="18">LAB-8.spec.ts</tspan></text></g>
+<g data-node="E2E2"><rect x="1600.0" y="955.0" width="276" height="54" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="1738.0" y="977.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="1738.0" dy="0">frontend/playwright_tests/e2e/</tspan><tspan x="1738.0" dy="18">LAB-2.spec.ts</tspan></text></g>
+</svg>
+</figure>
+  <figure class="diagram-card" id="fig-journey"><figcaption>User journey<span>What the user does, ending in the acceptance criteria.</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="User journey diagram" data-diagram="journey" viewBox="0 0 630 992" width="100%" style="max-width:630px;height:auto">
+<title>User journey diagram</title>
+<defs><marker id="arrow-journey" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3B5BDB"/></marker></defs>
+<line data-edge="Start-Press" x1="290.0" y1="85.0" x2="290.0" y2="177.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="Press-Fill" x1="290.0" y1="231.0" x2="290.0" y2="323.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="Fill-Valid" x1="290.0" y1="377.0" x2="290.0" y2="458.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="Valid-Err" x1="262.2" y1="534.0" x2="209.4" y2="606.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<text x="241.8" y="566.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">No</text>
+<path data-edge="Err-Fill" d="M183.0,678.0 L183.0,715.0 L584.0,715.0 L584.0,350.0 L422.0,350.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-journey)"/>
+<line data-edge="Valid-Crit" x1="328.5" y1="534.0" x2="404.5" y2="609.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<text x="372.5" y="567.5" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">Yes</text>
+<line data-edge="Crit-Offline" x1="373.8" y1="675.0" x2="224.0" y2="752.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<text x="304.9" y="709.5" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">Yes</text>
+<line data-edge="Crit-Stays" x1="438.0" y1="675.0" x2="438.0" y2="752.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<text x="444.0" y="709.5" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">No</text>
+<line data-edge="Offline-AC" x1="187.5" y1="824.0" x2="256.5" y2="898.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="Stays-AC" x1="401.5" y1="824.0" x2="326.5" y2="898.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<g data-node="Start"><rect x="152.0" y="31.0" width="276" height="54" rx="22" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="290.0" y="53.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="290.0" dy="0">Researcher opens the equipment</tspan><tspan x="290.0" dy="18">page</tspan></text></g>
+<g data-node="Press"><rect x="176.0" y="177.0" width="228" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="290.0" y="199.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="290.0" dy="0">Press Report fault on an</tspan><tspan x="290.0" dy="18">equipment card</tspan></text></g>
+<g data-node="Fill"><rect x="160.0" y="323.0" width="260" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="290.0" y="345.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="290.0" dy="0">Choose severity and describe</tspan><tspan x="290.0" dy="18">the fault</tspan></text></g>
+<g data-node="Valid"><polygon points="179.0,458.0 401.0,458.0 419.0,496.0 401.0,534.0 179.0,534.0 161.0,496.0" fill="#FFF4E5" stroke="#3B5BDB" stroke-width="1.6"/><text x="290.0" y="491.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="290.0" dy="0">Severity and description</tspan><tspan x="290.0" dy="18">valid?</tspan></text></g>
+<g data-node="Err"><rect x="49.0" y="606.0" width="268" height="72" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/><text x="183.0" y="628.5" text-anchor="middle" font-size="13" fill="#7f1d1d" font-family="system-ui,sans-serif"><tspan x="183.0" dy="0">System shows &#x27;Describe the</tspan><tspan x="183.0" dy="18">fault in at least 10</tspan><tspan x="183.0" dy="18">characters&#x27; next to the field</tspan></text></g>
+<g data-node="Crit"><polygon points="363.0,609.0 513.0,609.0 531.0,642.0 513.0,675.0 363.0,675.0 345.0,642.0" fill="#FFF4E5" stroke="#3B5BDB" stroke-width="1.6"/><text x="438.0" y="646.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="438.0" dy="0">Critical fault?</tspan></text></g>
+<g data-node="Offline"><rect x="20.0" y="752.0" width="268" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="154.0" y="774.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="154.0" dy="0">System creates a Reported</tspan><tspan x="154.0" dy="18">ticket and sets equipment Out</tspan><tspan x="154.0" dy="18">of Service</tspan></text></g>
+<g data-node="Stays"><rect x="316.0" y="752.0" width="244" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="438.0" y="774.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="438.0" dy="0">System creates a Reported</tspan><tspan x="438.0" dy="18">ticket and equipment stays</tspan><tspan x="438.0" dy="18">Available</tspan></text></g>
+<g data-node="AC"><rect x="156.0" y="898.0" width="268" height="72" rx="22" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="290.0" y="920.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="290.0" dy="0">AC verified: ticket and field</tspan><tspan x="290.0" dy="18">message, AC-039, AC-040,</tspan><tspan x="290.0" dy="18">AC-041</tspan></text></g>
+</svg>
+</figure>
+</section>
+
+<section id="tradeoffs">
+  <h2>Trade-offs</h2>
+  <p class="lead">Option A follows the pattern cancel_booking already uses. Option B hides the writes.</p>
+  <div class="table-scroll"><table>
+<tr><th>Option</th><th>Gains</th><th>Costs</th></tr>
+<tr class="chosen"><td>Option A: one database function <code>report_fault</code>, called by the route</td><td>Ticket, status change and log in one transaction; same pattern as booking and cancel; US-010 can add flagging and refunds in the same transaction.</td><td>Some logic lives in SQL and is proven by the API tests, not by unit tests.</td></tr>
+<tr><td>Option B: the route inserts the ticket and database triggers do the side effects</td><td>Atomic, with less application code.</td><td>Side effects are hidden from the caller; actor role and request id must be stored on the ticket row, outside the data model; seed inserts would fire the trigger; no precedent in this repo.</td></tr>
+</table></div>
+</section>
+
+<section id="evidence">
+  <h2>Evidence</h2>
+  <p class="lead">What the plan relies on. Nothing is built or tested yet.</p>
+  <div class="table-scroll"><table>
+<tr><th>Claim</th><th>Status</th><th>Source</th></tr>
+<tr data-status="confirmed"><td>A Minor report returns 201, creates a Reported ticket and leaves the equipment Available (AC-039).</td><td><span class="pill confirmed">confirmed</span></td><td>Ticket LAB-8, AC-039 / TC-039</td></tr>
+<tr data-status="confirmed"><td>A Critical report creates the ticket and sets the equipment Out of Service in one transaction (AC-040).</td><td><span class="pill confirmed">confirmed</span></td><td>Ticket LAB-8, AC-040 / TC-040</td></tr>
+<tr data-status="confirmed"><td>A 4-character description with severity 'Urgent' returns 400 VALIDATION_ERROR with both fields, and the form shows 'Describe the fault in at least 10 characters' (AC-041).</td><td><span class="pill confirmed">confirmed</span></td><td>Ticket LAB-8, AC-041 / TC-041</td></tr>
+<tr data-status="confirmed"><td>The fault policy sentence on the form is the spec wording.</td><td><span class="pill confirmed">confirmed</span></td><td>LABBENCH_PACKAGE/policies.md, Fault policy</td></tr>
+<tr data-status="confirmed"><td>The faults route today is a role guard that returns 501 for Researcher, Lab Manager and Lab Technician.</td><td><span class="pill confirmed">confirmed</span></td><td>origin/main: frontend/src/app/api/equipment/[equipmentId]/faults/route.ts; role-guard.api.test.ts</td></tr>
+<tr data-status="confirmed"><td>create_booking selects the equipment status with no row lock.</td><td><span class="pill confirmed">confirmed</span></td><td>origin/main: supabase/migrations/20261221102029_us005_booking_ledger.sql</td></tr>
+<tr data-status="confirmed"><td>The existing equipment tests compare the whole list: eight seed ids in the API test, a count of 8 in the browser test.</td><td><span class="pill confirmed">confirmed</span></td><td>origin/main: equipment.api.test.ts; LAB-2.spec.ts</td></tr>
+<tr data-status="proposed"><td>One database function gives ticket, status change and activity_log in one transaction.</td><td><span class="pill proposed">proposed</span></td><td>plan.md step 2; nothing is built or run yet</td></tr>
+<tr data-status="assumption"><td>Auditor gets 403 FORBIDDEN_ROLE; the other three roles may report.</td><td><span class="pill assumption">assumption</span></td><td>plan.md, from FR-008 and BR-013</td></tr>
+<tr data-status="assumption"><td>An unknown equipment id gives 404 NOT_FOUND.</td><td><span class="pill assumption">assumption</span></td><td>plan.md</td></tr>
+<tr data-status="assumption"><td>Every valid report creates a new ticket, also on equipment already Out of Service; status and version then stay as they are.</td><td><span class="pill assumption">assumption</span></td><td>Your answer 4a; the no-event rule is the plan's assumption</td></tr>
+<tr data-status="assumption"><td>The description is trimmed, stored trimmed, and counted as 10 to 500 characters.</td><td><span class="pill assumption">assumption</span></td><td>Your answer 5a; storing the trimmed text is the plan's assumption</td></tr>
+<tr data-status="proposed"><td>Tests run AC-039 and AC-040 on their own equipment (E-US008-nn) in the same starting state, not on E-401 or E-202.</td><td><span class="pill proposed">proposed</span></td><td>plan.md; CLAUDE.md, seed rows are read-only</td></tr>
+</table></div>
+  <p class="lead">Statuses: confirmed, tested, proposed, inference, assumption, unknown.</p>
+</section>
+
+<section id="risks">
+  <h2>Risks</h2>
+  <ul class="risks"><li><span class="sev">P1</span>The form promises a refund that does not happen until US-010. A researcher with a future booking on a Critical-faulted instrument gets no flag or refund. Listed in the PR body and the docs.</li>
+<li><span class="sev">P2</span>Booking race: a booking made at the same instant as a Critical report could be saved on Out of Service equipment. Left for US-010.</li>
+<li><span class="sev">P2</span>Test equipment is visible in the shared equipment list while tests run, on the online database. Tests delete their rows afterwards; the two list tests ignore <code>-US</code> rows.</li>
+<li><span class="sev">P2</span>The mockup layout is unchecked at 375, 768 and 1280 pixels.</li>
+<li><span class="sev">P3</span>The API and browser tests fail until the migration is applied. It is dry-run, read and applied first.</li>
+<li><span class="sev">P3</span>Seed tickets T-1 to T-3 are skipped when their reporter is not seeded.</li></ul>
+</section>
+
+<section id="next">
+  <h2>What happens next</h2>
+  <p>After approval: branch from an up-to-date main, task list, implementation, tests, checks, review, audits, then the pull request, which needs your approval again.</p>
+</section>
+
+<footer>Plan decision brief · generated by agent-sdlc from docs/LAB-8/plan.md</footer>
+</div>
+</body>
+</html>

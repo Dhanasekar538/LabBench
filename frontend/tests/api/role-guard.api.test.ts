@@ -104,7 +104,8 @@ describe("role matrix (BR-013)", () => {
         : isTechPostBookings
           ? "[TC-004][AC-004]"
           : "[TC-003][AC-003]";
-      const implemented = route.path === "/api/bookings";
+      // LAB-8: the faults route is implemented, so an empty body is a 400 there too.
+      const implemented = route.path === "/api/bookings" || route.path.endsWith("/faults");
       const expectation = allowed
         ? implemented
           ? "400 VALIDATION_ERROR"
