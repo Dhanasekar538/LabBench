@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-10 mockup: My bookings, equipment out of service</title>
+<style>
+:root{--background:#f5f7fa;--foreground:#1a2433;--card:#fff;--primary:#1d4ed8;--danger:#b42318;--muted:#4b5563}
+*{box-sizing:border-box}
+body{margin:0;background:var(--background);color:var(--foreground);line-height:1.5;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.mock-bar{padding:12px 24px;background:#fff7e6;border-bottom:1px solid #c3ccd8;font-size:14px}
+.mock-bar p{margin:0 0 8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{font:inherit;padding:4px 12px;border:1px solid #1a2433;border-radius:999px;background:#fff;color:#1a2433;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:#1a2433;color:#fff}
+.app-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:16px 24px;background:#10203a;color:#fff}
+.app-header nav{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.app-header a{color:#fff;text-decoration:underline}
+.pill{padding:2px 10px;border:1px solid #fff;border-radius:999px;font-size:.85rem}
+.app-main{padding:24px}
+h1{margin-top:0}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:8px 10px;border-bottom:2px solid #c3ccd8}
+td{padding:8px 10px;border-bottom:1px solid #c3ccd8}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid currentColor;font-size:.75rem;font-weight:600}
+.btn{padding:8px 16px;font:inherit;font-weight:600;border:1px solid var(--primary);border-radius:8px;background:var(--card);color:var(--primary);cursor:pointer}
+.btn.danger{border-color:var(--danger);color:var(--danger)}
+.rebook{color:var(--primary);font-weight:600;text-decoration:underline;display:inline-block;padding:4px 0}
+.muted{color:var(--muted);font-size:14px}
+.empty{padding:24px;text-align:center}
+.empty a{color:var(--primary);font-weight:600}
+.notes{margin:24px;padding:16px;background:var(--card);border:1px solid #c3ccd8;border-radius:8px;font-size:14px}
+.notes h2{margin-top:0;font-size:1rem}
+[hidden]{display:none!important}
+@media (max-width:767px){
+  .app-header,.app-main,.mock-bar{padding:16px}
+  .notes{margin:16px}
+  table.resp,table.resp tbody,table.resp tr,table.resp td{display:block;width:100%}
+  table.resp thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  table.resp tr{border:1px solid #c3ccd8;border-radius:8px;margin-bottom:12px;padding:4px 0}
+  table.resp td{display:flex;justify-content:space-between;gap:12px;border-bottom:0!important;text-align:right}
+  table.resp td::before{content:attr(data-label);font-weight:600;text-align:left}
+}
+</style>
+</head>
+<body>
+<div class="mock-bar">
+  <p><strong>Mockup for LAB-10 (US-010).</strong> Synthetic data. Pick a state. Links and buttons do not act.</p>
+  <div class="tabs" role="group" aria-label="Mockup state">
+    <button type="button" data-state="flagged" aria-pressed="true">After Critical fault (default)</button>
+    <button type="button" data-state="resolved" aria-pressed="false">After ticket resolved</button>
+    <button type="button" data-state="loading" aria-pressed="false">Loading</button>
+    <button type="button" data-state="empty" aria-pressed="false">Empty</button>
+    <button type="button" data-state="error" aria-pressed="false">Error</button>
+  </div>
+</div>
+
+<header class="app-header">
+  <span style="font-weight:700">LabBench</span>
+  <nav aria-label="App">
+    <a href="#">My bookings</a>
+    <a href="#">Credits</a>
+    <span><span class="sr-only">Signed in as </span>U-03</span>
+    <span class="pill"><span class="sr-only">Role: </span>Researcher</span>
+  </nav>
+</header>
+
+<main class="app-main">
+  <section aria-label="My bookings">
+    <h1>My bookings</h1>
+    <p id="resolved-note" class="muted" hidden>Mockup note (not part of the screen): the ticket on E-202 is resolved. The two flagged bookings are unchanged.</p>
+
+    <div data-view="table">
+      <table class="resp">
+        <caption class="sr-only">My bookings, times in UTC</caption>
+        <thead><tr><th scope="col">Equipment</th><th scope="col">Start (UTC)</th><th scope="col">End (UTC)</th><th scope="col">Credits</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+        <tbody>
+          <tr>
+            <td data-label="Equipment">Mass Spectrometer (E-202)</td>
+            <td data-label="Start (UTC)">2026-03-02 07:30 UTC</td>
+            <td data-label="End (UTC)">2026-03-02 08:30 UTC</td>
+            <td data-label="Credits">20</td>
+            <td data-label="Status"><span class="badge">Status: Confirmed</span></td>
+            <td data-label="Actions"><span class="muted">Booking has started or ended, cannot cancel</span></td>
+          </tr>
+          <tr>
+            <td data-label="Equipment">Mass Spectrometer (E-202)</td>
+            <td data-label="Start (UTC)">2026-03-05 09:00 UTC</td>
+            <td data-label="End (UTC)">2026-03-05 10:00 UTC</td>
+            <td data-label="Credits">30</td>
+            <td data-label="Status"><span class="badge">Needs reschedule - equipment out of service</span></td>
+            <td data-label="Actions"><a class="rebook" href="#/equipment/E-202/availability" aria-label="Rebook booking BK-1007">Rebook</a></td>
+          </tr>
+          <tr>
+            <td data-label="Equipment">Mass Spectrometer (E-202)</td>
+            <td data-label="Start (UTC)">2026-03-06 13:00 UTC</td>
+            <td data-label="End (UTC)">2026-03-06 14:00 UTC</td>
+            <td data-label="Credits">30</td>
+            <td data-label="Status"><span class="badge">Needs reschedule - equipment out of service</span></td>
+            <td data-label="Actions"><a class="rebook" href="#/equipment/E-202/availability" aria-label="Rebook booking BK-1008">Rebook</a></td>
+          </tr>
+          <tr>
+            <td data-label="Equipment">HPLC System (E-201)</td>
+            <td data-label="Start (UTC)">2026-03-09 10:00 UTC</td>
+            <td data-label="End (UTC)">2026-03-09 11:00 UTC</td>
+            <td data-label="Credits">8</td>
+            <td data-label="Status"><span class="badge">Status: Confirmed</span></td>
+            <td data-label="Actions"><button type="button" class="btn danger" aria-label="Cancel booking (illustrative row)">Cancel</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p data-view="loading" role="status" aria-live="polite" hidden>Loading your bookings</p>
+
+    <p data-view="empty" role="status" class="empty" hidden>You have no bookings yet. Book equipment from the <a href="#/equipment">availability grid</a>.</p>
+
+    <div data-view="error" role="alert" class="empty" hidden>
+      <p>Your bookings could not be loaded.</p>
+      <button type="button" class="btn">Retry</button>
+    </div>
+  </section>
+</main>
+
+<aside class="notes" aria-label="Design notes">
+  <h2>Design notes (not part of the screen)</h2>
+  <ul>
+    <li>New in this story: the status text "Needs reschedule - equipment out of service" and the "Rebook" link. Everything else is the current My bookings screen.</li>
+    <li>The flagged status shows that exact text, without the "Status: " prefix that other rows have.</li>
+    <li>"Rebook" goes to <code>/equipment/{equipmentId}/availability</code>. Its accessible name includes the booking id. Flagged rows have no Cancel button.</li>
+    <li>The running booking stays Confirmed (AC-047). The status is conveyed by text, not colour (NFR-011).</li>
+    <li>The HPLC row is an illustrative unaffected booking. No bound HTML file is named in the plan, so there are no HTML deviations to list.</li>
+  </ul>
+</aside>
+
+<script>
+var buttons=document.querySelectorAll('[data-state]');
+buttons.forEach(function(b){b.addEventListener('click',function(){
+  var s=b.getAttribute('data-state');
+  var view=(s==='flagged'||s==='resolved')?'table':s;
+  buttons.forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});
+  document.querySelectorAll('[data-view]').forEach(function(v){v.hidden=v.getAttribute('data-view')!==view;});
+  document.getElementById('resolved-note').hidden=s!=='resolved';
+});});
+</script>
+</body>
+</html>

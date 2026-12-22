@@ -1,0 +1,12 @@
+{
+  "verdict": "APPROVED",
+  "findings": [],
+  "blocking_open": 0,
+  "p0": 0,
+  "p1": 0,
+  "p2": 0,
+  "p3": 0,
+  "code_hash": "aa4ecc0a9c67b4bfc0a5942a31c341f09388757c557d1030340136273ccabe92",
+  "dropped_without_evidence": 0,
+  "dropped_findings": []
+}

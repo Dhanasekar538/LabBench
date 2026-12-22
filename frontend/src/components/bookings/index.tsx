@@ -51,6 +51,13 @@ const styles: Record<string, CSSProperties> = {
     color: "var(--foreground)",
   },
   muted: { color: "var(--muted)", fontSize: 14 },
+  rebook: {
+    display: "inline-block",
+    padding: "4px 0",
+    color: "var(--primary)",
+    fontWeight: 600,
+    textDecoration: "underline",
+  },
   actions: { display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 12 },
 };
 
@@ -70,7 +77,6 @@ function utcStamp(iso: string): string {
 
 function notCancellableReason(b: Booking): string {
   if (b.status === "Cancelled") return "Already cancelled";
-  if (b.status === "Needs Reschedule") return "Needs Reschedule, cannot be cancelled here";
   return "Booking has started or ended, cannot cancel";
 }
 
@@ -314,10 +320,22 @@ export function MyBookings() {
                     {b.credits}
                   </td>
                   <td style={styles.td} data-label="Status">
-                    <Badge>Status: {b.status}</Badge>
+                    <Badge>
+                      {b.status === "Needs Reschedule"
+                        ? "Needs reschedule - equipment out of service"
+                        : `Status: ${b.status}`}
+                    </Badge>
                   </td>
                   <td style={styles.td} data-label="Actions">
-                    {b.cancellable ? (
+                    {b.status === "Needs Reschedule" ? (
+                      <Link
+                        href={`${AUTHENTICATED_PATH.EQUIPMENT}/${encodeURIComponent(b.equipmentId)}/availability`}
+                        aria-label={`Rebook booking ${b.bookingId}`}
+                        style={styles.rebook}
+                      >
+                        Rebook
+                      </Link>
+                    ) : b.cancellable ? (
                       <button
                         type="button"
                         aria-label={`Cancel booking ${b.bookingId}`}

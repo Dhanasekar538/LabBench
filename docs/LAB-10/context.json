@@ -1,0 +1,30 @@
+{
+ "TICKET_KEY": "LAB-10",
+ "TICKET_URL": "https://bitcot-team-fxa09g1l.atlassian.net/browse/LAB-10",
+ "CLOUD_ID": "69ff8680-5937-4551-951b-d75133d6616d",
+ "STORY_ID": "US-010",
+ "STORY_TITLE": "Be protected when equipment goes out of service",
+ "STORY_PERSONA": "As a researcher I want my future bookings on broken equipment flagged and refunded automatically so that I can rebook elsewhere.",
+ "STORY_PRIORITY": "High",
+ "ISSUE_TYPE": "Story",
+ "TICKET_STATUS": "To Do",
+ "LABELS": ["cross-cutting", "ledger"],
+ "ASSIGNEE_ACCOUNT_ID": null,
+ "LINKED_REQUIREMENTS": ["FR-010", "FR-012"],
+ "ACCEPTANCE_CRITERIA": [
+  {"id": "AC-046", "text": "[API] Given E-202 has future Confirmed bookings BK-1007 and BK-1008 costing 30 each, when a Critical fault is reported on E-202, then both become Needs Reschedule, a Refund of +30 per booking is written to G-CHEM and one activity event per booking exists; repeating the call does not refund twice.", "requirement": "FR-010"},
+  {"id": "AC-047", "text": "[API] Given BK-1009 on E-202 is running now, when the same Critical fault is reported, then BK-1009 stays Confirmed and is not refunded.", "requirement": "FR-010"},
+  {"id": "AC-048", "text": "[E2E] Given U-03 opens My bookings after the fault, when the page loads, and later the ticket is resolved, then the two flagged bookings show 'Needs reschedule - equipment out of service' with a 'Rebook' link to the equipment page; resolving the ticket does not turn them back into Confirmed.", "requirement": "FR-010"}
+ ],
+ "TEST_CASES": [
+  {"id": "TC-046", "text": "Bookings flagged and refunded: E-202 has future Confirmed bookings BK-1007 and BK-1008 costing 30 each; a Critical fault is reported on E-202; both become Needs Reschedule, a Refund of +30 per booking is written to G-CHEM and one activity event per booking exists; repeating the call does not refund twice."},
+  {"id": "TC-047", "text": "In-progress bookings untouched: BK-1009 on E-202 is running now; the same Critical fault is reported; BK-1009 stays Confirmed and is not refunded."},
+  {"id": "TC-048", "text": "Rebook banner and no resurrection: U-03 opens My bookings after the fault; the page loads, and later the ticket is resolved; the two flagged bookings show 'Needs reschedule - equipment out of service' with a 'Rebook' link to the equipment page; resolving the ticket does not turn them back into Confirmed."}
+ ],
+ "CODE_ARTIFACTS": [],
+ "REMOTE_LINKS": [],
+ "API_SPECS": [],
+ "CROSS_PROJECT_LINKS": [],
+ "DEPENDENCIES": ["US-006", "US-008", "US-009"],
+ "CURRENT_USER_ACCOUNT_ID": "712020:cb9b8025-9000-4856-a689-64291a3ae97a"
+}
