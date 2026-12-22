@@ -1,0 +1,23 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    {
+      "id": "8d5c6035",
+      "severity": "P3",
+      "file": "frontend/src/components/bookings/index.tsx",
+      "line": 186,
+      "claim": "If My bookings is already open when a Critical fault flags a booking, the stale row still shows Cancel. Confirming it gets 409 ALREADY_CANCELLED, because cancel_booking refuses NeedsReschedule. The page handles that in the generic branch: it says 'Try again' and does not reload the list. Retrying keeps failing, and the researcher does not see the Needs reschedule text or the Rebook link until they reload the page. The saved data stays correct, with one refund only. The generic branch is older code, but this PR is what makes a booking change to NeedsReschedule while the list is open.",
+      "evidence": "setCancelError(\"The booking could not be cancelled. Try again.\");",
+      "fix": "In confirmCancel, handle status 409 like the existing 412 branch: set a message that the booking has changed and the list was reloaded, close the dialog and call setAttempt((n) => n + 1). This does not add cancelling of Needs Reschedule bookings, which stays out of scope.",
+      "_from": "pr-review"
+    }
+  ],
+  "blocking_open": 0,
+  "p0": 0,
+  "p1": 0,
+  "p2": 0,
+  "p3": 1,
+  "code_hash": "aa4ecc0a9c67b4bfc0a5942a31c341f09388757c557d1030340136273ccabe92",
+  "dropped_without_evidence": 0,
+  "dropped_findings": []
+}

@@ -1,0 +1,1 @@
+no checks reported on the 'feature/LAB-10-be-protected-when-equipment-goes' branch

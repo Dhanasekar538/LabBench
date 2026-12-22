@@ -1,0 +1,7 @@
+[
+  {
+    "path": "frontend/src/components/bookings/index.tsx",
+    "line": 330,
+    "body": "**P3 (non-blocking), in `confirmCancel` around line 186 (not part of this diff).** If My bookings is already open when a Critical fault flags a booking, the stale row still shows Cancel. Confirming it gets 409 ALREADY_CANCELLED, which falls into the generic branch: it says \"Try again\" and does not reload the list, so this new status and Rebook link stay hidden until the page is reloaded. Saved data stays correct.\n\nSuggested fix: handle 409 like the 412 branch (explain that the booking changed, close the dialog, reload the list)."
+  }
+]
