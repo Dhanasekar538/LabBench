@@ -3,6 +3,7 @@ import { createServerClient } from "@/utils/supabase/server";
 import { AUTHENTICATED_PATH } from "@/utils/routes";
 
 const TICKET_BOARD_ROLES = ["Lab Technician", "Lab Manager", "Auditor"];
+const OVERSIGHT_ROLES = ["Lab Manager", "Auditor"];
 
 export default async function Header() {
   const supabase = await createServerClient();
@@ -60,6 +61,22 @@ export default async function Header() {
             style={{ color: "#fff", textDecoration: "underline" }}
           >
             Tickets
+          </Link>
+        ) : null}
+        {OVERSIGHT_ROLES.includes(role) ? (
+          <Link
+            href={AUTHENTICATED_PATH.REPORTS}
+            style={{ color: "#fff", textDecoration: "underline" }}
+          >
+            Reports
+          </Link>
+        ) : null}
+        {OVERSIGHT_ROLES.includes(role) ? (
+          <Link
+            href={AUTHENTICATED_PATH.ACTIVITY}
+            style={{ color: "#fff", textDecoration: "underline" }}
+          >
+            Activity
           </Link>
         ) : null}
         <span className="sr-only">Signed in as </span>

@@ -1,28 +1,13 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { createServerClient } from "@supabase/ssr";
+import { signIn } from "./helpers/session";
 
 const BASE = process.env.API_BASE_URL ?? "http://localhost:3101";
-const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 const PASSWORD = process.env.SEED_USER_PASSWORD!;
 
 // Seed e-mail from LABBENCH_PACKAGE/seed/profiles.csv (synthetic).
 const RESEARCHER_EMAIL = "rina.shah@labbench.test";
 
 let cookie = "";
-
-async function signIn(email: string): Promise<string> {
-  const jar = new Map<string, string>();
-  const supabase = createServerClient(URL_, KEY, {
-    cookies: {
-      getAll: () => [...jar].map(([name, value]) => ({ name, value })),
-      setAll: (list) => list.forEach(({ name, value }) => jar.set(name, value)),
-    },
-  });
-  const { error } = await supabase.auth.signInWithPassword({ email, password: PASSWORD });
-  if (error) throw new Error(`sign-in failed for ${email}: ${error.message}`);
-  return [...jar].map(([n, v]) => `${n}=${v}`).join("; ");
-}
 
 type Item = { equipmentId: string; name: string; category: string; status: string };
 

@@ -1,9 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { createServerClient } from "@supabase/ssr";
+import { session } from "./helpers/session";
 
 const BASE = process.env.API_BASE_URL ?? "http://localhost:3101";
-const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 const PASSWORD = process.env.SEED_USER_PASSWORD!;
 
 // Seed e-mails from LABBENCH_PACKAGE/seed/profiles.csv
@@ -19,16 +17,7 @@ type Session = { cookie: string; count: () => Promise<number> };
 const sessions = {} as Record<Role, Session>;
 
 async function signIn(email: string): Promise<Session> {
-  const jar = new Map<string, string>();
-  const supabase = createServerClient(URL_, KEY, {
-    cookies: {
-      getAll: () => [...jar].map(([name, value]) => ({ name, value })),
-      setAll: (list) => list.forEach(({ name, value }) => jar.set(name, value)),
-    },
-  });
-  const { error } = await supabase.auth.signInWithPassword({ email, password: PASSWORD });
-  if (error) throw new Error(`sign-in failed for ${email}: ${error.message}`);
-  const cookie = [...jar].map(([n, v]) => `${n}=${v}`).join("; ");
+  const { supabase, cookie } = await session(email);
   // Only table that exists in this story is profiles; count rows visible to this session.
   const count = async () => {
     const r = await supabase

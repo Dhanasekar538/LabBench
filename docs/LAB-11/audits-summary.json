@@ -1,0 +1,175 @@
+{
+  "audits": {
+    "security": {
+      "verdict": "CLEAR",
+      "findings": [
+        {
+          "id": "39c97658",
+          "severity": "P3",
+          "file": "frontend/tests/api/helpers/session.ts",
+          "line": 76,
+          "claim": "The API test helper saves live Supabase session cookies (access and refresh tokens) for synthetic users, including the Lab Manager and Auditor, in plaintext at a fixed path in the OS temp folder, and nothing removes them after the run. They are for the online Supabase project. The 0o600/0o700 modes do not restrict access on Windows, which is the platform used here, and mkdirSync does not tighten the mode of a directory that already exists. Test code only: the accounts and data are synthetic, the files are outside the repo, and the tokens are not logged.",
+          "evidence": "writeFileSync(tmp, JSON.stringify([...jar]), { mode: 0o600 });",
+          "fix": "Delete the cache folder in a vitest globalSetup teardown, or cache only the access token so that a leaked file expires quickly. If reuse across runs is needed for the Auth rate limit, keep the cache in a user-private folder and document how to clear it.",
+          "_from": "audit-security"
+        }
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 1,
+      "code_hash": "b0e24efb1828a7f8447574f8159d1e53920b52e2a09026fc5adabc399fbe71a6",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    },
+    "a11y": {
+      "verdict": "CLEAR",
+      "findings": [
+        {
+          "id": "24c025f2",
+          "severity": "P2",
+          "file": "frontend/src/components/hoc/header.tsx",
+          "line": 76,
+          "claim": "WCAG 1.4.10 Reflow: this change adds two more links (Reports, Activity) to the right-hand header row, which is a flex container without flexWrap (line 41: display flex, gap 16, alignItems center). For a Lab Manager or Auditor the row holds five links, the display name and the role badge. By estimate from the code, that is wider than the 288px available at a 320px viewport, so every private page would scroll horizontally. The approved mockup wraps this row (.app-header .right has flex-wrap: wrap).",
+          "evidence": "            href={AUTHENTICATED_PATH.ACTIVITY}",
+          "fix": "Add flexWrap: \"wrap\" to the inner div style at header.tsx line 41, as in the mockup, and check at 320px width signed in as Lab Manager.",
+          "_from": "audit-a11y"
+        },
+        {
+          "id": "568593a6",
+          "severity": "P2",
+          "file": "frontend/src/components/reports/index.tsx",
+          "line": 319,
+          "claim": "WCAG 4.1.3 Status messages: when a report finishes loading with at least one booking, the 'Loading report...' status is removed and the results are inserted with no live region. A screen-reader user hears that loading started but not that the report is ready. Only the empty, all-zero and error outcomes have a role.",
+          "evidence": "{current?.kind === \"ok\" && <Results run={current.run} rows={current.data.rows} />}",
+          "fix": "Keep one role=\"status\" element mounted and set its text for loading and success, for example 'Report loaded, N instruments'. Avoid announcing the all-zero and empty messages twice.",
+          "_from": "audit-a11y"
+        },
+        {
+          "id": "49cd714a",
+          "severity": "P2",
+          "file": "frontend/src/components/reports/index.tsx",
+          "line": 287,
+          "claim": "Errors tied to fields (WCAG 3.3.1 / 1.3.1): the date-range error is announced as an alert and names From and To, but neither input gets aria-invalid or an aria-describedby pointing to it. A user who moves back to the date fields is not told that they are in error.",
+          "evidence": "<div id=\"r-invalid\" role=\"alert\" style={styles.card}>",
+          "fix": "On both date inputs set aria-invalid={invalid || undefined} and aria-describedby={invalid ? \"r-invalid-msg\" : undefined}, and put id=\"r-invalid-msg\" on the error paragraph.",
+          "_from": "audit-a11y"
+        },
+        {
+          "id": "ffbd56db",
+          "severity": "P3",
+          "file": "frontend/src/components/reports/index.tsx",
+          "line": 278,
+          "claim": "WCAG 3.3.2 (best-practice gap): the 92-day maximum is only stated after a failed submission. The hint before submission does not mention it.",
+          "evidence": "{!run && <p id=\"r-hint\">Choose a date range and press &apos;Run report&apos;.</p>}",
+          "fix": "State the limit near the date fields, for example 'Up to 92 days', and link it with aria-describedby. Keep the existing hint text if a test asserts it exactly.",
+          "_from": "audit-a11y"
+        },
+        {
+          "id": "4d9292a5",
+          "severity": "P3",
+          "file": "frontend/src/components/activity/index.tsx",
+          "line": 201,
+          "claim": "WCAG 2.4.3 Focus order (polish): 'Load more' is disabled while loading and removed after the last page, so a keyboard user who activated it can lose focus. The Retry buttons on both screens are also removed when pressed.",
+          "evidence": "{nextCursor !== null && (",
+          "fix": "Use aria-disabled with the existing busyRef guard instead of disabled. When the last page loads, move focus to the 'N events shown' status or the table region (with tabIndex={-1} where needed). Do the same for Retry.",
+          "_from": "audit-a11y"
+        },
+        {
+          "id": "74d4d746",
+          "severity": "P3",
+          "file": "frontend/src/components/reports/index.tsx",
+          "line": 136,
+          "claim": "WCAG 1.3.1 (best practice): the table has column headers but no row header, so moving across the numeric cells does not announce which instrument the row belongs to.",
+          "evidence": "<td style={styles.td}>{row.key}</td>",
+          "fix": "Render the identifying cell (equipment id or name) as <th scope=\"row\"> with the td styling. Check tests that count or index td cells.",
+          "_from": "audit-a11y"
+        },
+        {
+          "id": "5df347e6",
+          "severity": "P3",
+          "file": "frontend/src/components/hoc/header.tsx",
+          "line": 68,
+          "claim": "WCAG 1.3.1 / 4.1.2 (best practice): the new page links are added to a plain div, not a nav landmark, and the current page is not exposed with aria-current. The mockup sets aria-current=\"page\". The missing nav predates this change, which extends the pattern.",
+          "evidence": "            href={AUTHENTICATED_PATH.REPORTS}",
+          "fix": "Wrap the header links in <nav aria-label=\"Main\"> and set aria-current=\"page\" on the active link, using a small client component with usePathname.",
+          "_from": "audit-a11y"
+        }
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 3,
+      "p3": 4,
+      "code_hash": "b0e24efb1828a7f8447574f8159d1e53920b52e2a09026fc5adabc399fbe71a6",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    },
+    "design": {
+      "verdict": "CLEAR",
+      "findings": [
+        {
+          "id": "6e703318",
+          "severity": "P2",
+          "file": "frontend/src/components/hoc/header.tsx",
+          "line": 41,
+          "claim": "The header's link group does not wrap. This change adds Reports and Activity, so a Lab Manager or Auditor now has five links, a name and a role pill in one non-wrapping row. That row is about 592px wide in the 1280px evidence screenshot (08-ac-053). At 375px only 343px is available after padding, so the group should overflow and make every signed-in page scroll sideways, even after flex items shrink to their longest word. The approved mockup sets flex-wrap: wrap on this group (.app-header .right). The missing wrap predates this ticket, but the two new links make it matter. Overflow is worked out from the code and the 1280px screenshot, not measured at 375px.",
+          "evidence": "<div style={{ display: \"flex\", gap: 16, alignItems: \"center\" }}>",
+          "fix": "Add flexWrap: \"wrap\" to this div, as in the mockup, then check the header at 375px as Lab Manager.",
+          "_from": "audit-design"
+        },
+        {
+          "id": "5df347e6",
+          "severity": "P3",
+          "file": "frontend/src/components/hoc/header.tsx",
+          "line": 68,
+          "claim": "The new Reports and Activity links have no current-page state. The approved mockup sets aria-current=\"page\" on the active link and shows it bold (.app-header a[aria-current=\"page\"]). The existing links lack it too.",
+          "evidence": "href={AUTHENTICATED_PATH.REPORTS}",
+          "fix": "Move the links into a small client component that uses usePathname() to set aria-current=\"page\" and fontWeight 700 on the active link. Apply it to all header links so they stay consistent.",
+          "_from": "audit-design"
+        },
+        {
+          "id": "50af64d7",
+          "severity": "P3",
+          "file": "frontend/src/components/reports/index.tsx",
+          "line": 17,
+          "claim": "The report controls do not follow the mockup's layout below 768px. The mockup stacks them in a column with full-width inputs and a full-width button. The implementation only wraps, so at 375px the date inputs stay near their 200px minimum width and the button keeps its content width. It remains usable.",
+          "evidence": "minWidth: 200,",
+          "fix": "Move the controls styles to a class in globals.css and add the mockup's max-width: 767px rules (flex-direction: column; align-items: stretch; input width: 100%).",
+          "_from": "audit-design"
+        },
+        {
+          "id": "a92318dd",
+          "severity": "P3",
+          "file": "frontend/src/components/reports/index.tsx",
+          "line": 46,
+          "claim": "Candidate for a token, not a violation: globals.css has no border token. The two new components hard-code #c3ccd8 six times (reports lines 46, 58, 59; activity lines 18, 31, 32) and #6b7688 twice (reports lines 29, 68). #c3ccd8 is also repeated in the login, booking, bookings, credits, equipment, report-fault-dialog and tickets components. The values match the approved mockup.",
+          "evidence": "border: \"1px solid #c3ccd8\",",
+          "fix": "Add --border: #c3ccd8 and --border-strong: #6b7688 to globals.css and use them in the new components. Move the older components over in a separate clean-up.",
+          "_from": "audit-design"
+        }
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 1,
+      "p3": 3,
+      "code_hash": "b0e24efb1828a7f8447574f8159d1e53920b52e2a09026fc5adabc399fbe71a6",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    },
+    "hipaa": {
+      "verdict": "CLEAR",
+      "findings": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "code_hash": "b0e24efb1828a7f8447574f8159d1e53920b52e2a09026fc5adabc399fbe71a6",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    }
+  }
+}

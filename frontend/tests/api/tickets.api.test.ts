@@ -1,10 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createServerClient } from "@supabase/ssr";
 import { serviceClient } from "./helpers/fixtures";
+import { session } from "./helpers/session";
 
 const BASE = process.env.API_BASE_URL ?? "http://localhost:3101";
-const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 const PASSWORD = process.env.SEED_USER_PASSWORD!;
 
 // Fixed clock. Later steps are offsets of it, so each saved time is distinguishable.
@@ -29,19 +27,6 @@ const tk = (n: number) => `T-US009-${pad(n)}`;
 const OWN_EQUIPMENT = Array.from({ length: 29 }, (_, i) => eq(i + 1));
 // T-US009-49 is never created: it is the unknown id of the 404 case.
 const OWN_TICKETS = Array.from({ length: 49 }, (_, i) => tk(i + 1));
-
-async function client(email: string) {
-  const jar = new Map<string, string>();
-  const supabase = createServerClient(URL_, ANON, {
-    cookies: {
-      getAll: () => [...jar].map(([name, value]) => ({ name, value })),
-      setAll: (list) => list.forEach(({ name, value }) => jar.set(name, value)),
-    },
-  });
-  const { error } = await supabase.auth.signInWithPassword({ email, password: PASSWORD });
-  if (error) throw new Error(`sign-in failed for ${email}: ${error.message}`);
-  return { supabase, cookie: [...jar].map(([n, v]) => `${n}=${v}`).join("; ") };
-}
 
 async function removeOwnRows() {
   // ticket_events rows go with their ticket (on delete cascade).
@@ -182,10 +167,10 @@ async function expectUntouched(ticketId: string, status: Status) {
 
 beforeAll(async () => {
   expect(PASSWORD, "SEED_USER_PASSWORD must be set").toBeTruthy();
-  cookies.researcher = (await client("hana.ito@labbench.test")).cookie; // U-07, the reporter
-  cookies.manager = (await client("marcus.odum@labbench.test")).cookie; // U-04
-  cookies.technician = (await client("tessa.wu@labbench.test")).cookie; // U-05
-  cookies.auditor = (await client("ivan.petrov@labbench.test")).cookie; // U-06
+  cookies.researcher = (await session("hana.ito@labbench.test")).cookie; // U-07, the reporter
+  cookies.manager = (await session("marcus.odum@labbench.test")).cookie; // U-04
+  cookies.technician = (await session("tessa.wu@labbench.test")).cookie; // U-05
+  cookies.auditor = (await session("ivan.petrov@labbench.test")).cookie; // U-06
   await removeOwnRows();
 }, 120000);
 
@@ -485,7 +470,7 @@ describe("PATCH /api/tickets/{ticketId}/status: permissions and immutability", (
     await createEquipment(eq(17), "Available");
     await createTicket(tk(17), eq(17), "Reported", "Minor");
     for (const email of ["hana.ito@labbench.test", "tessa.wu@labbench.test"]) {
-      const { supabase } = await client(email);
+      const { supabase } = await session(email);
       const rpc = await supabase.rpc("advance_ticket", {
         p_ticket_id: tk(17),
         p_to_status: "Triaged",

@@ -1,10 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createServerClient } from "@supabase/ssr";
 import { createFixture, removeFixture, serviceClient, type Fixture } from "./helpers/fixtures";
+import { signIn } from "./helpers/session";
 
 const BASE = process.env.API_BASE_URL ?? "http://localhost:3101";
-const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 const PASSWORD = process.env.SEED_USER_PASSWORD!;
 const NOW = "2026-03-02T08:00:00Z";
 
@@ -19,19 +17,6 @@ let own: Fixture; // G-US007-01, researcher U-US007-01
 let other: Fixture; // G-US007-02, researcher U-US007-02
 let managerCookie = "";
 let auditorCookie = "";
-
-async function signIn(email: string): Promise<string> {
-  const jar = new Map<string, string>();
-  const supabase = createServerClient(URL_, ANON, {
-    cookies: {
-      getAll: () => [...jar].map(([name, value]) => ({ name, value })),
-      setAll: (list) => list.forEach(({ name, value }) => jar.set(name, value)),
-    },
-  });
-  const { error } = await supabase.auth.signInWithPassword({ email, password: PASSWORD });
-  if (error) throw new Error(`sign-in failed for ${email}: ${error.message}`);
-  return [...jar].map(([n, v]) => `${n}=${v}`).join("; ");
-}
 
 async function getCredits(groupId: string, query: string, cookie?: string) {
   const headers: Record<string, string> = { "X-Test-Now": NOW };

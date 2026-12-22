@@ -7,4 +7,6 @@ export const AUTHENTICATED_PATH = {
   BOOKINGS: "/bookings",
   CREDITS: "/credits",
   TICKETS: "/tickets",
+  REPORTS: "/reports",
+  ACTIVITY: "/activity",
 } as const;

@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
+import { signIn } from "./helpers/session";
 
 const BASE = process.env.API_BASE_URL ?? "http://localhost:3101";
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -14,19 +14,6 @@ const MANAGER_U04 = "marcus.odum@labbench.test";
 const AUDITOR_U06 = "ivan.petrov@labbench.test";
 
 const cookies: Record<string, string> = {};
-
-async function signIn(email: string): Promise<string> {
-  const jar = new Map<string, string>();
-  const supabase = createServerClient(URL_, KEY, {
-    cookies: {
-      getAll: () => [...jar].map(([name, value]) => ({ name, value })),
-      setAll: (list) => list.forEach(({ name, value }) => jar.set(name, value)),
-    },
-  });
-  const { error } = await supabase.auth.signInWithPassword({ email, password: PASSWORD });
-  if (error) throw new Error(`sign-in failed for ${email}: ${error.message}`);
-  return [...jar].map(([n, v]) => `${n}=${v}`).join("; ");
-}
 
 type Slot = { start: string; end: string; state: string; bookedBy?: string; reason?: string };
 
@@ -239,7 +226,7 @@ describe("bookings table row security", () => {
     for (const hidden of ["BK-1001", "BK-1003", "BK-1004", "BK-1005", "BK-1006", "BK-1007"]) {
       expect(visible).not.toContain(hidden);
     }
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
   });
 
   it("[TC-010][AC-010] an unauthenticated (anon) client reads no bookings", async () => {

@@ -1,10 +1,9 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { createServerClient } from "@supabase/ssr";
+import { cachedSession, signIn } from "./session";
 
 // Synthetic fixtures for tests that change balances or bookings. Every row created here
 // carries a story-block id (U-USnnn-xx, G-USnnn-xx, L-USnnn-xx) and is the only data deleted.
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 const PASSWORD = process.env.SEED_USER_PASSWORD!;
 
 export function serviceClient(): SupabaseClient {
@@ -31,19 +30,6 @@ export interface FixtureOptions {
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
-
-async function signIn(email: string): Promise<string> {
-  const jar = new Map<string, string>();
-  const supabase = createServerClient(URL_, ANON, {
-    cookies: {
-      getAll: () => [...jar].map(([name, value]) => ({ name, value })),
-      setAll: (list) => list.forEach(({ name, value }) => jar.set(name, value)),
-    },
-  });
-  const { error } = await supabase.auth.signInWithPassword({ email, password: PASSWORD });
-  if (error) throw new Error(`sign-in failed for ${email}: ${error.message}`);
-  return [...jar].map(([n, v]) => `${n}=${v}`).join("; ");
-}
 
 /**
  * Clears this fixture's own bookings, ledger rows, certifications and activity events.
@@ -97,7 +83,9 @@ export async function createFixture(opts: FixtureOptions): Promise<Fixture> {
   if (g.error) throw new Error(`lab_groups: ${g.error.message}`);
 
   let authUserId = existing.data?.auth_user_id as string | undefined;
-  if (authUserId) {
+  // Setting the password revokes the user's sessions, so a live cached session skips it.
+  const cached = authUserId ? await cachedSession(email, authUserId) : null;
+  if (authUserId && !cached) {
     // Reused profile from an earlier run: make sure its auth user still signs in.
     const upd = await db.auth.admin.updateUserById(authUserId, {
       email,
@@ -105,7 +93,7 @@ export async function createFixture(opts: FixtureOptions): Promise<Fixture> {
       email_confirm: true,
     });
     if (upd.error) throw new Error(`reused auth user ${email}: ${upd.error.message}`);
-  } else {
+  } else if (!authUserId) {
     const created = await db.auth.admin.createUser({
       email,
       password: PASSWORD,
@@ -144,7 +132,7 @@ export async function createFixture(opts: FixtureOptions): Promise<Fixture> {
   });
   if (l.error) throw new Error(`credit_ledger: ${l.error.message}`);
 
-  return { userId, groupId, email, authUserId, cookie: await signIn(email) };
+  return { userId, groupId, email, authUserId, cookie: cached?.cookie ?? (await signIn(email)) };
 }
 
 /** Deletes only the rows owned by this fixture (see clearOwnRows for the profile caveat). */
