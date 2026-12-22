@@ -1,6 +1,7 @@
 import { EquipmentList } from "@/components/equipment";
 import { equipmentQuerySchema, type EquipmentQuery } from "@/utils/equipment-query";
 import { listEquipment } from "@/utils/equipment-service";
+import { createServerClient } from "@/utils/supabase/server";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -25,10 +26,26 @@ export default async function EquipmentPage({
   }
   const equipment = await listEquipment(filters);
 
+  const supabase = await createServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  let role = "";
+  if (user) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("auth_user_id", user.id)
+      .maybeSingle();
+    role = profile?.role ?? "";
+  }
+  // Every role but Auditor may report a fault; an unknown role may not.
+  const canReportFault = role !== "" && role !== "Auditor";
+
   return (
     <main className="app-main">
       <h1 style={{ marginTop: 0 }}>Equipment</h1>
-      <EquipmentList equipment={equipment} filters={filters} />
+      <EquipmentList equipment={equipment} filters={filters} canReportFault={canReportFault} />
     </main>
   );
 }

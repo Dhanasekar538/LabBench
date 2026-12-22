@@ -1,0 +1,30 @@
+{
+ "TICKET_KEY": "LAB-8",
+ "TICKET_URL": "https://bitcot-team-fxa09g1l.atlassian.net/browse/LAB-8",
+ "CLOUD_ID": "69ff8680-5937-4551-951b-d75133d6616d",
+ "STORY_ID": "US-008",
+ "STORY_TITLE": "Report an equipment fault",
+ "STORY_PERSONA": "As a researcher I want to report a fault so that technicians know about it and nobody books broken equipment.",
+ "STORY_PRIORITY": "Medium",
+ "ISSUE_TYPE": "Story",
+ "TICKET_STATUS": "To Do",
+ "LABELS": ["maintenance", "ui"],
+ "ASSIGNEE_ACCOUNT_ID": null,
+ "LINKED_REQUIREMENTS": ["FR-008", "NFR-006"],
+ "ACCEPTANCE_CRITERIA": [
+  {"id": "AC-039", "text": "[API] Given E-401 is Available, when U-07 reports severity Minor with a description of at least 10 characters, then 201, a ticket in status Reported is created, and E-401 stays Available.", "requirement": "FR-008"},
+  {"id": "AC-040", "text": "[API] Given E-202 is Available, when a Critical fault is reported, then a ticket is created and E-202 becomes Out of Service in the same transaction.", "requirement": "FR-008"},
+  {"id": "AC-041", "text": "[API] Given the fault form requires a severity and a 10 to 500 character description, when a 4-character description and severity 'Urgent' are submitted, then 400 VALIDATION_ERROR lists a field error for each; the UI shows 'Describe the fault in at least 10 characters' next to the field.", "requirement": "NFR-006"}
+ ],
+ "TEST_CASES": [
+  {"id": "TC-039", "text": "Minor fault: E-401 is Available; U-07 reports severity Minor with a description of at least 10 characters; 201, a ticket in status Reported is created, and E-401 stays Available."},
+  {"id": "TC-040", "text": "Critical fault takes equipment offline: E-202 is Available; a Critical fault is reported; a ticket is created and E-202 becomes Out of Service in the same transaction."},
+  {"id": "TC-041", "text": "Fault validation: a 4-character description and severity 'Urgent' are submitted; 400 VALIDATION_ERROR lists a field error for each; the UI shows 'Describe the fault in at least 10 characters' next to the field."}
+ ],
+ "CODE_ARTIFACTS": [],
+ "REMOTE_LINKS": [],
+ "API_SPECS": [],
+ "CROSS_PROJECT_LINKS": [],
+ "DEPENDENCIES": ["US-002"],
+ "CURRENT_USER_ACCOUNT_ID": "712020:cb9b8025-9000-4856-a689-64291a3ae97a"
+}

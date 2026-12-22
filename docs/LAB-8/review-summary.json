@@ -1,0 +1,63 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    {
+      "id": "14e3f1e0",
+      "severity": "P2",
+      "file": "frontend/src/components/equipment/report-fault-dialog.tsx",
+      "line": 262,
+      "claim": "Keyboard focus is lost after a failed request. The focused submit button is disabled while the request runs, so the browser drops focus to the body. The failure path in send() only calls setBusy(false) and never puts focus back, although the client-side validation path does call focusFirstInvalid. Escape and the Tab trap are handled by onKeyDown on the dialog div, so with focus outside it Escape no longer closes the dialog and Tab can reach the page behind it.",
+      "evidence": "<button type=\"submit\" disabled={busy} style={styles.button}>",
+      "fix": "After a failed request, once busy is false, move focus into the dialog: to the first invalid field when the server returned fields, otherwise to the request error (tabIndex -1) or the submit button. Alternatively keep the button focusable with aria-disabled; onSubmit already returns early when busy.",
+      "_from": "review-quality"
+    },
+    {
+      "id": "aa709089",
+      "severity": "P2",
+      "file": "frontend/src/components/equipment/report-fault-dialog.tsx",
+      "line": 136,
+      "claim": "The focus trap can be left backwards while no severity is chosen. In that state the filter keeps all three radios, so `first` is Minor. Shift+Tab from the description enters an unchecked radio group at its last radio (Critical) in Chromium. The next Shift+Tab leaves the whole group, but active is Critical, not `first`, so the handler does not wrap and focus moves to the page behind the modal. Based on browser radio-group tab behaviour, not run.",
+      "evidence": "if (e.shiftKey && active === first) {",
+      "fix": "Treat the radio group as one tab stop: on Shift+Tab, wrap to `last` when the active element is any radio named severity, not only when it equals `first`. Add a browser test that presses Shift+Tab from the description with no severity chosen.",
+      "_from": "review-quality"
+    },
+    {
+      "id": "5bab2674",
+      "severity": "P2",
+      "file": "frontend/src/components/equipment/report-fault-dialog.tsx",
+      "line": 188,
+      "claim": "The modal shell is a second copy of the one in frontend/src/components/bookings/index.tsx (lines 106-130 and 210-218): same overlay class, role=dialog wrapper, dialog styles, Escape handling, Tab trap and focus-return effect. The structure rule says: \"If the same UI pattern or code appears in **2 or more modules** â†’ extract it as a global reusable component\". The new dialog also depends on a class named for the cancel feature. The plan asks for focus handling 'as in the cancel dialog', but does not declare a copy.",
+      "evidence": "<div className=\"cancel-overlay\">",
+      "fix": "Extract a dialog component in frontend/src/components/ui/ that owns the overlay, role/aria attributes, Escape, Tab trap and focus return, and use it in the fault dialog. Move the bookings dialog to it in the same change or a recorded follow-up. Fix F-001 and F-002 there; the bookings dialog also disables its buttons while busy, but closes on failure.",
+      "_from": "review-quality"
+    },
+    {
+      "id": "a1bdaa9e",
+      "severity": "P3",
+      "file": "frontend/src/app/api/equipment/[equipmentId]/faults/route.ts",
+      "line": 11,
+      "claim": "internalError is now a third identical copy; the same function is already in app/api/bookings/route.ts (line 22) and app/api/bookings/[bookingId]/cancel/route.ts (line 10). A change to what is logged or returned on a 500 must be made in three places.",
+      "evidence": "function internalError(requestId: string, error: unknown): Response {",
+      "fix": "Move internalError to frontend/src/utils/api-envelope.ts beside errorResponse and import it here; replace the two older copies when convenient.",
+      "_from": "review-quality"
+    },
+    {
+      "id": "81cedb6a",
+      "severity": "P3",
+      "file": "frontend/src/utils/fault-service.ts",
+      "line": 47,
+      "claim": "The database error code is dropped before logging. The service rethrows a plain Error with only the message, so the route's internalError, which logs detail?.code, always records code: undefined for a failed report_fault call. cancel-service.ts has the same pattern.",
+      "evidence": "throw new Error(error.message);",
+      "fix": "Keep the code on the rethrown error, for example `throw Object.assign(new Error(error.message), { code: error.code })`. The client response stays the generic 500.",
+      "_from": "review-quality"
+    }
+  ],
+  "blocking_open": 0,
+  "p0": 0,
+  "p1": 0,
+  "p2": 3,
+  "p3": 2,
+  "code_hash": "d618ffeb06fc19f78791dde86c638d58bdb931a5e7774e5ba54469597e8247a0",
+  "dropped_without_evidence": 0,
+  "dropped_findings": []
+}

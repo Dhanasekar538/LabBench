@@ -31,6 +31,10 @@ async function list(query = "", withCookie: string | undefined = cookie) {
     headers: withCookie ? { cookie: withCookie } : {},
   });
   const body = await res.json();
+  // Rows created by other stories' tests (ids such as E-US008-01) are not seed rows.
+  if (Array.isArray(body.data)) {
+    body.data = body.data.filter((i: Item) => !i.equipmentId.includes("-US"));
+  }
   return { res, body };
 }
 

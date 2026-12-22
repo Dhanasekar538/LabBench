@@ -1,0 +1,1548 @@
+{
+  "unit": {
+    "status": "ran",
+    "reason": "",
+    "total": 193,
+    "passed": 193,
+    "failed": 0,
+    "skipped": 0,
+    "tests": [
+      {
+        "name": "routes [TC-001][AC-001] login is /login and equipment is /equipment",
+        "status": "passed"
+      },
+      {
+        "name": "decideRole [TC-001][AC-001] missing role is unauthenticated (null and undefined)",
+        "status": "passed"
+      },
+      {
+        "name": "decideRole [TC-003][AC-003] Auditor is forbidden for mutating routes",
+        "status": "passed"
+      },
+      {
+        "name": "decideRole [TC-004][AC-004] Lab Technician is forbidden for POST /bookings roles",
+        "status": "passed"
+      },
+      {
+        "name": "decideRole [TC-002][AC-002] Researcher is allowed when in the allow list",
+        "status": "passed"
+      },
+      {
+        "name": "decideRole [TC-003][AC-003] empty allow list forbids everyone with a role",
+        "status": "passed"
+      },
+      {
+        "name": "api envelope [TC-003][AC-003] forbiddenRole returns 403 FORBIDDEN_ROLE envelope with X-Request-Id",
+        "status": "passed"
+      },
+      {
+        "name": "api envelope [TC-001][AC-001] unauthenticated returns 401 UNAUTHENTICATED envelope",
+        "status": "passed"
+      },
+      {
+        "name": "api envelope [TC-004][AC-004] notImplemented returns 501 NOT_IMPLEMENTED envelope",
+        "status": "passed"
+      },
+      {
+        "name": "api envelope [TC-003][AC-003] generated request id matches header and meta.requestId",
+        "status": "passed"
+      },
+      {
+        "name": "api envelope [TC-002][AC-002] successResponse wraps data with meta.requestId and header",
+        "status": "passed"
+      },
+      {
+        "name": "api envelope [TC-003][AC-003] errorResponse keeps custom details",
+        "status": "passed"
+      },
+      {
+        "name": "requireRole (mocked Supabase) [TC-001][AC-001] no session returns 401 response",
+        "status": "passed"
+      },
+      {
+        "name": "requireRole (mocked Supabase) [TC-003][AC-003] Auditor session returns 403 FORBIDDEN_ROLE",
+        "status": "passed"
+      },
+      {
+        "name": "requireRole (mocked Supabase) [TC-004][AC-004] Lab Technician session returns 403 for bookings",
+        "status": "passed"
+      },
+      {
+        "name": "requireRole (mocked Supabase) [TC-002][AC-002] Researcher session is allowed and returns user",
+        "status": "passed"
+      },
+      {
+        "name": "requireRole (mocked Supabase) [TC-001][AC-001] session without profile returns 401",
+        "status": "passed"
+      },
+      {
+        "name": "requireRole (mocked Supabase) [TC-001][AC-001] no profile row and no error still returns 401 UNAUTHENTICATED",
+        "status": "passed"
+      },
+      {
+        "name": "requireRole (mocked Supabase) [TC-003][AC-003] profiles query error returns 500 INTERNAL_ERROR with matching request id",
+        "status": "passed"
+      },
+      {
+        "name": "availability query validation [TC-012][AC-012] 2026-03-16 (14 days ahead) is inside the booking window",
+        "status": "passed"
+      },
+      {
+        "name": "availability query validation [TC-012][AC-012] 2026-03-17 (15 days ahead) is outside the booking window",
+        "status": "passed"
+      },
+      {
+        "name": "availability query validation [TC-012][AC-012] today and a past date are inside the window",
+        "status": "passed"
+      },
+      {
+        "name": "availability query validation [TC-012][AC-012] the window is judged by the UTC date, late in the day too",
+        "status": "passed"
+      },
+      {
+        "name": "availability query validation [TC-012][AC-012] a malformed date is not inside the window",
+        "status": "passed"
+      },
+      {
+        "name": "availability query validation [TC-012][AC-012] the schema accepts a real YYYY-MM-DD date",
+        "status": "passed"
+      },
+      {
+        "name": "availability query validation [TC-012][AC-012] the schema rejects missing, malformed and impossible dates",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-009][AC-009] returns 24 half-hour slots from 08:00 to 20:00 UTC",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-009][AC-009] two bookings (2 h and 1 h) give 6 booked and 18 free slots",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-009][AC-009] a booking ending exactly at a slot start does not book that slot",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-009][AC-009] a booking that partly overlaps a slot books it",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-009][AC-009] a day with no bookings has 24 free slots and no bookedBy",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-010][AC-010] other groups show the group code only, own booking shows You",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-010][AC-010] a researcher result contains no user id and no name",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-010][AC-010] Lab Manager and Auditor see the name with the group code, still no user id",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-010][AC-010] Lab Technician does not see names",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-010][AC-010] a manager viewing their own booking sees You",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-011][AC-011] Out of Service makes every non-past slot unavailable with the reason",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-011][AC-011] past wins over Out of Service",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-012][AC-012] a past date gives 24 past slots even with a booking",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-012][AC-012] a slot starting exactly at now is not past; the one before is",
+        "status": "passed"
+      },
+      {
+        "name": "buildSlots [TC-012][AC-012] on the current day, earlier slots are past and a booking in the past is not shown",
+        "status": "passed"
+      },
+      {
+        "name": "getAvailability [TC-009][AC-009] returns null for unknown equipment",
+        "status": "passed"
+      },
+      {
+        "name": "getAvailability [TC-009][AC-009] queries only Confirmed bookings and only needed columns",
+        "status": "passed"
+      },
+      {
+        "name": "getAvailability [TC-010][AC-010] a researcher causes no profile lookup and the result has no ids or names",
+        "status": "passed"
+      },
+      {
+        "name": "getAvailability [TC-010][AC-010] a Lab Manager gets display names from profiles",
+        "status": "passed"
+      },
+      {
+        "name": "getAvailability [TC-011][AC-011] Out of Service equipment returns the top-level reason and unavailable slots",
+        "status": "passed"
+      },
+      {
+        "name": "getAvailability [TC-012][AC-012] a fully past day for Out of Service equipment has no reason",
+        "status": "passed"
+      },
+      {
+        "name": "getAvailability [TC-009][AC-009] a database error is thrown, not hidden",
+        "status": "passed"
+      },
+      {
+        "name": "idempotency hash and key (AC-025) [TC-025][AC-025] the same payload gives the same 64-char hex hash",
+        "status": "passed"
+      },
+      {
+        "name": "idempotency hash and key (AC-025) [TC-025][AC-025] an equivalent instant (with seconds / millis) hashes the same",
+        "status": "passed"
+      },
+      {
+        "name": "idempotency hash and key (AC-025) [TC-025][AC-025] a changed end, start or equipment changes the hash",
+        "status": "passed"
+      },
+      {
+        "name": "idempotency hash and key (AC-025) [TC-025][AC-025] a present Idempotency-Key is returned trimmed",
+        "status": "passed"
+      },
+      {
+        "name": "idempotency hash and key (AC-025) [TC-025][AC-025] a missing or blank key is a validation failure on Idempotency-Key",
+        "status": "passed"
+      },
+      {
+        "name": "idempotency hash and key (AC-025) [TC-025][AC-025] a key over 255 characters is rejected, 255 accepted",
+        "status": "passed"
+      },
+      {
+        "name": "booking body parsing (AC-017) [TC-017][AC-017] a valid body parses to the same values",
+        "status": "passed"
+      },
+      {
+        "name": "booking body parsing (AC-017) [TC-017][AC-017] missing and malformed fields are named",
+        "status": "passed"
+      },
+      {
+        "name": "slot rules (AC-020) [TC-020][AC-020] start 10:15 is INVALID_SLOT naming the 30-minute boundary rule on start",
+        "status": "passed"
+      },
+      {
+        "name": "slot rules (AC-020) [TC-020][AC-020] a 20 minute booking is INVALID_SLOT",
+        "status": "passed"
+      },
+      {
+        "name": "slot rules (AC-020) [TC-020][AC-020] zero length is INVALID_SLOT with MIN_DURATION_30_MINUTES",
+        "status": "passed"
+      },
+      {
+        "name": "slot rules (AC-020) [TC-020][AC-020] 4h30 is INVALID_SLOT with MAX_DURATION_4_HOURS",
+        "status": "passed"
+      },
+      {
+        "name": "slot rules (AC-020) [TC-020][AC-020] exactly 30 minutes is valid",
+        "status": "passed"
+      },
+      {
+        "name": "slot rules (AC-020) [TC-020][AC-020] exactly 4 hours is valid",
+        "status": "passed"
+      },
+      {
+        "name": "slot rules (AC-020) [TC-020][AC-020] 10:30 start (half hour) is valid",
+        "status": "passed"
+      },
+      {
+        "name": "slot rules (AC-020) [TC-020][AC-020] start 07:30 is outside operating hours",
+        "status": "passed"
+      },
+      {
+        "name": "slot rules (AC-020) [TC-020][AC-020] last slot 19:30-20:00 is valid, 19:30-20:30 is not",
+        "status": "passed"
+      },
+      {
+        "name": "slot rules (AC-020) [TC-020][AC-020] an unparseable date is INVALID_SLOT VALID_DATETIME",
+        "status": "passed"
+      },
+      {
+        "name": "booking window (AC-022) with clock 2026-03-02T08:00:00Z [TC-022][AC-022] 08:30 (30 min ahead) is OUTSIDE_BOOKING_WINDOW MIN_LEAD_1_HOUR",
+        "status": "passed"
+      },
+      {
+        "name": "booking window (AC-022) with clock 2026-03-02T08:00:00Z [TC-022][AC-022] 08:00 (now) is rejected",
+        "status": "passed"
+      },
+      {
+        "name": "booking window (AC-022) with clock 2026-03-02T08:00:00Z [TC-022][AC-022] exactly 09:00 (1 h ahead) is accepted",
+        "status": "passed"
+      },
+      {
+        "name": "booking window (AC-022) with clock 2026-03-02T08:00:00Z [TC-022][AC-022] 2026-03-17 is OUTSIDE_BOOKING_WINDOW MAX_ADVANCE_14_DAYS",
+        "status": "passed"
+      },
+      {
+        "name": "booking window (AC-022) with clock 2026-03-02T08:00:00Z [TC-022][AC-022] exactly 14 days ahead (2026-03-16T08:00Z) is accepted",
+        "status": "passed"
+      },
+      {
+        "name": "booking window (AC-022) with clock 2026-03-02T08:00:00Z [TC-022][AC-022] 14 days plus 30 minutes is rejected",
+        "status": "passed"
+      },
+      {
+        "name": "booking window (AC-022) with clock 2026-03-02T08:00:00Z [TC-022][AC-022] Date inputs behave like strings",
+        "status": "passed"
+      },
+      {
+        "name": "credits totals [TC-035][AC-035] allocation 400 and debits 36, 18, 6 give allocated 400, used 60, balance 340",
+        "status": "passed"
+      },
+      {
+        "name": "credits totals [TC-035][AC-035] getGroupCredits returns allocated 400, used 60, balance 340 for G-BIO 2026-03",
+        "status": "passed"
+      },
+      {
+        "name": "credits totals [TC-035][AC-035] string amounts are summed numerically",
+        "status": "passed"
+      },
+      {
+        "name": "credits totals [TC-035][AC-035] refund raises balance and adjustment counts toward balance only",
+        "status": "passed"
+      },
+      {
+        "name": "credits totals [TC-035][AC-035] a group with no rows has zero totals",
+        "status": "passed"
+      },
+      {
+        "name": "credits totals [TC-035][AC-035] unknown group throws CreditsGroupNotFoundError",
+        "status": "passed"
+      },
+      {
+        "name": "credits totals [TC-035][AC-035] a database error is thrown, not swallowed",
+        "status": "passed"
+      },
+      {
+        "name": "credits ledger listing [TC-036][AC-036] entries are newest first with type, signed amount, booking and running balance",
+        "status": "passed"
+      },
+      {
+        "name": "credits ledger listing [TC-036][AC-036] the newest entry's balanceAfter equals the reported balance",
+        "status": "passed"
+      },
+      {
+        "name": "credits ledger listing [TC-036][AC-036] ordering does not depend on input order",
+        "status": "passed"
+      },
+      {
+        "name": "credits ledger listing [TC-036][AC-036] balance equals allocation minus debits plus refunds after a refund",
+        "status": "passed"
+      },
+      {
+        "name": "credits ledger listing [TC-036][AC-036] entries expose no user id or name",
+        "status": "passed"
+      },
+      {
+        "name": "credits ledger listing [TC-036][AC-036] rows with equal timestamps keep a stable order by entry id",
+        "status": "passed"
+      },
+      {
+        "name": "credits query [TC-035][AC-035] accepts an explicit period 2026-03",
+        "status": "passed"
+      },
+      {
+        "name": "credits query [TC-035][AC-035] omitted period defaults to the current UTC month of the injected clock",
+        "status": "passed"
+      },
+      {
+        "name": "credits query [TC-035][AC-035] the default uses UTC at a month boundary",
+        "status": "passed"
+      },
+      {
+        "name": "credits query [TC-035][AC-035] rejects bad period \"2026-13\" with the format message",
+        "status": "passed"
+      },
+      {
+        "name": "credits query [TC-035][AC-035] rejects bad period \"2026-00\" with the format message",
+        "status": "passed"
+      },
+      {
+        "name": "credits query [TC-035][AC-035] rejects bad period \"2026-3\" with the format message",
+        "status": "passed"
+      },
+      {
+        "name": "credits query [TC-035][AC-035] rejects bad period \"202603\" with the format message",
+        "status": "passed"
+      },
+      {
+        "name": "credits query [TC-035][AC-035] rejects bad period \"March\" with the format message",
+        "status": "passed"
+      },
+      {
+        "name": "credits query [TC-035][AC-035] rejects bad period \"2026-03-01\" with the format message",
+        "status": "passed"
+      },
+      {
+        "name": "credits query [TC-035][AC-035] rejects bad period \"\" with the format message",
+        "status": "passed"
+      },
+      {
+        "name": "credits query [TC-035][AC-035] rejects an empty group id",
+        "status": "passed"
+      },
+      {
+        "name": "EquipmentList [TC-005][AC-005] renders name, category, location, credits per 30 min and status text",
+        "status": "passed"
+      },
+      {
+        "name": "EquipmentList [TC-005][AC-005] list has the accessible name 'Equipment list' and one item per equipment",
+        "status": "passed"
+      },
+      {
+        "name": "EquipmentList [TC-005][AC-005] shows 'Certification required' only where requiresCert is true",
+        "status": "passed"
+      },
+      {
+        "name": "EquipmentList [TC-005][AC-005] status is a text badge for Out of Service (not colour only)",
+        "status": "passed"
+      },
+      {
+        "name": "EquipmentList [TC-008][AC-008] empty list shows the exact empty message and a Clear filters button",
+        "status": "passed"
+      },
+      {
+        "name": "EquipmentList [TC-006][AC-006] category select offers Imaging and reflects the selected filter",
+        "status": "passed"
+      },
+      {
+        "name": "EquipmentList [TC-007][AC-007] status select offers Available and Out of Service",
+        "status": "passed"
+      },
+      {
+        "name": "equipmentQuerySchema [TC-006][AC-006] accepts category=Imaging and passes it through",
+        "status": "passed"
+      },
+      {
+        "name": "equipmentQuerySchema [TC-006][AC-006] empty category, status and q mean no filter",
+        "status": "passed"
+      },
+      {
+        "name": "equipmentQuerySchema [TC-005][AC-005] no params at all means no filter (all equipment)",
+        "status": "passed"
+      },
+      {
+        "name": "equipmentQuerySchema [TC-007][AC-007] accepts status=Out of Service",
+        "status": "passed"
+      },
+      {
+        "name": "equipmentQuerySchema [TC-007][AC-007] accepts status=Available",
+        "status": "passed"
+      },
+      {
+        "name": "equipmentQuerySchema [TC-007][AC-007] rejects an invalid status value",
+        "status": "passed"
+      },
+      {
+        "name": "equipmentQuerySchema [TC-007][AC-007] trims q and keeps the case as typed",
+        "status": "passed"
+      },
+      {
+        "name": "equipmentQuerySchema [TC-008][AC-008] whitespace-only q is treated as no filter",
+        "status": "passed"
+      },
+      {
+        "name": "equipmentQuerySchema [TC-008][AC-008] combines category=Imaging and q=laser",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-005][AC-005] reads the equipment table, orders by equipment_id ascending, no filters",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-005][AC-005] selects only the contract columns",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-005][AC-005] maps rows to camelCase fields with exact values",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-005][AC-005] returns an empty array when data is null",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-005][AC-005] throws when the database returns an error",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-006][AC-006] category filter is an exact eq on category",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-007][AC-007] status filter is an exact eq on status",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-007][AC-007] q uses a case-insensitive ilike on name wrapped in %",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-007][AC-007] q passes mixed-case text to ilike unchanged (matching is the DB's)",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-007][AC-007] escapes % in q so it matches literally",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-007][AC-007] escapes _ in q so it matches literally",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-007][AC-007] escapes backslash in q",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-008][AC-008] category and q are combined (AND) and an empty result is []",
+        "status": "passed"
+      },
+      {
+        "name": "listEquipment [TC-008][AC-008] category, status and q all apply together",
+        "status": "passed"
+      },
+      {
+        "name": "parseFaultReport [TC-041][AC-041] a 4-character description and severity 'Urgent' give one field error for each",
+        "status": "passed"
+      },
+      {
+        "name": "parseFaultReport [TC-041][AC-041] 9 characters are rejected with the exact too-short message",
+        "status": "passed"
+      },
+      {
+        "name": "parseFaultReport [TC-041][AC-041] 10 characters are accepted (boundary)",
+        "status": "passed"
+      },
+      {
+        "name": "parseFaultReport [TC-041][AC-041] 500 characters are accepted (boundary)",
+        "status": "passed"
+      },
+      {
+        "name": "parseFaultReport [TC-041][AC-041] 501 characters are rejected",
+        "status": "passed"
+      },
+      {
+        "name": "parseFaultReport [TC-041][AC-041] surrounding spaces do not count towards the 10 characters",
+        "status": "passed"
+      },
+      {
+        "name": "parseFaultReport [TC-039][AC-039] the trimmed description is the value that is kept",
+        "status": "passed"
+      },
+      {
+        "name": "parseFaultReport [TC-041][AC-041] characters outside the basic plane count once each",
+        "status": "passed"
+      },
+      {
+        "name": "parseFaultReport [TC-041][AC-041] severity Minor is accepted",
+        "status": "passed"
+      },
+      {
+        "name": "parseFaultReport [TC-041][AC-041] severity Major is accepted",
+        "status": "passed"
+      },
+      {
+        "name": "parseFaultReport [TC-041][AC-041] severity Critical is accepted",
+        "status": "passed"
+      },
+      {
+        "name": "parseFaultReport [TC-041][AC-041] a missing or unreadable body (undefined) names both required fields",
+        "status": "passed"
+      },
+      {
+        "name": "parseFaultReport [TC-041][AC-041] a missing or unreadable body (null) names both required fields",
+        "status": "passed"
+      },
+      {
+        "name": "parseFaultReport [TC-041][AC-041] a missing or unreadable body (\"Minor\") names both required fields",
+        "status": "passed"
+      },
+      {
+        "name": "parseFaultReport [TC-041][AC-041] a missing or unreadable body (42) names both required fields",
+        "status": "passed"
+      },
+      {
+        "name": "parseFaultReport [TC-041][AC-041] a missing or unreadable body ({}) names both required fields",
+        "status": "passed"
+      },
+      {
+        "name": "parseFaultReport [TC-041][AC-041] the fault policy text matches policies.md word for word",
+        "status": "passed"
+      },
+      {
+        "name": "refund rule [TC-030][AC-030] exactly 24 h before start with cost 9 refunds the full 9",
+        "status": "passed"
+      },
+      {
+        "name": "refund rule [TC-030][AC-030] 23 h 59 min before start with cost 9 refunds 4 (half rounded down)",
+        "status": "passed"
+      },
+      {
+        "name": "refund rule [TC-030][AC-030] 26 h before start with cost 36 refunds the full 36",
+        "status": "passed"
+      },
+      {
+        "name": "refund rule [TC-030][AC-030] 10 h before start with cost 6 refunds 3",
+        "status": "passed"
+      },
+      {
+        "name": "refund rule [TC-030][AC-030] cost 1 under 24 h refunds 0 (no ledger row is written for 0)",
+        "status": "passed"
+      },
+      {
+        "name": "quote pricing [TC-013][AC-013] E-102 (3) Mon 2026-03-09 18:00-19:00 = 6 credits, two slots at 1.0",
+        "status": "passed"
+      },
+      {
+        "name": "quote pricing [TC-014][AC-014] E-101 (6) Wed 2026-03-04 10:00-12:00 = 36 credits, four slots at 1.5",
+        "status": "passed"
+      },
+      {
+        "name": "quote pricing [TC-015][AC-015] E-201 (4) Thu 2026-03-05 08:00-10:00 = 20 (4+4+6+6): 08:30 off-peak, 09:00 first peak",
+        "status": "passed"
+      },
+      {
+        "name": "quote pricing [TC-015][AC-015] E-102 (3) Mon 2026-03-09 16:00-17:30 = 12 (4.5+4.5+3): 16:30 last peak, 17:00 off-peak",
+        "status": "passed"
+      },
+      {
+        "name": "quote pricing [TC-016][AC-016] E-101 (6) Sat 2026-03-07 10:00-11:00 = 12, no weekend peak",
+        "status": "passed"
+      },
+      {
+        "name": "quote pricing [TC-016][AC-016] Sunday has no peak multiplier",
+        "status": "passed"
+      },
+      {
+        "name": "quote pricing [TC-016][AC-016] E-102 (3) Mon 2026-03-09 09:00-09:30 = 4.5 rounded up to 5",
+        "status": "passed"
+      },
+      {
+        "name": "quote pricing [TC-016][AC-016] rounding is applied once on the sum, not per slot",
+        "status": "passed"
+      },
+      {
+        "name": "quote pricing [TC-015][AC-015] rate 2 Mon 2026-03-09 08:00-12:00 has 8 slots: 2 off-peak (08:00, 08:30) and 6 peak (09:00-11:30) = 2+2+6*3 = 22 credits",
+        "status": "passed"
+      },
+      {
+        "name": "quote slot shape (BR-001) [TC-013][AC-013] accepts 30 minutes minimum",
+        "status": "passed"
+      },
+      {
+        "name": "quote slot shape (BR-001) [TC-013][AC-013] accepts exactly 4 hours maximum",
+        "status": "passed"
+      },
+      {
+        "name": "quote slot shape (BR-001) [TC-013][AC-013] accepts the 08:00 open and the 20:00 close boundaries",
+        "status": "passed"
+      },
+      {
+        "name": "quote slot shape (BR-001) [TC-013][AC-013] rejects 4 h 30 min",
+        "status": "passed"
+      },
+      {
+        "name": "quote slot shape (BR-001) [TC-013][AC-013] rejects a start off the 30-minute boundary",
+        "status": "passed"
+      },
+      {
+        "name": "quote slot shape (BR-001) [TC-013][AC-013] rejects an end off the 30-minute boundary",
+        "status": "passed"
+      },
+      {
+        "name": "quote slot shape (BR-001) [TC-013][AC-013] rejects under 30 minutes (zero length)",
+        "status": "passed"
+      },
+      {
+        "name": "quote slot shape (BR-001) [TC-013][AC-013] rejects a cross-midnight range under 4 hours (23:00 to 00:30 next day)",
+        "status": "passed"
+      },
+      {
+        "name": "quote slot shape (BR-001) [TC-013][AC-013] rejects a start before 08:00 UTC",
+        "status": "passed"
+      },
+      {
+        "name": "quote slot shape (BR-001) [TC-013][AC-013] rejects an end after 20:00 UTC",
+        "status": "passed"
+      },
+      {
+        "name": "quote slot shape (BR-001) [TC-013][AC-013] rejects an unparseable datetime",
+        "status": "passed"
+      },
+      {
+        "name": "quote route error handling (decisions.md #1) [TC-013][AC-013] decisions.md #1: a real DB error (42501) returns generic 500 INTERNAL_ERROR and is logged server-side with requestId, code and message",
+        "status": "passed"
+      },
+      {
+        "name": "quote route error handling (decisions.md #1) [TC-013][AC-013] decisions.md #1: QuoteNotFoundError returns 404 NOT_FOUND and nothing is logged as an error",
+        "status": "passed"
+      },
+      {
+        "name": "quote service balance [TC-013][AC-013] sums credit_ledger.amount for the group and UTC YYYY-MM of start",
+        "status": "passed"
+      },
+      {
+        "name": "quote service balance [TC-013][AC-013] period is the UTC month of start (late 31 Mar start stays March)",
+        "status": "passed"
+      },
+      {
+        "name": "quote service balance [TC-014][AC-014] balance equal to cost gives balanceAfter 0",
+        "status": "passed"
+      },
+      {
+        "name": "quote service balance [TC-013][AC-013] no group gives balance 0 and does not read credit_ledger",
+        "status": "passed"
+      },
+      {
+        "name": "quote service balance [TC-013][AC-013] a permission error is NOT swallowed",
+        "status": "passed"
+      },
+      {
+        "name": "quote service balance [TC-013][AC-013] a connection error is NOT swallowed",
+        "status": "passed"
+      },
+      {
+        "name": "quote service balance [TC-013][AC-013] an error on another table (equipment, profiles) is not turned into 0",
+        "status": "passed"
+      },
+      {
+        "name": "quote service balance [TC-013][AC-013] unknown equipment throws QuoteNotFoundError",
+        "status": "passed"
+      },
+      {
+        "name": "quote service balance [TC-013][AC-013] selects only the needed columns",
+        "status": "passed"
+      },
+      {
+        "name": "POST /equipment/{equipmentId}/faults (DB mocked) [TC-039][AC-039] a Minor fault returns 201 with a Reported ticket and the equipment still Available",
+        "status": "passed"
+      },
+      {
+        "name": "POST /equipment/{equipmentId}/faults (DB mocked) [TC-040][AC-040] a Critical fault is one database call and returns the Out of Service status",
+        "status": "passed"
+      },
+      {
+        "name": "POST /equipment/{equipmentId}/faults (DB mocked) [TC-039][AC-039] a Lab Manager may also report",
+        "status": "passed"
+      },
+      {
+        "name": "POST /equipment/{equipmentId}/faults (DB mocked) [TC-039][AC-039] a Lab Technician may also report",
+        "status": "passed"
+      },
+      {
+        "name": "POST /equipment/{equipmentId}/faults (DB mocked) [TC-039][AC-039] an Auditor gets 403 FORBIDDEN_ROLE and nothing is saved",
+        "status": "passed"
+      },
+      {
+        "name": "POST /equipment/{equipmentId}/faults (DB mocked) [TC-041][AC-041] severity 'Urgent' and a 4-character description give 400 with an error for each, nothing saved",
+        "status": "passed"
+      },
+      {
+        "name": "POST /equipment/{equipmentId}/faults (DB mocked) [TC-041][AC-041] unreadable JSON gives 400 naming both fields",
+        "status": "passed"
+      },
+      {
+        "name": "POST /equipment/{equipmentId}/faults (DB mocked) [TC-039][AC-039] unknown equipment gives 404 NOT_FOUND",
+        "status": "passed"
+      },
+      {
+        "name": "POST /equipment/{equipmentId}/faults (DB mocked) [TC-040][AC-040] a failed transaction returns a generic 500 without database detail",
+        "status": "passed"
+      },
+      {
+        "name": "Report fault UI (static markup) [TC-041][AC-041] each card has an enabled 'Report fault' button named after the equipment",
+        "status": "passed"
+      },
+      {
+        "name": "Report fault UI (static markup) [TC-041][AC-041] the button is disabled when the role may not report (Auditor)",
+        "status": "passed"
+      },
+      {
+        "name": "Report fault UI (static markup) [TC-041][AC-041] the open form offers the three severities, a description field and the fault policy",
+        "status": "passed"
+      },
+      {
+        "name": "Report fault UI (static markup) [TC-041][AC-041] the closed dialog renders nothing",
+        "status": "passed"
+      }
+    ],
+    "entries": [
+      {
+        "name": "unit_frontend",
+        "status": "ran",
+        "exit_code": 0,
+        "raw": "docs\\LAB-8\\.raw\\unit_frontend.json",
+        "total": 193,
+        "passed": 193,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "name": "unit_frontend_jest",
+        "status": "not_configured",
+        "reason": "tooling absent: jest_only"
+      },
+      {
+        "name": "unit_backend",
+        "status": "not_configured",
+        "reason": "tooling absent: pytest"
+      }
+    ]
+  },
+  "api": {
+    "status": "ran",
+    "reason": "",
+    "total": 128,
+    "passed": 128,
+    "failed": 0,
+    "skipped": 0,
+    "tests": [
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-009][AC-009] E-101 on 2026-03-03 has 24 slots 08:00-20:00 UTC, 6 booked and 18 free, exact times",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-009][AC-009] the slot ending exactly when a booking starts, and the one starting when it ends, are free",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-010][AC-010] researcher U-02 sees group code for BK-1001 and 'You' for own BK-1002, no user id or name in the body",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-010][AC-010] Lab Manager U-04 sees booker names and no user id",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-010][AC-010] Auditor U-06 sees booker names and no user id",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-011][AC-011] E-302 Out of Service: every slot is unavailable with reason EQUIPMENT_OUT_OF_SERVICE",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-012][AC-012] 2026-03-16 (last allowed day) returns 200",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-012][AC-012] 2026-03-17 returns 422 OUTSIDE_BOOKING_WINDOW",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-012][AC-012] 2026-02-27 returns 200 with all 24 slots past",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-012][AC-012] slot starting exactly at now (2026-03-02 08:00) is not past; 08:00 on E-202 is booked by BK-1009 for group G-CHEM",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-012][AC-012] slot starting exactly at now on a free instrument is free, not past",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-009][AC-009] signed out returns 401 UNAUTHENTICATED with envelope, even for an unknown id or bad date",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-009][AC-009] date '' returns 400 VALIDATION_ERROR",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-009][AC-009] date '?date=' returns 400 VALIDATION_ERROR",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-009][AC-009] date '?date=03-03-2026' returns 400 VALIDATION_ERROR",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-009][AC-009] date '?date=2026-3-3' returns 400 VALIDATION_ERROR",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-009][AC-009] date '?date=2026-02-30' returns 400 VALIDATION_ERROR",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-009][AC-009] date '?date=abc' returns 400 VALIDATION_ERROR",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-009][AC-009] unknown equipment returns 404 NOT_FOUND",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment/{id}/availability [TC-009][AC-009] 200 response carries X-Request-Id equal to meta.requestId",
+        "status": "passed"
+      },
+      {
+        "name": "bookings table row security [TC-010][AC-010] a researcher reading bookings directly with their own session sees only their own rows (bookings_select_own)",
+        "status": "passed"
+      },
+      {
+        "name": "bookings table row security [TC-010][AC-010] an unauthenticated (anon) client reads no bookings",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/bookings?mine=true [TC-017][AC-017] lists only the caller's bookings, each with the exact equipmentName from the seed, newest start first",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/bookings?mine=true [TC-017][AC-017] the list is capped at 100 rows, newest start first (documented deviation: no paging in api_contract.yaml)",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings [TC-017][AC-017] Imaging-certified researcher (balance 340) books E-101 Wed 2026-03-04 10:00-12:00: 201 Confirmed, 36 credits, Debit -36, activity event, balance 304",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings [TC-018][AC-018] overlap with BK-1001 (E-101 2026-03-03 10:00-12:00) returns 409 SLOT_CONFLICT with the window, no identity, no debit",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings [TC-019][AC-019] back-to-back: E-101 held until 12:00, a 12:00-13:00 request returns 201 Confirmed (end equal to start is not an overlap)",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings [TC-020][AC-020] start 10:15 (not on a 30-minute boundary): 422 INVALID_SLOT \"Start and end must be on a 30-minute boundary\", rule THIRTY_MINUTE_BOUNDARY on start, nothing saved",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings [TC-020][AC-020] a 20-minute booking 10:00-10:20: 422 INVALID_SLOT \"Start and end must be on a 30-minute boundary\", rule THIRTY_MINUTE_BOUNDARY on end, nothing saved",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings [TC-020][AC-020] a 4 h 30 booking 09:00-13:30: 422 INVALID_SLOT \"Maximum duration is 4 hours\", rule MAX_DURATION_4_HOURS on end, nothing saved",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings [TC-020][AC-020] outside operating hours 19:30-20:30: 422 INVALID_SLOT \"Bookings must be within 08:00-20:00 UTC\", rule OPERATING_HOURS_08_00_20_00_UTC on end, nothing saved",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings [TC-020][AC-020] outside operating hours 07:30-08:30: 422 INVALID_SLOT \"Bookings must be within 08:00-20:00 UTC\", rule OPERATING_HOURS_08_00_20_00_UTC on start, nothing saved",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings [TC-021][AC-021] expired Imaging certification (2026-01-31) gets 422 CERT_REQUIRED on E-101 and nothing is saved; E-102 (no certification) still books",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings [TC-023][AC-023] balance 18 in 2026-03: a 1 h booking (cost 18) succeeds and leaves balance 0",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings [TC-023][AC-023] fresh group with balance 18: a 1 h 30 booking (cost 27) returns 422 INSUFFICIENT_CREDITS and changes nothing",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings [TC-024][AC-024] booking Out of Service E-302 returns 409 EQUIPMENT_UNAVAILABLE and nothing is saved",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings [TC-025][AC-025] same Idempotency-Key and payload replays: 200, same booking id, one booking and one debit; same key with a different range returns 422 IDEMPOTENCY_KEY_REUSED",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings [TC-026][AC-026] two parallel requests for the same slot: exactly one 201 and one 409 SLOT_CONFLICT, one Debit row",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings [TC-017][AC-017] a Lab Manager gets 403 FORBIDDEN_ROLE and an Auditor gets 403 FORBIDDEN_ROLE, with the envelope",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings [TC-017][AC-017] signed out returns 401 UNAUTHENTICATED with the envelope",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings [TC-017][AC-017] a missing Idempotency-Key returns 400 VALIDATION_ERROR naming the header; nothing is saved",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/{bookingId}/cancel [TC-028][AC-028] owner cancels a booking 26 h away costing 36: 200, status Cancelled, Refund +36 in the booking month, balance +36, booking.cancel event",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/{bookingId}/cancel [TC-029][AC-029] booking 10 h away costing 6 refunds 3 (50% rounded down) and the balance rises by 3",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/{bookingId}/cancel [TC-029][AC-029] boundary: a booking starting exactly 24 h from now refunds the full 9; one starting 23h59 refunds 4",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/{bookingId}/cancel [TC-031][AC-031] an in-progress booking and an ended booking both give 409 BOOKING_STARTED, stay Confirmed and write no ledger row",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/{bookingId}/cancel [TC-032][AC-032] a researcher who is not the owner gets 403 FORBIDDEN_NOT_OWNER, then the Lab Manager cancels and succeeds",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/{bookingId}/cancel [TC-032][AC-032] Auditor gets 403 FORBIDDEN_ROLE; no session gets 401",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/{bookingId}/cancel [TC-033][AC-033] no If-Match gives 428, a stale version 412, the current version 200, then a repeat gives 409 ALREADY_CANCELLED with no second refund",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/{bookingId}/cancel [TC-033][AC-033] two parallel cancels of the same booking give exactly one 200, one 409 ALREADY_CANCELLED and one Refund row",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/{bookingId}/cancel [TC-033][AC-033] an unknown booking id gives 404 NOT_FOUND",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/groups/{groupId}/credits [TC-035][AC-035] researcher on own group gets allocated 400, used 60, balance 340 for 2026-03",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/groups/{groupId}/credits [TC-035][AC-035] omitted period resolves to the current UTC month of the fixed clock (2026-03)",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/groups/{groupId}/credits [TC-036][AC-036] entries are newest first with type, signed amount, booking reference and running balance",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/groups/{groupId}/credits [TC-036][AC-036] balance equals allocation minus debits plus refunds (2026-02: 100 - 20 + 5 = 85)",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/groups/{groupId}/credits [TC-036][AC-036] entries expose no user id or name, only ledger fields",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/groups/{groupId}/credits [TC-037][AC-037] researcher requesting another group gets 403 FORBIDDEN_GROUP",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/groups/{groupId}/credits [TC-037][AC-037] seed researcher U-01 (G-BIO) requesting G-CHEM gets 403 FORBIDDEN_GROUP",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/groups/{groupId}/credits [TC-037][AC-037] researcher on an unknown group gets 403 (group check precedes lookup)",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/groups/{groupId}/credits [TC-037][AC-037] Lab Manager gets 200 on any group with the same totals",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/groups/{groupId}/credits [TC-037][AC-037] Auditor gets 200 on any group",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/groups/{groupId}/credits [TC-037][AC-037] unknown group for Lab Manager and Auditor is 404 NOT_FOUND",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/groups/{groupId}/credits [TC-035][AC-035] bad period is 400 VALIDATION_ERROR",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/groups/{groupId}/credits [TC-037][AC-037] no session is 401 UNAUTHENTICATED with request id",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/groups/{groupId}/credits [TC-036][AC-036] reading credits writes no activity_log row and no ledger row",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment [TC-007][AC-007] status=Out of Service returns only E-302",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment [TC-007][AC-007] q=laser returns only E-402 (Laser Cutter), any case",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment [TC-007][AC-007] q=LASER returns only E-402 (Laser Cutter), any case",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment [TC-007][AC-007] q=Laser returns only E-402 (Laser Cutter), any case",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment [TC-005][AC-005] unfiltered returns all eight seed items with name, category, location, credits, cert flag and status",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment [TC-006][AC-006] category=Imaging returns only E-101 and E-102",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment [TC-008][AC-008] category=Imaging with q=laser returns an empty list",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment [TC-005][AC-005] response carries X-Request-Id equal to meta.requestId",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment [TC-005][AC-005] body exposes no user ids or names",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment [TC-005][AC-005] no session returns 401 UNAUTHENTICATED envelope",
+        "status": "passed"
+      },
+      {
+        "name": "GET /api/equipment [TC-007][AC-007] invalid status returns 400 VALIDATION_ERROR envelope",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/equipment/{equipmentId}/faults [TC-039][AC-039] U-07 reports a Minor fault on Available equipment: 201, ticket Reported is saved, equipment stays Available, one fault.report event",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/equipment/{equipmentId}/faults [TC-039][AC-039] boundary: descriptions of exactly 10 and exactly 500 characters are accepted and saved trimmed",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/equipment/{equipmentId}/faults [TC-039][AC-039] Lab Manager and Lab Technician may report: 201 with their own id as reportedBy and their role on the event",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/equipment/{equipmentId}/faults [TC-039][AC-039] Auditor gets 403 FORBIDDEN_ROLE and no session gets 401; nothing is saved and the equipment is unchanged",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/equipment/{equipmentId}/faults [TC-039][AC-039] unknown equipment gives 404 NOT_FOUND and saves no ticket or event",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/equipment/{equipmentId}/faults [TC-040][AC-040] a Critical fault on Available equipment saves the ticket and sets Out of Service in one transaction",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/equipment/{equipmentId}/faults [TC-040][AC-040] a Major fault creates a ticket but leaves the equipment Available with no status-change event",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/equipment/{equipmentId}/faults [TC-040][AC-040] a Critical fault on equipment already Out of Service adds a ticket without changing status or version",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/equipment/{equipmentId}/faults [TC-040][AC-040] two parallel Critical reports give two tickets and exactly one status change",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/equipment/{equipmentId}/faults [TC-041][AC-041] a 4-character description and severity 'Urgent' give 400 VALIDATION_ERROR listing both fields; nothing is saved",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/equipment/{equipmentId}/faults [TC-041][AC-041] boundary: 9 characters (also after trimming) and 501 characters are rejected on the description field only",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/equipment/{equipmentId}/faults [TC-041][AC-041] an empty body and unreadable JSON give 400 listing both fields; nothing is saved",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/quote [TC-013][AC-013] E-102 Mon 2026-03-09 18:00-19:00 is 6 credits, two slots at multiplier 1.0, with balance and balanceAfter",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/quote [TC-013][AC-013] a group with 100 credits in 2026-03 sees balance 100 and balanceAfter 94 for a 6-credit quote",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/quote [TC-014][AC-014] E-101 Wed 2026-03-04 10:00-12:00 is 36 credits, four slots at multiplier 1.5, rate 6",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/quote [TC-015][AC-015] E-201 Thu 2026-03-05 08:00-10:00 is 20 credits (4+4+6+6)",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/quote [TC-015][AC-015] E-102 Mon 2026-03-09 16:00-17:30 is 12 credits, last peak slot 16:30 is 1.5 and 17:00 is 1.0",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/quote [TC-016][AC-016] E-101 Sat 2026-03-07 10:00-11:00 has no peak: 12 credits",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/quote [TC-016][AC-016] E-102 Mon 2026-03-09 09:00-09:30 is 4.5 rounded up to 5 credits",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/quote [TC-013][AC-013] the 200 body exposes no user id, name or e-mail",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/quote [TC-013][AC-013] Lab Manager gets 403 FORBIDDEN_ROLE",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/quote [TC-013][AC-013] Auditor gets 403 FORBIDDEN_ROLE",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/quote [TC-013][AC-013] signed out returns 401 UNAUTHENTICATED with envelope",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/quote [TC-013][AC-013] unknown equipment returns 404 NOT_FOUND",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/quote [TC-013][AC-013] start off the 30 minute boundary returns 422 INVALID_SLOT with rule THIRTY_MINUTE_BOUNDARY and field 'start'",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/quote [TC-013][AC-013] end off the 30 minute boundary returns 422 INVALID_SLOT with rule THIRTY_MINUTE_BOUNDARY and field 'end'",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/quote [TC-013][AC-013] shorter than 30 minutes returns 422 INVALID_SLOT with rule MIN_DURATION_30_MINUTES and field 'end'",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/quote [TC-013][AC-013] longer than 4 hours (4 h 30 min) returns 422 INVALID_SLOT with rule MAX_DURATION_4_HOURS and field 'end'",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/quote [TC-013][AC-013] start before 08:00 UTC returns 422 INVALID_SLOT with rule OPERATING_HOURS_08_00_20_00_UTC and field 'start'",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/quote [TC-013][AC-013] end after 20:00 UTC returns 422 INVALID_SLOT with rule OPERATING_HOURS_08_00_20_00_UTC and field 'end'",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/quote [TC-013][AC-013] exactly 4 hours (10:00-14:00) is accepted: 8 slots",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/quote [TC-013][AC-013] missing equipmentId returns 400 VALIDATION_ERROR with details.fields containing 'equipmentId'",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/quote [TC-013][AC-013] missing start returns 400 VALIDATION_ERROR with details.fields containing 'start'",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/quote [TC-013][AC-013] missing end returns 400 VALIDATION_ERROR with details.fields containing 'end'",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/quote [TC-013][AC-013] start not a date returns 400 VALIDATION_ERROR with details.fields containing 'start'",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/quote [TC-013][AC-013] equipmentId is a number returns 400 VALIDATION_ERROR with details.fields containing 'equipmentId'",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/quote [TC-013][AC-013] a non-JSON body returns 400 VALIDATION_ERROR",
+        "status": "passed"
+      },
+      {
+        "name": "POST /api/bookings/quote [TC-014][AC-014] 200 response carries X-Request-Id equal to meta.requestId",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] Researcher POST /api/bookings -> 400 VALIDATION_ERROR, X-Request-Id matches meta.requestId, no row written",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] Lab Manager POST /api/bookings -> 403 FORBIDDEN_ROLE, X-Request-Id matches meta.requestId, no row written",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-004][AC-004] Lab Technician POST /api/bookings -> 403 FORBIDDEN_ROLE, X-Request-Id matches meta.requestId, no row written",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] Auditor POST /api/bookings -> 403 FORBIDDEN_ROLE, X-Request-Id matches meta.requestId, no row written",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] no session POST /api/bookings -> 401 UNAUTHENTICATED, X-Request-Id matches meta.requestId",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] Researcher POST /api/equipment/{id}/faults -> 400 VALIDATION_ERROR, X-Request-Id matches meta.requestId, no row written",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] Lab Manager POST /api/equipment/{id}/faults -> 400 VALIDATION_ERROR, X-Request-Id matches meta.requestId, no row written",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] Lab Technician POST /api/equipment/{id}/faults -> 400 VALIDATION_ERROR, X-Request-Id matches meta.requestId, no row written",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] Auditor POST /api/equipment/{id}/faults -> 403 FORBIDDEN_ROLE, X-Request-Id matches meta.requestId, no row written",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] no session POST /api/equipment/{id}/faults -> 401 UNAUTHENTICATED, X-Request-Id matches meta.requestId",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] Researcher PATCH /api/tickets/{id}/status -> 403 FORBIDDEN_ROLE, X-Request-Id matches meta.requestId, no row written",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] Lab Manager PATCH /api/tickets/{id}/status -> 501 NOT_IMPLEMENTED, X-Request-Id matches meta.requestId, no row written",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] Lab Technician PATCH /api/tickets/{id}/status -> 501 NOT_IMPLEMENTED, X-Request-Id matches meta.requestId, no row written",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] Auditor PATCH /api/tickets/{id}/status -> 403 FORBIDDEN_ROLE, X-Request-Id matches meta.requestId, no row written",
+        "status": "passed"
+      },
+      {
+        "name": "role matrix (BR-013) [TC-003][AC-003] no session PATCH /api/tickets/{id}/status -> 401 UNAUTHENTICATED, X-Request-Id matches meta.requestId",
+        "status": "passed"
+      }
+    ],
+    "entries": [
+      {
+        "name": "api",
+        "status": "ran",
+        "exit_code": 0,
+        "raw": "docs\\LAB-8\\.raw\\api.json",
+        "total": 128,
+        "passed": 128,
+        "failed": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "e2e": {
+    "status": "ran",
+    "reason": "",
+    "total": 37,
+    "passed": 37,
+    "failed": 0,
+    "skipped": 0,
+    "tests": [
+      {
+        "name": "AC-001 signed-out visit to /equipment [TC-001][AC-001] signed-out visit to /equipment redirects to /login with no equipment data",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-002 sign in as U-01 [TC-002][AC-002][HTML-LOGIN-FORM] default state shows heading, labelled fields and button",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-002 sign in as U-01 [TC-002][AC-002] U-01 signs in, lands on /equipment, header shows Rina Shah and Researcher",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-002 sign in as U-01 [TC-002][AC-002][HTML-LOGIN-ERROR] invalid credentials show the generic alert",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-002 sign in as U-01 [TC-002][AC-002][HTML-LOGIN-VALIDATION] empty fields show both field messages",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-002 sign in as U-01 [TC-002][AC-002][HTML-LOGIN-VALIDATION] malformed e-mail shows the e-mail message only",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-002 sign in as U-01 [TC-002][AC-002] signed-in visit to /login redirects to /equipment",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-005 equipment list shows eight items [TC-005][AC-005] eight items with name, category, location, credits, status and certification badge",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-006 category filter [TC-006][AC-006] category Imaging shows only E-101 and E-102",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-008 empty state [TC-008][AC-008] Imaging plus search 'laser' shows empty state, Clear filters restores all eight",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-009 slot grid for a day [TC-009][AC-009] E-101 on 2026-03-03 shows 24 slots, 6 booked and 18 free, labelled UTC",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-010 booker identity masking [TC-010][AC-010] U-02 sees group code for others, You for own booking, and no other user's name",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-010 booker identity masking [TC-010][AC-010] Lab Manager U-04 sees booker names with the group code",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-010 booker identity masking [TC-010][AC-010] Lab Manager slot label does not call a person's name a group",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-011 Out of Service equipment [TC-011][AC-011] E-302 shows the red banner with its text and no slot is interactive",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-011 Out of Service equipment [TC-011][AC-011] a fully past date shows no Out of Service banner",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "NFR-011 accessibility [TC-011][AC-011] slot status is text plus icon, legend lists all four states",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "NFR-011 accessibility [TC-009][AC-009] date picker is reachable by keyboard and changes the day",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "NFR-011 accessibility [TC-009][AC-009] axe scan of the availability page",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "Navigation from the equipment list [TC-009][AC-009] equipment list item links to its availability page",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-027 booking from the grid [TC-027][AC-027] picking 10:00-11:00 shows a live quote and Balance after, Book is enabled",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-027 booking from the grid [TC-027][AC-027] Book is disabled when the balance would go negative",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-027 booking from the grid [TC-027][AC-027] on success the toast Booking confirmed appears and the booking is listed in My bookings",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-034 cancel from My bookings [TC-034][AC-034] Cancel on a booking 26 h away says 'You will get 36 credits back' and confirming shows Cancelled without reload",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-034 cancel from My bookings [TC-034][AC-034] Cancel on a booking 12 h away says the 50% amount 'You will get 3 credits back'",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-034 cancel from My bookings [TC-034][AC-034] Keep booking closes the dialog and leaves the booking Confirmed",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-034 cancel from My bookings [TC-034][AC-034] a stale version shows a role=alert message and reloads the list",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-038 credits page [TC-038][AC-038] signed-in user sees the Credits header link that opens /credits",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-038 credits page [TC-038][AC-038] manager picks G-CHEM 2026-03: balance card 150 of 250 and five ledger rows, times in UTC",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-038 credits page [TC-038][AC-038] changing the period reloads the data for the same group",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-038 credits page [TC-038][AC-038] selectors have accessible names and the picker offers the three groups",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-041 fault form validation [TC-041][AC-041] a 4-character description and no severity show a message next to each field and send nothing",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-041 fault form validation [TC-041][AC-041] severity 'Urgent' with a 4-character description gets 400 VALIDATION_ERROR and the server's field errors are shown",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-041 fault form validation [TC-041][AC-041] [HTML-FAULT-DIALOG] the form shows the mockup copy, and Escape and Cancel close it without saving",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-039 report a Minor fault [TC-039][AC-039] U-07 reports a Minor fault: 201, 'Fault reported', the ticket is Reported and the equipment stays Available",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-039 report a Minor fault [TC-039][AC-039] the Report fault button is disabled for an Auditor",
+        "status": "passed",
+        "flaky": false
+      },
+      {
+        "name": "AC-040 report a Critical fault [TC-040][AC-040] a Critical fault saves the ticket and the card changes to Out of Service",
+        "status": "passed",
+        "flaky": false
+      }
+    ],
+    "entries": [
+      {
+        "name": "e2e",
+        "status": "ran",
+        "exit_code": 0,
+        "raw": "docs\\LAB-8\\.raw\\e2e.json",
+        "total": 37,
+        "passed": 37,
+        "failed": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "code_hash": "d3a75b6513f7bd1b616ea1ed58c32332773a52230030481e2f218d355727ca5e"
+}
