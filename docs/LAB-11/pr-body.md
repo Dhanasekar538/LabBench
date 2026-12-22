@@ -61,3 +61,5 @@ Evidence: `docs/LAB-11/evidence/`  ·  Traceability: `docs/LAB-11/traceability-r
 - `utcStamp` is now duplicated in four components.
 - Activity screen omits some mockup ids.
 - The HIPAA audit ran only because the PHI keyword scan matched `has_phi: false` in the plan; it found nothing.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

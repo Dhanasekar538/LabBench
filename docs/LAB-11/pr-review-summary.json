@@ -1,0 +1,33 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    {
+      "id": "d3e0a60e",
+      "severity": "P3",
+      "file": "frontend/src/utils/report-service.ts",
+      "line": 38,
+      "claim": "A range ending on 9999-12-31 passes validation, but adding one day makes toISOString() return the expanded-year form '+010000-01-01T00:00:00.000Z'. Postgres is expected to reject that text as a timestamp, so the route would return 500 INTERNAL_ERROR rather than a 400 or an empty report. Found by reading the code, not run. Only an extreme date triggers it.",
+      "evidence": "const startsBefore = new Date(Date.parse(to) + DAY_MS).toISOString();",
+      "fix": "Bound the accepted years in reportQuerySchema (for example 2000 to 2100) so that extreme dates return 400 VALIDATION_ERROR naming the field, and add a unit case.",
+      "_from": "pr-review"
+    },
+    {
+      "id": "16be587b",
+      "severity": "P3",
+      "file": "frontend/src/components/reports/index.tsx",
+      "line": 102,
+      "claim": "'Download CSV' is a plain link to the API. On success the attachment header keeps the user on the page, but if the session has expired or the report read fails, the 401 or 500 response has no attachment header, so the browser leaves /reports and shows the raw JSON error envelope. The entered range and the results on screen are lost from view.",
+      "evidence": "<a href={`${reportUrl(run)}&format=csv`} style={styles.button}>",
+      "fix": "Fetch the CSV in a click handler, save the blob when the response is ok, and show the existing error card otherwise. Alternatively, record this as an accepted limitation.",
+      "_from": "pr-review"
+    }
+  ],
+  "blocking_open": 0,
+  "p0": 0,
+  "p1": 0,
+  "p2": 0,
+  "p3": 2,
+  "code_hash": "b0e24efb1828a7f8447574f8159d1e53920b52e2a09026fc5adabc399fbe71a6",
+  "dropped_without_evidence": 0,
+  "dropped_findings": []
+}
