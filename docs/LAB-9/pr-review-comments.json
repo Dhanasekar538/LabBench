@@ -1,0 +1,4 @@
+[
+ {"path":"frontend/src/components/tickets/index.tsx","line":146,"body":"P2: while one Advance request is in flight, Advance on any other ticket does nothing and gives no feedback (one board-wide busy ref). Fix: keep the pending ticket ids in state and disable the affected buttons."},
+ {"path":"frontend/src/utils/ticket-service.ts","line":124,"body":"P3: the ticket list has no paging and is sorted oldest first. If the Supabase row cap applies (1000 by default, not checked here), the newest tickets would drop off the board. Fix in a follow-up: page with .range(), or load all open tickets and limit only Resolved."}
+]

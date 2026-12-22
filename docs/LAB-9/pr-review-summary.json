@@ -1,0 +1,33 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    {
+      "id": "66a42b18",
+      "severity": "P2",
+      "file": "frontend/src/components/tickets/index.tsx",
+      "line": 146,
+      "claim": "While one Advance request is in flight, pressing Advance on any other ticket does nothing and gives no feedback. The busy flag is one board-wide ref, so the other buttons still look enabled and the technician can believe a second ticket was advanced when no request was sent. Already reported in the pre-PR review as 66a42b18 and still open in the PR.",
+      "evidence": "if (!next || busyRef.current) return;",
+      "fix": "Keep the pending ticket ids in state and disable only those tickets' Advance buttons, or disable all Advance buttons while a request is pending.",
+      "_from": "pr-review"
+    },
+    {
+      "id": "e4829261",
+      "severity": "P3",
+      "file": "frontend/src/utils/ticket-service.ts",
+      "line": 124,
+      "claim": "The list has no paging or limit and is sorted oldest first, and Resolved tickets are never removed. If the Supabase API row cap applies (1000 rows by default; this project's setting was not checked), the newest tickets would silently disappear from the board once the table passes the cap. Not a problem at the current seed size.",
+      "evidence": "const { data, error } = await query.order(\"created_at\").order(\"ticket_id\");",
+      "fix": "In a follow-up, read the rows in pages with .range() until all are loaded, or always load every open ticket and limit only the Resolved list.",
+      "_from": "pr-review"
+    }
+  ],
+  "blocking_open": 0,
+  "p0": 0,
+  "p1": 0,
+  "p2": 1,
+  "p3": 1,
+  "code_hash": "d23fd5801b9a70786a958d61b30617d23af9db70007878705957ac1901d6a492",
+  "dropped_without_evidence": 0,
+  "dropped_findings": []
+}
