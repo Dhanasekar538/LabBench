@@ -1,5 +1,4 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createServerClient } from "@supabase/ssr";
 import {
   balanceOf,
   createFixture,
@@ -7,10 +6,9 @@ import {
   serviceClient,
   type Fixture,
 } from "./helpers/fixtures";
+import { signIn } from "./helpers/session";
 
 const BASE = process.env.API_BASE_URL ?? "http://localhost:3101";
-const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 const PASSWORD = process.env.SEED_USER_PASSWORD!;
 const NOW = "2026-03-02T08:00:00Z";
 
@@ -20,19 +18,6 @@ type Json = any;
 const fx: Record<string, Fixture> = {};
 const cookies: Record<string, string> = {};
 const db = serviceClient();
-
-async function signIn(email: string): Promise<string> {
-  const jar = new Map<string, string>();
-  const supabase = createServerClient(URL_, ANON, {
-    cookies: {
-      getAll: () => [...jar].map(([name, value]) => ({ name, value })),
-      setAll: (list) => list.forEach(({ name, value }) => jar.set(name, value)),
-    },
-  });
-  const { error } = await supabase.auth.signInWithPassword({ email, password: PASSWORD });
-  if (error) throw new Error(`sign-in failed for ${email}: ${error.message}`);
-  return [...jar].map(([n, v]) => `${n}=${v}`).join("; ");
-}
 
 async function book(
   body: unknown,

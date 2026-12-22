@@ -1,0 +1,4 @@
+[
+ {"path":"frontend/src/utils/report-service.ts","line":38,"body":"P3: a range ending on 9999-12-31 passes validation, but the exclusive end becomes an expanded-year timestamp that Postgres is expected to reject, giving 500 (read from the code, not run). Fix: bound the accepted years in reportQuerySchema."},
+ {"path":"frontend/src/components/reports/index.tsx","line":102,"body":"P3: 'Download CSV' is a plain link, so an expired session or a failed read navigates away to the raw JSON error. Fix: fetch in a click handler and show the existing error card, or accept as a limitation."}
+]

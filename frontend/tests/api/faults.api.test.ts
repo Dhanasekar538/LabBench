@@ -1,10 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createServerClient } from "@supabase/ssr";
 import { serviceClient } from "./helpers/fixtures";
+import { signIn } from "./helpers/session";
 
 const BASE = process.env.API_BASE_URL ?? "http://localhost:3101";
-const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 const PASSWORD = process.env.SEED_USER_PASSWORD!;
 const NOW = "2026-03-02T08:00:00Z";
 const NOW_ISO = "2026-03-02T08:00:00.000Z";
@@ -23,19 +21,6 @@ const cookies: Record<string, string> = {};
 // created: it is the unknown id of the 404 case. Seed equipment is never touched.
 const eq = (n: number) => `E-US008-${String(n).padStart(2, "0")}`;
 const OWN_IDS = Array.from({ length: 19 }, (_, i) => eq(i + 1));
-
-async function signIn(email: string): Promise<string> {
-  const jar = new Map<string, string>();
-  const supabase = createServerClient(URL_, ANON, {
-    cookies: {
-      getAll: () => [...jar].map(([name, value]) => ({ name, value })),
-      setAll: (list) => list.forEach(({ name, value }) => jar.set(name, value)),
-    },
-  });
-  const { error } = await supabase.auth.signInWithPassword({ email, password: PASSWORD });
-  if (error) throw new Error(`sign-in failed for ${email}: ${error.message}`);
-  return [...jar].map(([n, v]) => `${n}=${v}`).join("; ");
-}
 
 async function removeOwnRows() {
   const t = await db.from("maintenance_tickets").select("ticket_id").in("equipment_id", OWN_IDS);

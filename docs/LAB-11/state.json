@@ -1,0 +1,289 @@
+{
+  "schema": 1,
+  "key": "LAB-11",
+  "mode": "jira",
+  "branch": "feature/LAB-11-review-utilization-and-activity",
+  "base_branch": "main",
+  "harness_version": "2.6.3",
+  "created": "2026-12-22T09:22:55Z",
+  "updated": "2026-12-22T10:54:35Z",
+  "context": {
+    "TICKET_KEY": "LAB-11",
+    "TICKET_URL": "https://bitcot-team-fxa09g1l.atlassian.net/browse/LAB-11",
+    "CLOUD_ID": "69ff8680-5937-4551-951b-d75133d6616d",
+    "STORY_ID": "US-011",
+    "STORY_TITLE": "Review utilization and activity",
+    "STORY_PERSONA": "As a lab manager I want a utilization report with CSV export and an activity feed so that I can plan purchases and audit changes.",
+    "STORY_PRIORITY": "Medium",
+    "ISSUE_TYPE": "Story",
+    "TICKET_STATUS": "To Do",
+    "LABELS": [
+      "reporting",
+      "ui"
+    ],
+    "ASSIGNEE_ACCOUNT_ID": null,
+    "LINKED_REQUIREMENTS": [
+      "FR-011",
+      "FR-012",
+      "NFR-007"
+    ],
+    "ACCEPTANCE_CRITERIA": [
+      {
+        "id": "AC-049",
+        "text": "[API] Given operating hours are 12 h a day, and cancelled or Needs Reschedule bookings are excluded, when the manager requests the report for 2026-03-03 to 2026-03-03 grouped by equipment, then eight rows are returned; E-101 shows 2 bookings, 180 minutes, 54 credits and 25.0 percent, and every other row shows zeros.",
+        "requirement": "FR-011"
+      },
+      {
+        "id": "AC-050",
+        "text": "[API] Given the same rules apply, when the report covers 2026-03-03 to 2026-03-04 grouped by group, then G-BIO shows 180 minutes and 54 credits, G-CHEM shows 120 minutes and 20 credits, and G-PHYS shows zeros.",
+        "requirement": "FR-011"
+      },
+      {
+        "id": "AC-051",
+        "text": "[API] Given from is after to, or the range exceeds 92 days, when the report is requested, and also by a researcher and by the auditor, then the bad range returns 400 VALIDATION_ERROR, the researcher gets 403 and the auditor gets 200.",
+        "requirement": "FR-011"
+      },
+      {
+        "id": "AC-052",
+        "text": "[Unit] Given the report is exported with format=csv, when a cell would start with =, +, - or @, then the response is text/csv with a header row, the same rows as the JSON, and such cells are prefixed with an apostrophe.",
+        "requirement": "FR-011"
+      },
+      {
+        "id": "AC-053",
+        "text": "[E2E] Given a manager opens /reports, when they set a date range and press 'Run report', then a table, a horizontal bar chart of utilization percent per equipment and a 'Download CSV' button appear, and the chart has a text alternative listing the values.",
+        "requirement": "FR-011"
+      },
+      {
+        "id": "AC-054",
+        "text": "[API] Given bookings, cancellations, ticket moves and status changes have written events, when a manager or auditor opens GET /activity, then events are returned newest first, 20 per page with a cursor, each with actor role, action, entity and requestId; a researcher gets 403.",
+        "requirement": "FR-012"
+      }
+    ],
+    "TEST_CASES": [
+      {
+        "id": "TC-049",
+        "text": "Utilization by equipment: eight rows are returned; E-101 shows 2 bookings, 180 minutes, 54 credits and 25.0 percent, and every other row shows zeros."
+      },
+      {
+        "id": "TC-050",
+        "text": "Utilization by group: G-BIO shows 180 minutes and 54 credits, G-CHEM shows 120 minutes and 20 credits, and G-PHYS shows zeros."
+      },
+      {
+        "id": "TC-051",
+        "text": "Report access and range: the bad range returns 400 VALIDATION_ERROR, the researcher gets 403 and the auditor gets 200."
+      },
+      {
+        "id": "TC-052",
+        "text": "CSV export safe: the response is text/csv with a header row, the same rows as the JSON, and such cells are prefixed with an apostrophe."
+      },
+      {
+        "id": "TC-053",
+        "text": "Report page UI: a table, a horizontal bar chart of utilization percent per equipment and a 'Download CSV' button appear, and the chart has a text alternative listing the values."
+      },
+      {
+        "id": "TC-054",
+        "text": "Activity feed: events are returned newest first, 20 per page with a cursor, each with actor role, action, entity and requestId; a researcher gets 403."
+      }
+    ],
+    "CODE_ARTIFACTS": [],
+    "REMOTE_LINKS": [],
+    "API_SPECS": [],
+    "CROSS_PROJECT_LINKS": [],
+    "DEPENDENCIES": [
+      "US-005"
+    ],
+    "CURRENT_USER_ACCOUNT_ID": "712020:cb9b8025-9000-4856-a689-64291a3ae97a"
+  },
+  "facts": {
+    "scope": "architectural",
+    "has_ui": true,
+    "has_schema": false,
+    "has_phi": false,
+    "has_figma": false,
+    "tiers_not_applicable": []
+  },
+  "stages": {
+    "context": {
+      "status": "done",
+      "at": "2026-12-22T09:23:04Z",
+      "next_agent": "plan-writer:brainstorming"
+    },
+    "brainstorm": {
+      "status": "done",
+      "at": "2026-12-22T09:27:23Z",
+      "next_agent": "plan-writer:planning"
+    },
+    "plan": {
+      "status": "done",
+      "at": "2026-12-22T09:28:43Z",
+      "next_agent": "plan-writer:building-mockups"
+    },
+    "mockup": {
+      "status": "done",
+      "at": "2026-12-22T09:29:51Z",
+      "next_agent": "plan-writer:decision-brief"
+    },
+    "decision": {
+      "status": "done",
+      "at": "2026-12-22T09:32:03Z",
+      "next_agent": "main:branch"
+    },
+    "branch": {
+      "status": "done",
+      "at": "2026-12-22T09:32:07Z",
+      "next_agent": "plan-writer:task-breakdown"
+    },
+    "tasks": {
+      "status": "done",
+      "at": "2026-12-22T09:32:42Z",
+      "next_agent": "code-implementer:implementing-tasks"
+    },
+    "implement": {
+      "status": "done",
+      "at": "2026-12-22T09:38:06Z",
+      "next_agent": "test-writer:writing-tests"
+    },
+    "tests": {
+      "status": "done",
+      "at": "2026-12-22T10:46:20Z",
+      "next_agent": "main:running-checks"
+    },
+    "checks": {
+      "status": "done",
+      "at": "2026-12-22T10:46:54Z",
+      "next_agent": "code-reviewer:code-review"
+    },
+    "review": {
+      "status": "done",
+      "at": "2026-12-22T10:48:17Z",
+      "next_agent": "code-reviewer:auditing"
+    },
+    "audits": {
+      "status": "done",
+      "at": "2026-12-22T10:48:42Z",
+      "next_agent": "main:pr-gate"
+    },
+    "pr_gate": {
+      "status": "done",
+      "at": "2026-12-22T10:49:48Z",
+      "next_agent": "main:shipping-pr"
+    },
+    "ship": {
+      "status": "done",
+      "at": "2026-12-22T10:50:29Z",
+      "next_agent": "code-reviewer:reviewing-pr"
+    },
+    "pr_review": {
+      "status": "done",
+      "at": "2026-12-22T10:53:10Z",
+      "next_agent": "main:writing-docs"
+    },
+    "docs": {
+      "status": "done",
+      "at": "2026-12-22T10:54:33Z",
+      "next_agent": "done"
+    }
+  },
+  "next_agent": {
+    "agent": "done",
+    "after": "docs",
+    "at": "2026-12-22T10:54:34Z"
+  },
+  "flags": {
+    "CHECKS_PASSED": {
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-22T10:54:35Z"
+    },
+    "BUILD_PASSED": {
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-22T10:54:35Z"
+    },
+    "CODE_REVIEW_PASSED": {
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-22T10:54:35Z"
+    },
+    "UNIT_TESTS_PASSED": {
+      "status": "pass",
+      "reason": "250/250 passed",
+      "at": "2026-12-22T10:54:35Z"
+    },
+    "API_TESTS_PASSED": {
+      "status": "pass",
+      "reason": "161/161 passed",
+      "at": "2026-12-22T10:54:35Z"
+    },
+    "E2E_PASSED": {
+      "status": "pass",
+      "reason": "55/55 passed",
+      "at": "2026-12-22T10:54:35Z"
+    },
+    "TRACEABILITY_PASSED": {
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-22T10:54:35Z"
+    },
+    "AUDITS_PASSED": {
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-22T10:54:35Z"
+    },
+    "FIGMA_CHECK_PASSED": {
+      "status": "na",
+      "reason": "no Figma link",
+      "at": "2026-12-22T10:54:35Z"
+    },
+    "PR_REVIEW_PASSED": {
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-22T10:54:35Z"
+    },
+    "DOCS_PUBLISHED": {
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-22T10:54:35Z"
+    }
+  },
+  "waivers": [],
+  "signoffs": [],
+  "approvals": {
+    "plan-approval": {
+      "source": "user-prompt",
+      "note": "APPROVED LAB-11. has_phi false confirmed (synthetic data only).",
+      "at": "2026-12-22T09:32:00+00:00",
+      "input_keys": [
+        "cwd",
+        "hook_event_name",
+        "permission_mode",
+        "prompt",
+        "prompt_id",
+        "scratchpad_dir",
+        "session_id",
+        "transcript_path"
+      ]
+    },
+    "pr-gate": {
+      "source": "user-prompt",
+      "note": "APPROVED",
+      "at": "2026-12-22T10:49:45+00:00",
+      "input_keys": [
+        "cwd",
+        "hook_event_name",
+        "permission_mode",
+        "prompt",
+        "prompt_id",
+        "scratchpad_dir",
+        "session_id",
+        "transcript_path"
+      ]
+    }
+  },
+  "deviations": [],
+  "decisions": [],
+  "pr": {
+    "number": 13,
+    "url": "https://github.com/Dhanasekar538/LabBench/pull/13"
+  }
+}

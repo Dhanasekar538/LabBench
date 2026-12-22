@@ -1,0 +1,73 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    {
+      "id": "a69a7434",
+      "severity": "P2",
+      "file": "frontend/src/components/activity/index.tsx",
+      "line": 47,
+      "claim": "The change adds a fourth identical copy of the utcStamp helper. The same function body already exists in components/bookings/index.tsx:67, components/credits/index.tsx:51 and components/tickets/index.tsx:52. frontend-structure.md says: 'If the same UI pattern or code appears in 2 or more modules' extract it, with shared functions in /src/utils. The UTC display rule (CLAUDE.md code rule 8) now has to be kept correct in four places.",
+      "evidence": "function utcStamp(iso: string): string {",
+      "fix": "Export one utcStamp from a shared file such as frontend/src/utils/utc-format.ts and import it in components/activity/index.tsx. Replace the three existing copies in the same change or as a follow-up.",
+      "_from": "review-quality"
+    },
+    {
+      "id": "b80815dd",
+      "severity": "P3",
+      "file": "frontend/tests/api/helpers/session.ts",
+      "line": 60,
+      "claim": "The sign-in lock is not enforced once the wait runs out. After 100 attempts of 200 ms (about 20 s) the loop ends without the lock, the code continues, and the finally block removes the lock directory even if another worker holds it. A lock left by a killed run also costs about 20 s per user. A beforeAll that signs in four users one after another could then exceed the 60 s hookTimeout in vitest.api.config.ts.",
+      "evidence": "for (let attempt = 0; attempt < 100; attempt++) {",
+      "fix": "Track whether the lock was acquired and call rmdirSync only in that case. Treat a lock directory older than a few seconds (by mtime) as stale and remove it, and throw a clear error when the wait runs out.",
+      "_from": "review-quality"
+    },
+    {
+      "id": "85e40e96",
+      "severity": "P3",
+      "file": "frontend/tests/api/helpers/session.ts",
+      "line": 45,
+      "claim": "cachedSession never writes a refreshed session back to the cache file. When the stored access token has expired, getSession() refreshes it into the in-memory jar only, and the function returns that jar while the file keeps the old tokens. Later test files then load the expired token and refresh again, which works against the stated goal of one sign-in per user to stay under the Auth rate limit.",
+      "evidence": "const { data } = await supabase.auth.getSession();",
+      "fix": "After the checks pass, save the jar to fileFor(email) if it changed, using the same tmp-and-rename write as session(). Alternatively, return null for an expired stored token so session() signs in and saves the result.",
+      "_from": "review-quality"
+    },
+    {
+      "id": "07291b6c",
+      "severity": "P2",
+      "file": "frontend/tests/api/helpers/session.ts",
+      "line": 9,
+      "claim": "Scope drift: the change adds a cross-run login session cache for the API tier (live tokens stored in the OS temp folder, with a lock) and moves the nine existing API test files and createFixture onto it. No LAB-11 acceptance criterion asks for this. plan.md step 13 lists only the seven new test files, tasks.md does not list these files, and state.json has an empty deviations list. The in-file comment gives an Auth rate limit reason, but the plan, tasks and implementation report do not record it.",
+      "evidence": "// One Supabase sign-in per synthetic user, shared by every test file and by re-runs, so the",
+      "fix": "Record the shared session helper and the edits to existing API tests as a declared deviation, with the rate-limit reason, in the LAB-11 docs and PR body, or move them to a separate change.",
+      "_from": "review-spec"
+    },
+    {
+      "id": "5df347e6",
+      "severity": "P3",
+      "file": "frontend/src/components/hoc/header.tsx",
+      "line": 68,
+      "claim": "AC-053/AC-054 screens: docs/LAB-11/mockup.html marks the active Reports or Activity header link with aria-current=\"page\" (and bold), and T-006 says the links match mockup.html. The implemented links never set it, and the difference is not declared in plan.md or the implementation report rulings. Rated P3, not P1, because plan.md does not name the mockup as bound HTML, no AC requires the attribute, the existing header links do not set it either, and the same gap was rated P3 in LAB-9.",
+      "evidence": "href={AUTHENTICATED_PATH.REPORTS}",
+      "fix": "Set aria-current=\"page\" on the link whose path is current (the header is a server component, so this needs a small client link using usePathname), or record the omission as a declared deviation.",
+      "_from": "review-spec"
+    },
+    {
+      "id": "bedb69fc",
+      "severity": "P3",
+      "file": "frontend/src/components/activity/index.tsx",
+      "line": 169,
+      "claim": "AC-054 screen: the activity markup drops the ids in docs/LAB-11/mockup.html (a-loading, a-empty, a-error, a-denied, a-list, events, more-error, more, count) and the section labelled by h-activity, while the reports screen keeps most of its mockup ids. T-008 says the screen matches the mockup's activity section, and the difference is not declared. Visible copy, roles, table caption and column headings match, so there is no user impact.",
+      "evidence": "<div style={styles.scroll} tabIndex={0} role=\"region\" aria-label=\"Activity table\">",
+      "fix": "Add the mockup ids and the labelled section to the activity screen as was done for reports, or record the omission as a declared deviation.",
+      "_from": "review-spec"
+    }
+  ],
+  "blocking_open": 0,
+  "p0": 0,
+  "p1": 0,
+  "p2": 2,
+  "p3": 4,
+  "code_hash": "b0e24efb1828a7f8447574f8159d1e53920b52e2a09026fc5adabc399fbe71a6",
+  "dropped_without_evidence": 0,
+  "dropped_findings": []
+}
