@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-9: maintenance ticket lifecycle, plan decision</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1f2937;--muted:#5b6472;--line:#e3e6eb;--accent:#3b5bdb;--accent-soft:#eef4ff;
+  --ok:#1a7f37;--ok-soft:#e6f4ea;--warn:#9a6700;--warn-soft:#fff4e5;--bad:#cf222e;--bad-soft:#fdecee;--radius:12px}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a21;--fg:#e8eaed;--muted:#9aa3af;--line:#2a2f3a;
+  --accent:#8ea2ff;--accent-soft:#1d2440;--ok-soft:#13261a;--warn-soft:#2b2210;--bad-soft:#2d1518}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg)}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 64px}
+header.hero{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:var(--radius);padding:24px 28px}
+.eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.2;margin:0 0 12px}
+h2{font-size:clamp(20px,2.6vw,28px);line-height:1.3;margin:0 0 12px}
+h3{font-size:17px;margin:0 0 8px}
+.decision{font-size:19px;margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.chip{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--fg);border:1px solid var(--line)}
+.chip.wait{background:var(--warn-soft)}
+.reply{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.reply div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.reply code{font-weight:700}
+nav.toc{position:sticky;top:0;z-index:2;background:var(--bg);padding:12px 0;margin:8px 0;display:flex;gap:6px;flex-wrap:wrap}
+nav.toc a{font-size:14px;color:var(--fg);text-decoration:none;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--accent);outline:none}
+section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 26px;margin:16px 0;scroll-margin-top:64px}
+.lead{color:var(--muted);margin-top:-4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+tr.chosen td:first-child{font-weight:700}
+tr.chosen td:first-child::after{content:" (chosen)";color:var(--ok);font-weight:600}
+.table-scroll{overflow-x:auto}
+[data-status]{border-left:4px solid var(--line)}
+[data-status=confirmed],[data-status=tested]{border-left-color:var(--ok)}
+[data-status=proposed],[data-status=inference]{border-left-color:var(--warn)}
+[data-status=assumption],[data-status=unknown]{border-left-color:var(--bad)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px}
+.pill.confirmed,.pill.tested{background:var(--ok-soft);color:var(--ok)}
+.pill.proposed,.pill.inference{background:var(--warn-soft);color:var(--warn)}
+.pill.assumption,.pill.unknown{background:var(--bad-soft);color:var(--bad)}
+figure.diagram-card{margin:18px 0 0;border:1px solid var(--line);border-radius:10px;background:#fff;padding:14px;overflow-x:auto}
+figure.diagram-card svg{display:block;min-width:560px;margin:0 auto}
+figcaption{font-weight:600;color:#1f2937;margin-bottom:8px}
+figcaption span{display:block;font-weight:400;font-size:14px;color:#5b6472}
+.scroll-hint{display:none;font-size:13px;color:var(--muted)}
+ul.risks{list-style:none;padding:0;margin:0}
+ul.risks li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--bg)}
+.sev{font-size:12px;font-weight:700;margin-right:6px}
+ol.steps{padding-left:20px}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
+@media (max-width:680px){.wrap{padding:12px 10px 40px}header.hero,section{padding:18px 16px;scroll-margin-top:112px}.scroll-hint{display:block}}
+@media print{nav.toc{display:none}body{background:#fff}section,header.hero{break-inside:avoid;border-color:#ccc}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero" id="decision">
+  <p class="eyebrow">LAB-9 · US-009 · Plan decision</p>
+  <h1>Technicians move a maintenance ticket to Resolved, and equipment returns to service</h1>
+  <p class="decision">Approve building the ticket board at <code>/tickets</code> on one new database function, <code>advance_ticket</code>, and one new table, <code>ticket_events</code>, as one story and one pull request.</p>
+  <p class="decision"><strong>APPROVED also records THARUN's sign-off</strong> for the new <code>ticket_events</code> grants (<code>service_role</code>: select, insert; row level security on, no policy) and the execute grant on <code>advance_ticket</code> (<code>service_role</code> only). There is no session or cookie change.</p>
+  <ul class="chips">
+    <li class="chip wait">Awaiting your decision</li>
+    <li class="chip">AC-042, AC-043, AC-044, AC-045 covered</li>
+    <li class="chip">Tiers: unit · api · e2e</li>
+    <li class="chip">No new packages</li>
+  </ul>
+  <div class="reply">
+    <div><code>APPROVED</code><br>Build it as planned, including the grants above.</div>
+    <div><code>SUGGESTIONS: …</code><br>Change the plan first.</div>
+    <div><code>REJECTED</code><br>Stop this run.</div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#problem">Problem</a><a href="#plan">Plan</a><a href="#tradeoffs">Trade-offs</a>
+  <a href="#evidence">Evidence</a><a href="#risks">Risks</a><a href="#next">Next</a>
+</nav>
+
+<section id="problem">
+  <h2>Problem and outcome</h2>
+  <p class="lead">Lab Technicians cannot work a reported fault through to the end.</p>
+  <div class="grid2">
+    <div class="card"><h3>Today</h3><p>The ticket status route is a stub that answers 501, and there is no ticket board. A fault can be reported, but its ticket cannot be moved on.</p></div>
+    <div class="card"><h3>After this change</h3><ul>
+      <li>AC-042: a ticket moves Reported, Triaged, InRepair, Resolved, one step at a time, and each step records who and when. Skipping is refused.</li>
+      <li>AC-043: resolving the last open Critical ticket makes Out of Service equipment Available.</li>
+      <li>AC-044: researchers are refused, Resolved tickets are closed, and a stale version is refused.</li>
+      <li>AC-045: the board shows three columns and a Resolved list; Advance moves a card without a page reload.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="plan">
+  <h2>Plan</h2>
+  <p class="lead">One additive migration, then the API, then the board. All status changes go through <code>advance_ticket</code>, in one transaction. Paths are under <code>frontend/</code> unless they start with <code>supabase/</code>.</p>
+  <ol class="steps">
+    <li>Migration in <code>supabase/migrations/</code>: <code>ticket_events</code>, <code>advance_ticket</code> and their grants. No DROP, TRUNCATE or DELETE statement. Dry run first.</li>
+    <li>Rules and types: <code>src/utils/ticket-rules.ts</code> (new), <code>src/types/ticket-type.ts</code>.</li>
+    <li>Service: <code>src/utils/ticket-service.ts</code> (new).</li>
+    <li>List route: <code>src/app/api/tickets/route.ts</code> (new GET).</li>
+    <li>Advance route: <code>src/app/api/tickets/[ticketId]/status/route.ts</code> (replaces the stub).</li>
+    <li>Board: <code>src/app/(private)/tickets/page.tsx</code>, <code>src/components/tickets/index.tsx</code>.</li>
+    <li>Navigation: <code>src/utils/routes.ts</code>, <code>src/components/hoc/header.tsx</code>.</li>
+    <li>Tests: <code>tests/unit/ticket-rules.test.ts</code>, <code>tests/api/tickets.api.test.ts</code>, <code>playwright_tests/e2e/LAB-9.spec.ts</code>, and an update to <code>tests/api/role-guard.api.test.ts</code>.</li>
+  </ol>
+  <h3>Who can do what</h3>
+  <div class="table-scroll"><table>
+    <tr><th>Role</th><th>Board and ticket list</th><th>Advance</th></tr>
+    <tr><td>Lab Technician</td><td>Yes, without reporter id</td><td>Yes</td></tr>
+    <tr><td>Lab Manager, Auditor</td><td>Yes, with reporter id</td><td>Button disabled; API returns 403</td></tr>
+    <tr><td>Researcher</td><td>403; the page says not allowed</td><td>403</td></tr>
+  </table></div>
+  <h3>Scope facts to confirm</h3>
+  <ul>
+    <li><code>has_ui</code>: true. A new <code>/tickets</code> screen and a header link.</li>
+    <li><code>has_schema</code>: true. A new table, a new database function and new grants.</li>
+    <li><strong><code>has_phi</code>: false. No HIPAA audit will run.</strong> The data is synthetic lab data with no health data (NFR-001).</li>
+    <li><code>has_figma</code>: false. The ticket has no Figma link and no bound HTML file.</li>
+  </ul>
+  <p>Out of scope: flagging or refunding bookings and any change to Needs Reschedule bookings (US-010); backfilled history; comments, assignment, reopening, filtering UI, drag and drop; the activity feed (US-011). The screen mockup is <code>mockup.html</code> in this folder.</p>
+  <p class="scroll-hint">Swipe diagrams sideways to see all of them →</p>
+<figure class="diagram-card" id="fig-flow"><figcaption>Flow<span>Build order, then the equipment rule applied when a ticket is resolved.</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plan flow diagram" data-diagram="flow" viewBox="0 0 612 1730" width="100%" style="max-width:612px;height:auto">
+<title>Plan flow diagram</title>
+<defs><marker id="arrow-flow" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3B5BDB"/></marker></defs>
+<line data-edge="A-M" x1="306.0" y1="92.0" x2="306.0" y2="180.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="M-R" x1="306.0" y1="270.0" x2="306.0" y2="349.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="R-S" x1="306.0" y1="421.0" x2="306.0" y2="509.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="S-L" x1="306.0" y1="581.0" x2="306.0" y2="678.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="L-P" x1="306.0" y1="732.0" x2="306.0" y2="838.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="P-B" x1="306.0" y1="892.0" x2="306.0" y2="989.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="B-N" x1="306.0" y1="1061.0" x2="306.0" y2="1149.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="N-T" x1="306.0" y1="1221.0" x2="306.0" y2="1318.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="T-C" x1="306.0" y1="1372.0" x2="306.0" y2="1467.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<line data-edge="C-E" x1="278.2" y1="1535.1" x2="178.3" y2="1643.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<text x="234.3" y="1585.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">yes</text>
+<line data-edge="C-F" x1="334.4" y1="1534.9" x2="437.1" y2="1643.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-flow)"/>
+<text x="391.7" y="1584.9" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">no</text>
+<g data-node="A"><rect x="200.0" y="38.0" width="212" height="54" rx="22" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="306.0" y="60.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="306.0" dy="0">Lab Technician works a</tspan><tspan x="306.0" dy="18">maintenance ticket</tspan></text></g>
+<g data-node="M"><rect x="176.0" y="180.0" width="260" height="90" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="306.0" y="202.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="306.0" dy="0">Migration creates</tspan><tspan x="306.0" dy="18">ticket_events table and</tspan><tspan x="306.0" dy="18">advance_ticket function with</tspan><tspan x="306.0" dy="18">grants</tspan></text></g>
+<g data-node="R"><rect x="172.0" y="349.0" width="268" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="306.0" y="371.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="306.0" dy="0">Ticket rules: next status and</tspan><tspan x="306.0" dy="18">transition check in</tspan><tspan x="306.0" dy="18">ticket-rules.ts</tspan></text></g>
+<g data-node="S"><rect x="176.0" y="509.0" width="260" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="306.0" y="531.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="306.0" dy="0">Ticket service lists tickets</tspan><tspan x="306.0" dy="18">with history and calls</tspan><tspan x="306.0" dy="18">advance_ticket</tspan></text></g>
+<g data-node="L"><rect x="180.0" y="678.0" width="252" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="306.0" y="700.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="306.0" dy="0">List route GET /api/tickets</tspan><tspan x="306.0" dy="18">with optional status query</tspan></text></g>
+<g data-node="P"><rect x="176.0" y="838.0" width="260" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="306.0" y="860.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="306.0" dy="0">Advance route PATCH replaces</tspan><tspan x="306.0" dy="18">the 501 stub</tspan></text></g>
+<g data-node="B"><rect x="184.0" y="989.0" width="244" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="306.0" y="1011.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="306.0" dy="0">Board with columns and</tspan><tspan x="306.0" dy="18">Resolved list, history and</tspan><tspan x="306.0" dy="18">Advance button</tspan></text></g>
+<g data-node="N"><rect x="184.0" y="1149.0" width="244" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="306.0" y="1171.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="306.0" dy="0">Navigation: board path and</tspan><tspan x="306.0" dy="18">header link for the board</tspan><tspan x="306.0" dy="18">roles</tspan></text></g>
+<g data-node="T"><rect x="188.0" y="1318.0" width="236" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="306.0" y="1340.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="306.0" dy="0">Tests: unit, api, e2e and</tspan><tspan x="306.0" dy="18">role-guard update</tspan></text></g>
+<g data-node="C"><polygon points="306.0,1467.0 439.0,1505.0 306.0,1543.0 173.0,1505.0" fill="#FFF4E5" stroke="#3B5BDB" stroke-width="1.6"/><text x="306.0" y="1500.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="306.0" dy="0">Last open Critical ticket</tspan><tspan x="306.0" dy="18">Resolved?</tspan></text></g>
+<g data-node="E"><rect x="20.0" y="1643.0" width="276" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="158.0" y="1669.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="158.0" dy="0">Equipment returns to Available</tspan></text></g>
+<g data-node="F"><rect x="324.0" y="1643.0" width="268" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="458.0" y="1669.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="458.0" dy="0">Equipment status is unchanged</tspan></text></g>
+</svg>
+
+</figure>
+<figure class="diagram-card" id="fig-sequence"><figcaption>Sequence<span>The main path when a technician presses Advance.</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sequence diagram" data-diagram="sequence" viewBox="0 0 1672 1030" width="100%" style="max-width:1672px;height:auto">
+<title>Sequence diagram</title>
+<defs><marker id="arrow-sequence" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3B5BDB"/></marker></defs>
+<line x1="96.0" y1="64.0" x2="96.0" y2="1020.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="U"><rect x="20.0" y="20" width="152" height="44" rx="22" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="96.0" y="46.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="96.0" dy="0">Lab Technician</tspan></text></g>
+<line x1="324.0" y1="64.0" x2="324.0" y2="1020.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="B"><rect x="212.0" y="20" width="224" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="324.0" y="38.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="324.0" dy="0">src/components/tickets/</tspan><tspan x="324.0" dy="16">index.tsx</tspan></text></g>
+<line x1="560.0" y1="64.0" x2="560.0" y2="1020.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="G"><rect x="476.0" y="20" width="168" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="560.0" y="46.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="560.0" dy="0">GET /api/tickets</tspan></text></g>
+<line x1="780.0" y1="64.0" x2="780.0" y2="1020.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="P"><rect x="684.0" y="20" width="192" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="780.0" y="38.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="780.0" dy="0">PATCH /api/tickets/</tspan><tspan x="780.0" dy="16">{ticketId}/status</tspan></text></g>
+<line x1="1028.0" y1="64.0" x2="1028.0" y2="1020.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="F"><rect x="916.0" y="20" width="224" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="1028.0" y="46.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="1028.0" dy="0">advance_ticket function</tspan></text></g>
+<line x1="1300.0" y1="64.0" x2="1300.0" y2="1020.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="MT"><rect x="1180.0" y="20" width="240" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="1300.0" y="46.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="1300.0" dy="0">maintenance_tickets table</tspan></text></g>
+<line x1="1556.0" y1="64.0" x2="1556.0" y2="1020.0" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<g data-node="TE"><rect x="1460.0" y="20" width="192" height="44" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="1556.0" y="46.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="1556.0" dy="0">ticket_events table</tspan></text></g>
+<line data-edge="U-B" x1="96.0" y1="100.0" x2="322.0" y2="100.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="209.0" y="93.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">1. Open the ticket board</text>
+<line data-edge="B-G" x1="324.0" y1="146.0" x2="558.0" y2="146.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="441.0" y="139.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">2. Request tickets with history</text>
+<line data-edge="G-MT" x1="560.0" y1="192.0" x2="1298.0" y2="192.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="929.0" y="185.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">3. Select tickets</text>
+<line data-edge="MT-G" x1="1300.0" y1="238.0" x2="562.0" y2="238.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="931.0" y="231.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">4. Ticket rows</text>
+<line data-edge="G-TE" x1="560.0" y1="284.0" x2="1554.0" y2="284.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="1057.0" y="277.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">5. Select history steps</text>
+<line data-edge="TE-G" x1="1556.0" y1="330.0" x2="562.0" y2="330.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="1059.0" y="323.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">6. Step rows</text>
+<line data-edge="G-B" x1="560.0" y1="376.0" x2="326.0" y2="376.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="443.0" y="369.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">7. tickets with history</text>
+<line data-edge="B-U" x1="324.0" y1="422.0" x2="98.0" y2="422.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="211.0" y="415.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">8. Columns and Resolved list</text>
+<line data-edge="U-B" x1="96.0" y1="468.0" x2="322.0" y2="468.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="209.0" y="461.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">9. Press Advance on a ticket</text>
+<line data-edge="B-P" x1="324.0" y1="514.0" x2="778.0" y2="514.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="551.0" y="507.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">10. Next status with If-Match version</text>
+<line data-edge="P-F" x1="780.0" y1="560.0" x2="1026.0" y2="560.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="903.0" y="553.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">11. Ticket, target status, actor and time</text>
+<line data-edge="F-MT" x1="1028.0" y1="606.0" x2="1298.0" y2="606.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="1163.0" y="599.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">12. Update status and version</text>
+<line data-edge="MT-F" x1="1300.0" y1="652.0" x2="1030.0" y2="652.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="1165.0" y="645.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">13. Updated ticket</text>
+<line data-edge="F-TE" x1="1028.0" y1="698.0" x2="1554.0" y2="698.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="1291.0" y="691.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">14. Insert step with actor and time</text>
+<line data-edge="TE-F" x1="1556.0" y1="744.0" x2="1030.0" y2="744.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="1293.0" y="737.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">15. Saved step</text>
+<line data-edge="F-P" x1="1028.0" y1="790.0" x2="782.0" y2="790.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="905.0" y="783.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">16. ticket and equipmentStatus</text>
+<line data-edge="P-B" x1="780.0" y1="836.0" x2="326.0" y2="836.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="553.0" y="829.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">17. 200 ticket and equipmentStatus</text>
+<line data-edge="B-G" x1="324.0" y1="882.0" x2="558.0" y2="882.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-sequence)"/>
+<text x="441.0" y="875.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">18. Reload tickets</text>
+<line data-edge="G-B" x1="560.0" y1="928.0" x2="326.0" y2="928.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="443.0" y="921.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">19. tickets with history</text>
+<line data-edge="B-U" x1="324.0" y1="974.0" x2="98.0" y2="974.0" stroke="#3B5BDB" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-sequence)"/>
+<text x="211.0" y="967.0" text-anchor="middle" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">20. Card moved and history shows the new step</text>
+</svg>
+
+</figure>
+<figure class="diagram-card" id="fig-component"><figcaption>Components<span>Files and routes by layer, and the tests that cover them.</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Component architecture diagram" data-diagram="component" viewBox="0 0 1378 940" width="100%" style="max-width:1378px;height:auto">
+<title>Component architecture diagram</title>
+<defs><marker id="arrow-component" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3B5BDB"/></marker></defs>
+<rect x="10" y="115.0" width="1358.0" height="102.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="139.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">UI layer</text>
+<rect x="10" y="267.0" width="1358.0" height="102.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="291.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">API layer</text>
+<rect x="10" y="419.0" width="1358.0" height="102.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="443.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">Service layer</text>
+<rect x="10" y="571.0" width="1358.0" height="102.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="595.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">Database</text>
+<rect x="10" y="723.0" width="1358.0" height="102.0" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="22" y="747.0" font-size="13" font-weight="600" fill="#1F2937" font-family="system-ui,sans-serif">Test coverage</text>
+<line data-edge="PAGE-BOARD" x1="556.0" y1="179.0" x2="584.0" y2="179.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="BOARD-GETR" x1="619.4" y1="206.0" x2="334.8" y2="309.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="BOARD-PATCHR" x1="714.6" y1="206.0" x2="789.4" y2="304.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="BOARD-RULES" x1="686.5" y1="206.0" x2="616.1" y2="461.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="HEADER-PATHS" x1="976.1" y1="201.0" x2="1095.9" y2="461.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="GETR-GETF" x1="356.0" y1="331.0" x2="384.0" y2="331.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="PATCHR-PATCHF" x1="948.0" y1="331.0" x2="976.0" y2="331.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="GETF-SVC" x1="488.5" y1="353.0" x2="363.5" y2="461.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="PATCHF-SVC" x1="976.0" y1="355.4" x2="448.0" y2="461.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="SVC-TYPES" x1="464.0" y1="483.0" x2="756.0" y2="483.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="RULES-TYPES" x1="728.0" y1="483.0" x2="756.0" y2="483.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="SVC-FN" x1="328.2" y1="505.0" x2="279.8" y2="613.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="SVC-MT" x1="365.2" y1="505.0" x2="491.4" y2="607.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="SVC-TE" x1="399.9" y1="505.0" x2="687.2" y2="607.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="FN-MT" x1="380.0" y1="635.0" x2="408.0" y2="635.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="FN-TE" x1="380.0" y1="635.0" x2="672.0" y2="635.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="FN-EQ" x1="380.0" y1="635.0" x2="888.0" y2="635.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<line data-edge="FN-LOG" x1="380.0" y1="635.0" x2="1072.0" y2="635.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-component)"/>
+<path data-edge="UT-RULES" d="M322.0,814.0 L322.0,835.0 L1276.0,835.0 L1276.0,435.0 L610.0,435.0 L610.0,459.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="1282.0" y="631.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<path data-edge="AT-PATCHF" d="M582.0,809.0 L582.0,849.0 L1290.0,849.0 L1290.0,331.0 L1222.0,331.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="942.0" y="845.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<path data-edge="AT-GETF" d="M582.0,809.0 L582.0,863.0 L1304.0,863.0 L1304.0,255.0 L514.0,255.0 L514.0,307.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="1310.0" y="555.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<path data-edge="RG-PATCHF" d="M850.0,814.0 L850.0,877.0 L1318.0,877.0 L1318.0,331.0 L1222.0,331.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="1090.0" y="873.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<path data-edge="E2E-PAGE" d="M1188.0,787.0 L1332.0,787.0 L1332.0,75.0 L434.0,75.0 L434.0,150.0" fill="none" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-component)"/>
+<text x="1338.0" y="427.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">covers</text>
+<g data-node="PAGE"><rect x="312.0" y="152.0" width="244" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="434.0" y="174.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="434.0" dy="0">src/app/(private)/tickets/</tspan><tspan x="434.0" dy="18">page.tsx</tspan></text></g>
+<g data-node="BOARD"><rect x="584.0" y="152.0" width="220" height="54" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="694.0" y="174.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="694.0" dy="0">src/components/tickets/</tspan><tspan x="694.0" dy="18">index.tsx</tspan></text></g>
+<g data-node="HEADER"><rect x="832.0" y="157.0" width="268" height="44" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/><text x="966.0" y="183.5" text-anchor="middle" font-size="13" fill="#78350f" font-family="system-ui,sans-serif"><tspan x="966.0" dy="0">src/components/hoc/header.tsx</tspan></text></g>
+<g data-node="GETR"><rect x="192.0" y="309.0" width="164" height="44" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.6"/><text x="274.0" y="335.5" text-anchor="middle" font-size="13" fill="#3b0764" font-family="system-ui,sans-serif"><tspan x="274.0" dy="0">GET /api/tickets</tspan></text></g>
+<g data-node="GETF"><rect x="384.0" y="309.0" width="260" height="44" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="514.0" y="335.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="514.0" dy="0">src/app/api/tickets/route.ts</tspan></text></g>
+<g data-node="PATCHR"><rect x="672.0" y="304.0" width="276" height="54" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.6"/><text x="810.0" y="326.5" text-anchor="middle" font-size="13" fill="#3b0764" font-family="system-ui,sans-serif"><tspan x="810.0" dy="0">PATCH /api/tickets/{ticketId}/</tspan><tspan x="810.0" dy="18">status</tspan></text></g>
+<g data-node="PATCHF"><rect x="976.0" y="304.0" width="244" height="54" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/><text x="1098.0" y="326.5" text-anchor="middle" font-size="13" fill="#78350f" font-family="system-ui,sans-serif"><tspan x="1098.0" dy="0">src/app/api/tickets/</tspan><tspan x="1098.0" dy="18">[ticketId]/status/route.ts</tspan></text></g>
+<g data-node="SVC"><rect x="212.0" y="461.0" width="252" height="44" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="338.0" y="487.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="338.0" dy="0">src/utils/ticket-service.ts</tspan></text></g>
+<g data-node="RULES"><rect x="492.0" y="461.0" width="236" height="44" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="610.0" y="487.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="610.0" dy="0">src/utils/ticket-rules.ts</tspan></text></g>
+<g data-node="TYPES"><rect x="756.0" y="461.0" width="228" height="44" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/><text x="870.0" y="487.5" text-anchor="middle" font-size="13" fill="#78350f" font-family="system-ui,sans-serif"><tspan x="870.0" dy="0">src/types/ticket-type.ts</tspan></text></g>
+<g data-node="PATHS"><rect x="1012.0" y="461.0" width="188" height="44" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/><text x="1106.0" y="487.5" text-anchor="middle" font-size="13" fill="#78350f" font-family="system-ui,sans-serif"><tspan x="1106.0" dy="0">src/utils/routes.ts</tspan></text></g>
+<g data-node="FN"><rect x="160.0" y="613.0" width="220" height="44" rx="4" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.6"/><text x="270.0" y="639.5" text-anchor="middle" font-size="13" fill="#581c87" font-family="system-ui,sans-serif"><tspan x="270.0" dy="0">advance_ticket function</tspan></text></g>
+<g data-node="MT"><path d="M408.0,614.0 A118.0,7 0 0 1 644.0,614.0 L644.0,656.0 A118.0,7 0 0 1 408.0,656.0 Z" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.6"/><path d="M408.0,614.0 A118.0,7 0 0 0 644.0,614.0" fill="none" stroke="#9333ea" stroke-width="1.6"/><text x="526.0" y="639.5" text-anchor="middle" font-size="13" fill="#581c87" font-family="system-ui,sans-serif"><tspan x="526.0" dy="0">maintenance_tickets table</tspan></text></g>
+<g data-node="TE"><path d="M672.0,614.0 A94.0,7 0 0 1 860.0,614.0 L860.0,656.0 A94.0,7 0 0 1 672.0,656.0 Z" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.6"/><path d="M672.0,614.0 A94.0,7 0 0 0 860.0,614.0" fill="none" stroke="#9333ea" stroke-width="1.6"/><text x="766.0" y="639.5" text-anchor="middle" font-size="13" fill="#581c87" font-family="system-ui,sans-serif"><tspan x="766.0" dy="0">ticket_events table</tspan></text></g>
+<g data-node="EQ"><path d="M888.0,614.0 A78.0,7 0 0 1 1044.0,614.0 L1044.0,656.0 A78.0,7 0 0 1 888.0,656.0 Z" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.6"/><path d="M888.0,614.0 A78.0,7 0 0 0 1044.0,614.0" fill="none" stroke="#9333ea" stroke-width="1.6"/><text x="966.0" y="639.5" text-anchor="middle" font-size="13" fill="#581c87" font-family="system-ui,sans-serif"><tspan x="966.0" dy="0">equipment table</tspan></text></g>
+<g data-node="LOG"><path d="M1072.0,614.0 A90.0,7 0 0 1 1252.0,614.0 L1252.0,656.0 A90.0,7 0 0 1 1072.0,656.0 Z" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.6"/><path d="M1072.0,614.0 A90.0,7 0 0 0 1252.0,614.0" fill="none" stroke="#9333ea" stroke-width="1.6"/><text x="1162.0" y="639.5" text-anchor="middle" font-size="13" fill="#581c87" font-family="system-ui,sans-serif"><tspan x="1162.0" dy="0">activity_log table</tspan></text></g>
+<g data-node="UT"><rect x="224.0" y="760.0" width="196" height="54" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="322.0" y="782.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="322.0" dy="0">tests/unit/</tspan><tspan x="322.0" dy="18">ticket-rules.test.ts</tspan></text></g>
+<g data-node="AT"><rect x="448.0" y="765.0" width="268" height="44" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="582.0" y="791.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="582.0" dy="0">tests/api/tickets.api.test.ts</tspan></text></g>
+<g data-node="RG"><rect x="744.0" y="760.0" width="212" height="54" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="850.0" y="782.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="850.0" dy="0">tests/api/</tspan><tspan x="850.0" dy="18">role-guard.api.test.ts</tspan></text></g>
+<g data-node="E2E"><rect x="984.0" y="760.0" width="204" height="54" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="1086.0" y="782.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="1086.0" dy="0">playwright_tests/e2e/</tspan><tspan x="1086.0" dy="18">LAB-9.spec.ts</tspan></text></g>
+</svg>
+
+</figure>
+<figure class="diagram-card" id="fig-journey"><figcaption>User journey<span>What the technician does, including a refused step.</span></figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="User journey diagram" data-diagram="journey" viewBox="0 0 612 1038" width="100%" style="max-width:612px;height:auto">
+<title>User journey diagram</title>
+<defs><marker id="arrow-journey" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3B5BDB"/></marker></defs>
+<line data-edge="Start-Load" x1="306.0" y1="96.0" x2="306.0" y2="216.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="Load-Press" x1="306.0" y1="288.0" x2="306.0" y2="403.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="Press-Check" x1="306.0" y1="457.0" x2="306.0" y2="570.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="Check-Move" x1="332.4" y1="638.9" x2="427.3" y2="750.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<text x="385.8" y="690.4" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">Yes</text>
+<line data-edge="Check-Err" x1="280.2" y1="639.0" x2="180.4" y2="759.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<text x="236.3" y="695.0" font-size="12" fill="#1F2937" font-family="system-ui,sans-serif">No</text>
+<line data-edge="Err-AC" x1="180.4" y1="813.0" x2="261.1" y2="910.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<line data-edge="Move-AC" x1="427.3" y1="822.0" x2="352.1" y2="910.0" stroke="#3B5BDB" stroke-width="1.6" marker-end="url(#arrow-journey)"/>
+<g data-node="Start"><rect x="172.0" y="52.0" width="268" height="44" rx="22" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><text x="306.0" y="78.5" text-anchor="middle" font-size="13" fill="#1e3a8a" font-family="system-ui,sans-serif"><tspan x="306.0" dy="0">Lab Technician opens /tickets</tspan></text></g>
+<g data-node="Load"><rect x="168.0" y="216.0" width="276" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="306.0" y="238.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="306.0" dy="0">System lists tickets in</tspan><tspan x="306.0" dy="18">Reported, Triaged and InRepair</tspan><tspan x="306.0" dy="18">columns plus a Resolved list</tspan></text></g>
+<g data-node="Press"><rect x="172.0" y="403.0" width="268" height="54" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="306.0" y="425.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="306.0" dy="0">Technician presses Advance on</tspan><tspan x="306.0" dy="18">a ticket</tspan></text></g>
+<g data-node="Check"><polygon points="306.0,570.0 447.0,608.0 306.0,646.0 165.0,608.0" fill="#FFF4E5" stroke="#3B5BDB" stroke-width="1.6"/><text x="306.0" y="603.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="306.0" dy="0">Is the ticket unchanged and</tspan><tspan x="306.0" dy="18">the next step valid?</tspan></text></g>
+<g data-node="Err"><rect x="20.0" y="759.0" width="276" height="54" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/><text x="158.0" y="781.5" text-anchor="middle" font-size="13" fill="#7f1d1d" font-family="system-ui,sans-serif"><tspan x="158.0" dy="0">System says the ticket changed</tspan><tspan x="158.0" dy="18">and reloads the list</tspan></text></g>
+<g data-node="Move"><rect x="324.0" y="750.0" width="268" height="72" rx="4" fill="#EEF4FF" stroke="#3B5BDB" stroke-width="1.6"/><text x="458.0" y="772.5" text-anchor="middle" font-size="13" fill="#1F2937" font-family="system-ui,sans-serif"><tspan x="458.0" dy="0">Card moves one column without</tspan><tspan x="458.0" dy="18">reload and history shows the</tspan><tspan x="458.0" dy="18">new step</tspan></text></g>
+<g data-node="AC"><rect x="176.0" y="910.0" width="260" height="108" rx="22" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><text x="306.0" y="932.5" text-anchor="middle" font-size="13" fill="#14532d" font-family="system-ui,sans-serif"><tspan x="306.0" dy="0">AC verified: AC-042 forward</tspan><tspan x="306.0" dy="18">steps, AC-043 equipment</tspan><tspan x="306.0" dy="18">restored, AC-044 permissions</tspan><tspan x="306.0" dy="18">and closed tickets, AC-045</tspan><tspan x="306.0" dy="18">ticket board</tspan></text></g>
+</svg>
+
+</figure>
+</section>
+
+<section id="tradeoffs">
+  <h2>Trade-offs</h2>
+  <p class="lead">Option A keeps every write in one transaction and follows the pattern the repo already uses.</p>
+  <div class="table-scroll"><table>
+    <tr><th>Option</th><th>Gains</th><th>Costs</th></tr>
+    <tr class="chosen"><td>Option A: One database function with a ticket_events table</td><td>Matches <code>data_model.md</code>; every write is one transaction and safe under parallel requests.</td><td>The transition rule exists in SQL and in TypeScript, so API tests must cover the SQL side.</td></tr>
+    <tr><td>Option B: Triggers on maintenance_tickets</td><td>Less function code.</td><td>Rejected: actor, role, request id and time must be stored on the ticket row; telling the refusals apart needs a second read; logic is hidden.</td></tr>
+    <tr><td>Option C: No new table, history read from activity_log</td><td>One table and its grants fewer.</td><td>Rejected: departs from <code>data_model.md</code> and ties the board to the audit feed US-011 reads.</td></tr>
+  </table></div>
+</section>
+
+<section id="evidence">
+  <h2>Evidence</h2>
+  <p class="lead">Nothing in this plan has been built or tested yet.</p>
+  <div class="table-scroll"><table>
+    <tr><th>Claim</th><th>Status</th><th>Source</th></tr>
+<tr data-status="confirmed"><td>The status route is a 501 stub that allows Lab Technician and Lab Manager.</td><td><span class="pill confirmed">confirmed</span></td><td>frontend/src/app/api/tickets/[ticketId]/status/route.ts</td></tr>
+<tr data-status="confirmed"><td>The package names a ticket_events table with ticket_id, from_status, to_status, actor_id and at.</td><td><span class="pill confirmed">confirmed</span></td><td>data_model.md</td></tr>
+<tr data-status="confirmed"><td>The contract defines GET /tickets with history and PATCH status with If-Match, 403, 409, 412 and 428.</td><td><span class="pill confirmed">confirmed</span></td><td>api_contract.yaml</td></tr>
+<tr data-status="confirmed"><td>US-008, which this story depends on, is merged into main (PR #11).</td><td><span class="pill confirmed">confirmed</span></td><td>git log origin/main: 12ea1ff</td></tr>
+<tr data-status="confirmed"><td>Only a Lab Technician advances tickets; this removes Lab Manager from the current stub.</td><td><span class="pill confirmed">confirmed</span></td><td>Answer 2, brainstorm.md</td></tr>
+<tr data-status="confirmed"><td>History holds only steps recorded from now on, so seed tickets start with an empty history.</td><td><span class="pill confirmed">confirmed</span></td><td>Answer 3, brainstorm.md</td></tr>
+<tr data-status="proposed"><td>Locking equipment, then ticket, keeps two parallel resolves from both missing the last Critical ticket.</td><td><span class="pill proposed">proposed</span></td><td>plan.md; to be covered by a parallel API test</td></tr>
+<tr data-status="proposed"><td>The migration is additive and can run twice.</td><td><span class="pill proposed">proposed</span></td><td>plan.md, Data / API changes</td></tr>
+<tr data-status="assumption"><td>The board and ticket list are for Lab Technician, Lab Manager and Auditor; a Researcher is refused.</td><td><span class="pill assumption">assumption</span></td><td>brainstorm.md, not corrected</td></tr>
+<tr data-status="assumption"><td>equipmentName and the actor's display name are added to the response; the contract does not list these fields.</td><td><span class="pill assumption">assumption</span></td><td>plan.md, Risks and open questions</td></tr>
+<tr data-status="assumption"><td>An invalid body status is 400, checked after the If-Match presence check; a non-numeric If-Match counts as stale.</td><td><span class="pill assumption">assumption</span></td><td>inference from the contract and the cancel route</td></tr>
+<tr data-status="assumption"><td>The AC wording about T-1, T-2 and E-302 is proven on the tests' own rows in the same starting state; T-3 is used only for refused requests.</td><td><span class="pill assumption">assumption</span></td><td>CLAUDE.md Tests rule, applied in plan.md</td></tr>
+  </table></div>
+  <p class="lead">Statuses: confirmed, tested, proposed, inference, assumption, unknown. Correct any assumption with SUGGESTIONS.</p>
+</section>
+
+<section id="risks">
+  <h2>Risks</h2>
+  <p class="lead">Severity is the plan writer's assessment.</p>
+  <ul class="risks">
+<li><span class="sev">P1</span>New database permissions. Mitigation: nothing for anon or authenticated, no policy, service_role only; THARUN signs off with this approval.</li>
+<li><span class="sev">P2</span>A different lock order in <code>report_fault</code> and <code>advance_ticket</code> could deadlock. Both lock equipment first, then the ticket.</li>
+<li><span class="sev">P2</span>The transition rule lives in SQL and in <code>ticket-rules.ts</code> and could drift. API tests cover the SQL side.</li>
+<li><span class="sev">P2</span>API and browser tests need the migration applied to the online Supabase project first.</li>
+<li><span class="sev">P3</span>The LAB-9 branch must start from an up to date <code>main</code>; the checkout was on the LAB-8 branch when the plan was written.</li>
+<li><span class="sev">P3</span><code>frontend/AGENTS.md</code> requires reading the bundled Next.js guides before writing the route and page.</li>
+  </ul>
+</section>
+
+<section id="next">
+  <h2>What happens next</h2>
+  <p>After approval: branch, task list, implementation, tests, checks, review, audits, then the pull request, which needs your approval again.</p>
+</section>
+
+<footer>Plan decision brief · generated by agent-sdlc from docs/LAB-9/plan.md</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB-9 mockup: Maintenance ticket board</title>
+<style>
+  :root {
+    --background: #f5f7fa;
+    --foreground: #1a2433;
+    --card: #fff;
+    --primary: #1d4ed8;
+    --danger: #b42318;
+    --muted: #4b5563;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    line-height: 1.5;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+
+  /* Mockup controls: not part of the product */
+  .mock { background: #fff7e0; border-bottom: 2px dashed #92600a; padding: 12px 24px; font-size: 0.9rem; }
+  .mock h2 { margin: 0 0 8px; font-size: 1rem; }
+  .mock .states { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mock button { font: inherit; padding: 4px 10px; border: 1px solid #92600a; border-radius: 6px; background: #fff; cursor: pointer; }
+  .mock button[aria-pressed="true"] { background: #92600a; color: #fff; }
+  .mock p { margin: 8px 0 0; }
+
+  /* Product: tokens and styles from the existing app */
+  .app-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; background: #10203a; color: #fff; padding: 16px 24px; }
+  .app-header .right { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+  .app-header a { color: #fff; }
+  .role { padding: 2px 10px; border: 1px solid #fff; border-radius: 999px; font-size: 0.85rem; }
+  .app-main { padding: 24px; }
+  h1 { margin-top: 0; }
+
+  .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .column h2, .resolved h2 { font-size: 1.1rem; margin: 0 0 8px; }
+  .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .resolved { margin-top: 24px; }
+  .resolved .list { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); align-items: start; }
+  .item { border: 1px solid #c3ccd8; border-radius: 8px; padding: 16px; background: var(--card); overflow-wrap: anywhere; }
+  .item h3 { margin: 0 0 4px; font-size: 1rem; }
+  .item p { margin: 4px 0; }
+  .item h4 { margin: 12px 0 4px; font-size: 0.875rem; }
+  .history { margin: 0; padding-left: 20px; font-size: 0.875rem; }
+  .muted { color: var(--muted); font-size: 0.875rem; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; border: 1px solid currentColor; font-size: 0.75rem; font-weight: 600; }
+  .btn { margin-top: 12px; padding: 8px 16px; font: inherit; font-weight: 600; border: 1px solid var(--primary); border-radius: 8px; background: var(--card); color: var(--primary); cursor: pointer; }
+  .btn:disabled { cursor: not-allowed; opacity: 0.55; }
+  .empty { padding: 24px; text-align: center; }
+  .notice { font-weight: 600; }
+  .error { color: var(--danger); font-weight: 600; }
+
+  @media (max-width: 767px) {
+    .app-header, .app-main, .mock { padding: 16px; }
+    .board, .resolved .list { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<section class="mock" aria-label="Mockup controls">
+  <h2>Mockup states (this yellow panel is not part of the product)</h2>
+  <div class="states" id="states">
+    <button type="button" data-state="default">1. Technician board</button>
+    <button type="button" data-state="advanced">2. After Advance on T-1 (AC-045)</button>
+    <button type="button" data-state="loading">3. Loading</button>
+    <button type="button" data-state="empty">4. No tickets</button>
+    <button type="button" data-state="loaderror">5. Load failed</button>
+    <button type="button" data-state="conflict">6. Ticket changed (412 or 409)</button>
+    <button type="button" data-state="fail">7. Advance failed</button>
+    <button type="button" data-state="manager">8. Lab Manager</button>
+    <button type="button" data-state="auditor">9. Auditor</button>
+    <button type="button" data-state="researcher">10. Researcher</button>
+  </div>
+  <p id="mock-note" aria-live="polite"></p>
+  <p><strong>Proposed copy (the plan does not name it):</strong> heading "Maintenance tickets", link "Tickets", and all loading, empty, error, "ticket changed" and "not allowed" messages.</p>
+  <p>Advance is clickable and runs only in this page. T-1, T-2 and T-3 are seed tickets, shown with empty history. T-US009-01 and its history are made-up sample data. Times of new steps use the fixed clock.</p>
+</section>
+
+<header class="app-header">
+  <strong>LabBench</strong>
+  <div class="right">
+    <a href="#" data-noop>My bookings</a>
+    <a href="#" data-noop>Credits</a>
+    <a href="#" data-noop id="tickets-link" aria-current="page">Tickets</a>
+    <span class="sr-only">Signed in as </span><span id="who"></span>
+    <span class="sr-only">Role: </span><span class="role" id="role"></span>
+  </div>
+</header>
+
+<main class="app-main">
+  <h1>Maintenance tickets</h1>
+  <p class="notice" id="notice" role="status" hidden></p>
+  <p class="error" id="alert" role="alert" hidden></p>
+  <p id="loading" role="status" hidden>Loading tickets...</p>
+  <div class="empty" id="empty" role="status" hidden><p>No maintenance tickets</p></div>
+  <div class="empty" id="loaderror" hidden>
+    <p class="error" role="alert">Could not load tickets</p>
+    <button type="button" class="btn" id="retry">Retry</button>
+  </div>
+  <p id="denied" hidden>You are not allowed to view maintenance tickets.</p>
+
+  <div id="content">
+    <div class="board">
+      <section class="column" aria-labelledby="h-Reported"><h2 id="h-Reported">Reported</h2><ul class="list" id="c-Reported"></ul></section>
+      <section class="column" aria-labelledby="h-Triaged"><h2 id="h-Triaged">Triaged</h2><ul class="list" id="c-Triaged"></ul></section>
+      <section class="column" aria-labelledby="h-InRepair"><h2 id="h-InRepair">InRepair</h2><ul class="list" id="c-InRepair"></ul></section>
+    </div>
+    <section class="resolved" aria-labelledby="h-Resolved"><h2 id="h-Resolved">Resolved</h2><ul class="list" id="c-Resolved"></ul></section>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var ORDER = ["Reported", "Triaged", "InRepair", "Resolved"];
+  var ACTOR = "Tessa Wu (U-05)";
+  var NOW = "2026-03-02 08:00 UTC";
+  var $ = function (id) { return document.getElementById(id); };
+  var tickets, role = "Lab Technician";
+
+  // Listed by createdAt then ticketId, as GET /api/tickets orders them.
+  function reset() {
+    tickets = [
+      { id: "T-3", equipment: "Ultracentrifuge (E-301)", severity: "Major", status: "Resolved", description: "Rotor imbalance alarm; rotor replaced", created: "2026-02-20 10:00 UTC", history: [] },
+      { id: "T-1", equipment: "PCR Thermocycler (E-302)", severity: "Critical", status: "InRepair", description: "Heating block does not reach temperature", created: "2026-03-01 09:00 UTC", history: [] },
+      { id: "T-2", equipment: "3D Printer (E-401)", severity: "Minor", status: "Reported", description: "Print bed slightly uneven on the left edge", created: "2026-03-01 14:00 UTC", history: [] },
+      { id: "T-US009-01", equipment: "Sample instrument (E-US009-01)", severity: "Major", status: "Triaged", description: "Sample fault used to show a history entry", created: "2026-03-02 07:00 UTC",
+        history: ["Reported to Triaged by " + ACTOR + " at 2026-03-02 07:30 UTC"] }
+    ];
+  }
+
+  function el(tag, text, cls) {
+    var node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  }
+
+  function card(t) {
+    var li = el("li", "", "item");
+    li.id = "card-" + t.id;
+    li.tabIndex = -1;
+    li.appendChild(el("h3", t.id + ": " + t.equipment));
+    li.appendChild(el("p", t.description));
+    li.appendChild(el("p", "Reported at " + t.created, "muted"));
+    var badges = el("div", "", "badges");
+    badges.appendChild(el("span", "Severity: " + t.severity, "badge"));
+    badges.appendChild(el("span", "Status: " + t.status, "badge"));
+    li.appendChild(badges);
+    li.appendChild(el("h4", "History"));
+    if (t.history.length) {
+      var ol = el("ol", "", "history");
+      t.history.forEach(function (step) { ol.appendChild(el("li", step)); });
+      li.appendChild(ol);
+    } else {
+      li.appendChild(el("p", "No steps recorded yet", "muted"));
+    }
+    if (t.status !== "Resolved") {
+      var button = el("button", "Advance", "btn");
+      button.type = "button";
+      button.disabled = role !== "Lab Technician";
+      button.setAttribute("aria-label", "Advance ticket " + t.id);
+      button.addEventListener("click", function () { advance(t); });
+      li.appendChild(button);
+    }
+    return li;
+  }
+
+  function render() {
+    ORDER.forEach(function (status) {
+      var list = $("c-" + status);
+      list.textContent = "";
+      tickets.filter(function (t) { return t.status === status; })
+        .forEach(function (t) { list.appendChild(card(t)); });
+      if (!list.children.length) list.appendChild(el("li", "No tickets", "muted"));
+    });
+  }
+
+  function advance(t) {
+    var from = t.status;
+    t.status = ORDER[ORDER.indexOf(from) + 1];
+    t.history.push(from + " to " + t.status + " by " + ACTOR + " at " + NOW);
+    $("notice").hidden = true;
+    $("alert").hidden = true;
+    render();
+    $("card-" + t.id).focus();
+  }
+
+  var NOTES = {
+    "default": "Three columns and the Resolved list. Press Advance on any card.",
+    advanced: "T-1 was InRepair, so it moved to the Resolved list without a reload. Its history shows the step and it has no Advance button. E-302 becomes Available; the board does not show equipment status.",
+    loading: "While the list loads.",
+    empty: "No tickets exist.",
+    loaderror: "GET /api/tickets failed. Retry reloads the list.",
+    conflict: "Someone else had already moved T-2 to Triaged. The board says so and reloads the list.",
+    fail: "Advance on T-1 failed for another reason. An alert is shown and the card stays where it was.",
+    manager: "Sees the board; Advance is disabled.",
+    auditor: "Sees the board; Advance is disabled.",
+    researcher: "Opening /tickets directly shows the message and no ticket data. The header has no Tickets link."
+  };
+  var USERS = { "Lab Technician": "Tessa Wu", "Lab Manager": "Marcus Odum", Auditor: "Ivan Petrov", Researcher: "Rina Shah" };
+
+  function show(state) {
+    reset();
+    role = state === "manager" ? "Lab Manager" : state === "auditor" ? "Auditor" : state === "researcher" ? "Researcher" : "Lab Technician";
+    $("who").textContent = USERS[role];
+    $("role").textContent = role;
+    $("tickets-link").hidden = role === "Researcher";
+    $("notice").hidden = true;
+    $("alert").hidden = true;
+    $("loading").hidden = state !== "loading";
+    $("empty").hidden = state !== "empty";
+    $("loaderror").hidden = state !== "loaderror";
+    $("denied").hidden = state !== "researcher";
+    $("content").hidden = ["loading", "empty", "loaderror", "researcher"].indexOf(state) !== -1;
+    render();
+
+    if (state === "advanced") advance(tickets[1]);
+    if (state === "conflict") {
+      tickets[2].status = "Triaged";
+      tickets[2].history.push("Reported to Triaged by " + ACTOR + " at " + NOW);
+      render();
+      $("notice").textContent = "The ticket changed. The list has been reloaded.";
+      $("notice").hidden = false;
+    }
+    if (state === "fail") {
+      $("alert").textContent = "Could not advance ticket T-1. Try again.";
+      $("alert").hidden = false;
+    }
+
+    $("mock-note").textContent = NOTES[state];
+    Array.prototype.forEach.call(document.querySelectorAll("#states button"), function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-state") === state ? "true" : "false");
+    });
+  }
+
+  $("retry").addEventListener("click", function () { show("default"); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-noop]"), function (a) {
+    a.addEventListener("click", function (e) { e.preventDefault(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("#states button"), function (b) {
+    b.addEventListener("click", function () { show(b.getAttribute("data-state")); });
+  });
+
+  show("default");
+})();
+</script>
+</body>
+</html>

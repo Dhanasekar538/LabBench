@@ -1,0 +1,32 @@
+{
+ "TICKET_KEY": "LAB-9",
+ "TICKET_URL": "https://bitcot-team-fxa09g1l.atlassian.net/browse/LAB-9",
+ "CLOUD_ID": "69ff8680-5937-4551-951b-d75133d6616d",
+ "STORY_ID": "US-009",
+ "STORY_TITLE": "Work a maintenance ticket through its lifecycle",
+ "STORY_PERSONA": "As a technician I want to move a ticket from Reported to Resolved so that equipment returns to service in a controlled way.",
+ "STORY_PRIORITY": "High",
+ "ISSUE_TYPE": "Story",
+ "TICKET_STATUS": "To Do",
+ "LABELS": ["maintenance", "statemachine", "ui"],
+ "ASSIGNEE_ACCOUNT_ID": null,
+ "LINKED_REQUIREMENTS": ["FR-009", "FR-014", "NFR-008"],
+ "ACCEPTANCE_CRITERIA": [
+  {"id": "AC-042", "text": "[Unit] Given ticket T-2 is Reported, when a technician moves it to Triaged, then InRepair, then Resolved, and separately tries Reported to Resolved on a new ticket, then each valid step records actor and timestamp; the skip returns 409 INVALID_TRANSITION.", "requirement": "FR-009"},
+  {"id": "AC-043", "text": "[API] Given E-302 is Out of Service and its only open Critical ticket T-1 is InRepair, when T-1 is resolved, then E-302 becomes Available; if a second open Critical ticket exists, E-302 stays Out of Service.", "requirement": "FR-009"},
+  {"id": "AC-044", "text": "[API] Given T-3 is Resolved, when a researcher tries to change any ticket, and a technician tries to change T-3, then the researcher gets 403 FORBIDDEN_ROLE and the technician gets 409 TICKET_CLOSED; a stale If-Match returns 412.", "requirement": "FR-009"},
+  {"id": "AC-045", "text": "[E2E] Given a technician opens /tickets, when the board loads and they press 'Advance' on T-1, then three columns Reported, Triaged and InRepair plus a Resolved list are shown; the card moves one column without reload and its history shows the new step.", "requirement": "FR-009"}
+ ],
+ "TEST_CASES": [
+  {"id": "TC-042", "text": "Forward-only lifecycle: ticket T-2 is Reported; a technician moves it to Triaged, then InRepair, then Resolved, and separately tries Reported to Resolved on a new ticket; each valid step records actor and timestamp; the skip returns 409 INVALID_TRANSITION."},
+  {"id": "TC-043", "text": "Equipment restored: E-302 is Out of Service and its only open Critical ticket T-1 is InRepair; T-1 is resolved; E-302 becomes Available; if a second open Critical ticket exists, E-302 stays Out of Service."},
+  {"id": "TC-044", "text": "Ticket permissions and immutability: T-3 is Resolved; a researcher tries to change any ticket, and a technician tries to change T-3; the researcher gets 403 FORBIDDEN_ROLE and the technician gets 409 TICKET_CLOSED; a stale If-Match returns 412."},
+  {"id": "TC-045", "text": "Ticket board UI: a technician opens /tickets; the board loads and they press 'Advance' on T-1; three columns Reported, Triaged and InRepair plus a Resolved list are shown; the card moves one column without reload and its history shows the new step."}
+ ],
+ "CODE_ARTIFACTS": [],
+ "REMOTE_LINKS": [],
+ "API_SPECS": [],
+ "CROSS_PROJECT_LINKS": [],
+ "DEPENDENCIES": ["US-008"],
+ "CURRENT_USER_ACCOUNT_ID": "712020:cb9b8025-9000-4856-a689-64291a3ae97a"
+}

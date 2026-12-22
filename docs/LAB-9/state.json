@@ -1,0 +1,262 @@
+{
+  "schema": 1,
+  "key": "LAB-9",
+  "mode": "jira",
+  "branch": "feature/LAB-9-work-a-maintenance-ticket-through",
+  "base_branch": "main",
+  "harness_version": "2.6.2",
+  "created": "2026-12-22T05:52:13Z",
+  "updated": "2026-12-22T06:35:45Z",
+  "context": {
+    "TICKET_KEY": "LAB-9",
+    "TICKET_URL": "https://bitcot-team-fxa09g1l.atlassian.net/browse/LAB-9",
+    "CLOUD_ID": "69ff8680-5937-4551-951b-d75133d6616d",
+    "STORY_ID": "US-009",
+    "STORY_TITLE": "Work a maintenance ticket through its lifecycle",
+    "STORY_PERSONA": "As a technician I want to move a ticket from Reported to Resolved so that equipment returns to service in a controlled way.",
+    "STORY_PRIORITY": "High",
+    "ISSUE_TYPE": "Story",
+    "TICKET_STATUS": "To Do",
+    "LABELS": [
+      "maintenance",
+      "statemachine",
+      "ui"
+    ],
+    "ASSIGNEE_ACCOUNT_ID": null,
+    "LINKED_REQUIREMENTS": [
+      "FR-009",
+      "FR-014",
+      "NFR-008"
+    ],
+    "ACCEPTANCE_CRITERIA": [
+      {
+        "id": "AC-042",
+        "text": "[Unit] Given ticket T-2 is Reported, when a technician moves it to Triaged, then InRepair, then Resolved, and separately tries Reported to Resolved on a new ticket, then each valid step records actor and timestamp; the skip returns 409 INVALID_TRANSITION.",
+        "requirement": "FR-009"
+      },
+      {
+        "id": "AC-043",
+        "text": "[API] Given E-302 is Out of Service and its only open Critical ticket T-1 is InRepair, when T-1 is resolved, then E-302 becomes Available; if a second open Critical ticket exists, E-302 stays Out of Service.",
+        "requirement": "FR-009"
+      },
+      {
+        "id": "AC-044",
+        "text": "[API] Given T-3 is Resolved, when a researcher tries to change any ticket, and a technician tries to change T-3, then the researcher gets 403 FORBIDDEN_ROLE and the technician gets 409 TICKET_CLOSED; a stale If-Match returns 412.",
+        "requirement": "FR-009"
+      },
+      {
+        "id": "AC-045",
+        "text": "[E2E] Given a technician opens /tickets, when the board loads and they press 'Advance' on T-1, then three columns Reported, Triaged and InRepair plus a Resolved list are shown; the card moves one column without reload and its history shows the new step.",
+        "requirement": "FR-009"
+      }
+    ],
+    "TEST_CASES": [
+      {
+        "id": "TC-042",
+        "text": "Forward-only lifecycle: ticket T-2 is Reported; a technician moves it to Triaged, then InRepair, then Resolved, and separately tries Reported to Resolved on a new ticket; each valid step records actor and timestamp; the skip returns 409 INVALID_TRANSITION."
+      },
+      {
+        "id": "TC-043",
+        "text": "Equipment restored: E-302 is Out of Service and its only open Critical ticket T-1 is InRepair; T-1 is resolved; E-302 becomes Available; if a second open Critical ticket exists, E-302 stays Out of Service."
+      },
+      {
+        "id": "TC-044",
+        "text": "Ticket permissions and immutability: T-3 is Resolved; a researcher tries to change any ticket, and a technician tries to change T-3; the researcher gets 403 FORBIDDEN_ROLE and the technician gets 409 TICKET_CLOSED; a stale If-Match returns 412."
+      },
+      {
+        "id": "TC-045",
+        "text": "Ticket board UI: a technician opens /tickets; the board loads and they press 'Advance' on T-1; three columns Reported, Triaged and InRepair plus a Resolved list are shown; the card moves one column without reload and its history shows the new step."
+      }
+    ],
+    "CODE_ARTIFACTS": [],
+    "REMOTE_LINKS": [],
+    "API_SPECS": [],
+    "CROSS_PROJECT_LINKS": [],
+    "DEPENDENCIES": [
+      "US-008"
+    ],
+    "CURRENT_USER_ACCOUNT_ID": "712020:cb9b8025-9000-4856-a689-64291a3ae97a"
+  },
+  "facts": {
+    "scope": "architectural",
+    "has_ui": true,
+    "has_schema": true,
+    "has_phi": false,
+    "has_figma": false,
+    "tiers_not_applicable": []
+  },
+  "stages": {
+    "context": {
+      "status": "done",
+      "at": "2026-12-22T05:52:25Z",
+      "next_agent": "plan-writer:brainstorming"
+    },
+    "brainstorm": {
+      "status": "done",
+      "at": "2026-12-22T05:56:17Z",
+      "next_agent": "plan-writer:planning"
+    },
+    "plan": {
+      "status": "done",
+      "at": "2026-12-22T05:57:45Z",
+      "next_agent": "plan-writer:building-mockups"
+    },
+    "mockup": {
+      "status": "done",
+      "at": "2026-12-22T05:58:43Z",
+      "next_agent": "plan-writer:decision-brief"
+    },
+    "decision": {
+      "status": "done",
+      "at": "2026-12-22T06:02:36Z",
+      "next_agent": "main:branch"
+    },
+    "branch": {
+      "status": "done",
+      "at": "2026-12-22T06:02:42Z",
+      "next_agent": "plan-writer:task-breakdown"
+    },
+    "tasks": {
+      "status": "done",
+      "at": "2026-12-22T06:03:28Z",
+      "next_agent": "code-implementer:implementing-tasks"
+    },
+    "implement": {
+      "status": "done",
+      "at": "2026-12-22T06:09:52Z",
+      "next_agent": "main:migrate"
+    },
+    "migrate": {
+      "status": "done",
+      "at": "2026-12-22T06:10:25Z",
+      "next_agent": "test-writer:writing-tests"
+    },
+    "tests": {
+      "status": "done",
+      "at": "2026-12-22T06:27:11Z",
+      "next_agent": "main:running-checks"
+    },
+    "checks": {
+      "status": "done",
+      "at": "2026-12-22T06:28:12Z",
+      "next_agent": "code-reviewer:code-review"
+    },
+    "review": {
+      "status": "done",
+      "at": "2026-12-22T06:29:12Z",
+      "next_agent": "code-reviewer:auditing"
+    },
+    "audits": {
+      "status": "done",
+      "at": "2026-12-22T06:31:33Z",
+      "next_agent": "main:pr-gate"
+    },
+    "pr_gate": {
+      "status": "done",
+      "at": "2026-12-22T06:35:32Z",
+      "next_agent": "main:shipping-pr"
+    },
+    "ship": {
+      "status": "running",
+      "at": "2026-12-22T06:35:45Z"
+    }
+  },
+  "next_agent": {
+    "agent": "main:shipping-pr",
+    "after": "pr_gate",
+    "at": "2026-12-22T06:35:33Z"
+  },
+  "flags": {
+    "CHECKS_PASSED": {
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-22T06:35:38Z"
+    },
+    "BUILD_PASSED": {
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-22T06:35:38Z"
+    },
+    "CODE_REVIEW_PASSED": {
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-22T06:35:38Z"
+    },
+    "UNIT_TESTS_PASSED": {
+      "status": "pass",
+      "reason": "215/215 passed",
+      "at": "2026-12-22T06:35:38Z"
+    },
+    "API_TESTS_PASSED": {
+      "status": "pass",
+      "reason": "145/145 passed",
+      "at": "2026-12-22T06:35:38Z"
+    },
+    "E2E_PASSED": {
+      "status": "pass",
+      "reason": "46/46 passed",
+      "at": "2026-12-22T06:35:38Z"
+    },
+    "TRACEABILITY_PASSED": {
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-22T06:35:38Z"
+    },
+    "AUDITS_PASSED": {
+      "status": "pass",
+      "reason": "",
+      "at": "2026-12-22T06:35:38Z"
+    },
+    "FIGMA_CHECK_PASSED": {
+      "status": "na",
+      "reason": "no Figma link",
+      "at": "2026-12-22T06:35:38Z"
+    },
+    "PR_REVIEW_PASSED": {
+      "status": "pending",
+      "reason": "the opened PR has not been reviewed yet",
+      "at": "2026-12-22T06:35:38Z"
+    },
+    "DOCS_PUBLISHED": {
+      "status": "pending",
+      "reason": "docs not published",
+      "at": "2026-12-22T06:35:38Z"
+    }
+  },
+  "waivers": [],
+  "signoffs": [],
+  "approvals": {
+    "plan-approval": {
+      "source": "user-prompt",
+      "note": "APPROVED LAB-9. has_phi false confirmed (synthetic data only). I(THARUN) sign off on the permissions.",
+      "at": "2026-12-22T06:02:33+00:00",
+      "input_keys": [
+        "cwd",
+        "hook_event_name",
+        "permission_mode",
+        "prompt",
+        "prompt_id",
+        "scratchpad_dir",
+        "session_id",
+        "transcript_path"
+      ]
+    },
+    "pr-gate": {
+      "source": "user-prompt",
+      "note": "APPROVED",
+      "at": "2026-12-22T06:35:29+00:00",
+      "input_keys": [
+        "cwd",
+        "hook_event_name",
+        "permission_mode",
+        "prompt",
+        "prompt_id",
+        "scratchpad_dir",
+        "session_id",
+        "transcript_path"
+      ]
+    }
+  },
+  "deviations": [],
+  "decisions": []
+}

@@ -18,6 +18,37 @@ export interface MaintenanceTicket {
   updatedAt: string;
 }
 
+/** One status change of a ticket. */
+export interface TicketStep {
+  from: TicketStatus;
+  to: TicketStatus;
+  actorId: string;
+  /** ISO 8601 UTC */
+  at: string;
+}
+
+export interface TicketHistoryEntry extends TicketStep {
+  actorName: string;
+}
+
+/** A ticket as GET /tickets lists it. */
+export interface BoardTicket extends Omit<MaintenanceTicket, "reportedBy"> {
+  /** Sent to Lab Manager and Auditor only. */
+  reportedBy?: string;
+  equipmentName: string;
+  history: TicketHistoryEntry[];
+}
+
+export interface TicketListResult {
+  tickets: BoardTicket[];
+}
+
+/** Response of PATCH /tickets/{ticketId}/status. */
+export interface TicketAdvanceResult {
+  ticket: Omit<MaintenanceTicket, "reportedBy">;
+  equipmentStatus: EquipmentStatus;
+}
+
 /** Body of POST /equipment/{equipmentId}/faults. */
 export interface FaultReportRequest {
   severity: FaultSeverity;
