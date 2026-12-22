@@ -1,0 +1,145 @@
+{
+  "audits": {
+    "security": {
+      "verdict": "CLEAR",
+      "findings": [
+        {
+          "id": "60c74700",
+          "severity": "P3",
+          "file": "frontend/src/app/api/tickets/[ticketId]/status/route.ts",
+          "line": 73,
+          "claim": "The ticket id from the URL is passed to the RPC without a format check. An id containing an encoded NUL (%00) cannot be stored in a Postgres text parameter, so the call should fail and a technician should get a generic 500 INTERNAL_ERROR instead of 404 NOT_FOUND. The value is a bound RPC parameter, so there is no injection, and nothing is saved or leaked. Found by reading the code, not reproduced.",
+          "evidence": "const { ticketId } = await context.params;",
+          "fix": "Return 404 NOT_FOUND when ticketId contains a NUL character (or does not match the ticket id format) before calling advanceTicket, and add a test for it.",
+          "_from": "audit-security"
+        }
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 1,
+      "code_hash": "d23fd5801b9a70786a958d61b30617d23af9db70007878705957ac1901d6a492",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    },
+    "a11y": {
+      "verdict": "CLEAR",
+      "findings": [
+        {
+          "id": "17508dbd",
+          "severity": "P2",
+          "file": "frontend/src/components/tickets/index.tsx",
+          "line": 171,
+          "claim": "WCAG 2.4.3: keyboard focus is lost after a 412/409. The reload puts the ticket in a different status list, so its card and the focused Advance button unmount. Only the success branch sets focusRef, so focus falls back to the document body and a keyboard user has to start from the top of the page.",
+          "evidence": "setOutcome(reloaded);",
+          "fix": "Before setOutcome(reloaded), set focusRef.current = ticket.ticketId when reloaded.kind is \"ok\", so the existing focus effect moves focus to the card in its new list. Alternatively, focus the notice with tabIndex={-1}, as bookings/index.tsx does. Assert focus in the 412 e2e test.",
+          "_from": "audit-a11y"
+        },
+        {
+          "id": "dd714632",
+          "severity": "P2",
+          "file": "frontend/src/components/tickets/index.tsx",
+          "line": 140,
+          "claim": "WCAG 2.4.3: pressing Retry unmounts the focused Retry button, because outcome null renders only the loading text. Nothing restores focus after the reload, whether it succeeds or fails again, so keyboard users lose their place.",
+          "evidence": "setOutcome(null);",
+          "fix": "After a retry finishes, move focus to a stable target: a tabIndex={-1} board container or heading on success, and the Retry button on another failure. Alternatively, keep the Retry button mounted while reloading.",
+          "_from": "audit-a11y"
+        },
+        {
+          "id": "b6acca74",
+          "severity": "P2",
+          "file": "frontend/src/components/hoc/header.tsx",
+          "line": 59,
+          "claim": "WCAG 1.4.10: a third link is added to the inner header row (line 40), which is display:flex with gap 16 and no flexWrap. At 320px, 288px is available inside the padding. Three links, the name, the role pill and four 16px gaps need an estimated 350px even with text wrapped, so the page is expected to scroll horizontally. The row was already tight, and this link adds about 65px. The approved mockup wraps this row (.app-header .right has flex-wrap: wrap). The width is estimated from code, not measured in a browser.",
+          "evidence": "href={AUTHENTICATED_PATH.TICKETS}",
+          "fix": "Add flexWrap: \"wrap\" to the inner div at header.tsx line 40, matching the mockup, and check at 320px as a Lab Technician.",
+          "_from": "audit-a11y"
+        },
+        {
+          "id": "8c918469",
+          "severity": "P3",
+          "file": "frontend/src/components/hoc/header.tsx",
+          "line": 59,
+          "claim": "4.1.2 (aria-current): the Tickets link does not expose that it is the current page when the user is on /tickets. The approved mockup has aria-current=\"page\" on this link. The existing header links have the same gap.",
+          "evidence": "href={AUTHENTICATED_PATH.TICKETS}",
+          "fix": "Render the header links through a small client component that uses usePathname() and sets aria-current=\"page\" on the matching link.",
+          "_from": "audit-a11y"
+        },
+        {
+          "id": "a6eb942e",
+          "severity": "P3",
+          "file": "frontend/src/components/tickets/index.tsx",
+          "line": 75,
+          "claim": "4.1.2 best practice: after a successful Advance, focus moves to this list item, which has no accessible name because the listitem role does not take its name from content. Some screen readers may announce little, and the new status is not stated in a status message.",
+          "evidence": "<li id={cardId(ticket.ticketId)} tabIndex={-1} style={styles.item}>",
+          "fix": "Focus the card's h3 instead of the li (move tabIndex={-1} and the id to it), and optionally add a role=\"status\" message such as \"Ticket T-1 moved to Resolved\". The mockup has no copy for that message, so its wording needs agreement. Update the toBeFocused assertion in LAB-9.spec.ts to match.",
+          "_from": "audit-a11y"
+        }
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 3,
+      "p3": 2,
+      "code_hash": "d23fd5801b9a70786a958d61b30617d23af9db70007878705957ac1901d6a492",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    },
+    "design": {
+      "verdict": "CLEAR",
+      "findings": [
+        {
+          "id": "b6acca74",
+          "severity": "P2",
+          "file": "frontend/src/components/hoc/header.tsx",
+          "line": 59,
+          "claim": "The new Tickets link is added to a header row that cannot wrap, unlike the approved mockup. The mockup sets flex-wrap: wrap on .app-header .right; the container at header.tsx:40 is only { display: \"flex\", gap: 16, alignItems: \"center\" }. From the 1280 px screenshot, the technician row needs about 429 px (items about 92 + 50 + 48 + 66 + 109, plus four 16 px gaps), but a 375 px screen has 343 px inside the padding. Items will shrink and break their text, and may overflow. The row was already slightly too wide without the link (about 365 px); the link makes it clearly worse. Calculated from code and the screenshot, not rendered at 375 px.",
+          "evidence": "href={AUTHENTICATED_PATH.TICKETS}",
+          "fix": "Add flexWrap: \"wrap\" to the style of the right-hand container at header.tsx:40, as in the mockup, then check the header at 375 px as Lab Technician and Lab Manager.",
+          "_from": "audit-design"
+        },
+        {
+          "id": "e0fac38f",
+          "severity": "P2",
+          "file": "frontend/src/components/tickets/index.tsx",
+          "line": 16,
+          "claim": "The card border uses a raw hex colour. globals.css has no border token, and the same #c3ccd8 is already hard-coded in six other component files (booking, bookings, credits, equipment, report-fault-dialog, login), so this is the seventh copy. This is a candidate for a token, not a breach of an existing one; the mockup uses the same raw value.",
+          "evidence": "border: \"1px solid #c3ccd8\",",
+          "fix": "Add --border: #c3ccd8 to :root in frontend/src/app/globals.css and use \"1px solid var(--border)\" here. The other six files can move over in a separate clean-up.",
+          "_from": "audit-design"
+        },
+        {
+          "id": "652c7dd5",
+          "severity": "P3",
+          "file": "frontend/src/components/tickets/index.tsx",
+          "line": 146,
+          "claim": "There is no visible pending state while an Advance request runs. The busy flag is a ref, so nothing re-renders: every Advance button still looks enabled, and a click on another card is silently ignored. The My bookings and fault dialogs disable their buttons while busy. The mockup does not show a pending state, so this is a consistency gap, not a mockup mismatch.",
+          "evidence": "if (!next || busyRef.current) return;",
+          "fix": "Keep the in-flight state in useState and show the Advance buttons as pending with the existing disabled style until the request ends. Keep the current focus move to the advanced card.",
+          "_from": "audit-design"
+        }
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 2,
+      "p3": 1,
+      "code_hash": "d23fd5801b9a70786a958d61b30617d23af9db70007878705957ac1901d6a492",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    },
+    "hipaa": {
+      "verdict": "CLEAR",
+      "findings": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "code_hash": "d23fd5801b9a70786a958d61b30617d23af9db70007878705957ac1901d6a492",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    }
+  }
+}

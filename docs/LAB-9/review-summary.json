@@ -1,0 +1,73 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    {
+      "id": "66a42b18",
+      "severity": "P2",
+      "file": "frontend/src/components/tickets/index.tsx",
+      "line": 146,
+      "claim": "While one Advance request is in flight, clicking Advance on any other ticket is silently dropped. The busy flag is a single board-wide ref, so it causes no re-render: the other buttons stay enabled and nothing tells the user the click was ignored.",
+      "evidence": "if (!next || busyRef.current) return;",
+      "fix": "Track the busy state in useState (as components/bookings/index.tsx does with `busy`) and disable the Advance buttons while a request is pending. Alternatively, keep a per-ticket set of pending ids so different tickets can be advanced independently.",
+      "_from": "review-quality"
+    },
+    {
+      "id": "91c0924c",
+      "severity": "P2",
+      "file": "frontend/src/components/tickets/index.tsx",
+      "line": 52,
+      "claim": "Copy-pasted helper. utcStamp is now identical in components/bookings/index.tsx:67 and components/tickets/index.tsx:52, and a function of the same name is in components/credits/index.tsx:51. The same change also adds another copy of internalError (app/api/tickets/[ticketId]/status/route.ts:19, already in the faults, bookings and cancel routes) and of toIso (utils/ticket-service.ts:75, already in the booking, cancel and fault services). frontend-structure.md: 'If the same UI pattern or code appears in 2 or more modules' extract it, with shared functions in /src/utils.",
+      "evidence": "function utcStamp(iso: string): string {",
+      "fix": "Move utcStamp and toIso to a shared file in frontend/src/utils and internalError to utils/api-envelope.ts, then import them in the new ticket files. Existing callers can move over in the same change or a follow-up.",
+      "_from": "review-quality"
+    },
+    {
+      "id": "2e8c5273",
+      "severity": "P3",
+      "file": "frontend/src/app/(private)/tickets/page.tsx",
+      "line": 5,
+      "claim": "The list of roles that may view the board is written out three times: here, as TICKET_BOARD_ROLES in components/hoc/header.tsx:5, and inline in app/api/tickets/route.ts:9. The comment above this one says it must match the API, but nothing enforces that, so the link, page and API can drift apart.",
+      "evidence": "const BOARD_ROLES = [\"Lab Technician\", \"Lab Manager\", \"Auditor\"];",
+      "fix": "Export one TICKET_BOARD_ROLES constant, for example from utils/ticket-rules.ts, and use it in the page, the header and requireRole.",
+      "_from": "review-quality"
+    },
+    {
+      "id": "d34ed2a2",
+      "severity": "P3",
+      "file": "frontend/src/types/ticket-type.ts",
+      "line": 48,
+      "claim": "TicketAdvanceResult understates the PATCH response. The RPC and advanceTicket return equipmentName and history, but the type omits both. The board therefore bypasses the type with its own cast to { ticket: BoardTicket }, and the compiler would not notice if history were dropped from the response.",
+      "evidence": "ticket: Omit<MaintenanceTicket, \"reportedBy\">;",
+      "fix": "Declare ticket as Omit<BoardTicket, \"reportedBy\"> and use TicketAdvanceResult for the response type in the board's advance().",
+      "_from": "review-quality"
+    },
+    {
+      "id": "b66a676f",
+      "severity": "P3",
+      "file": "frontend/src/app/api/tickets/[ticketId]/status/route.ts",
+      "line": 22,
+      "claim": "The logged code is always undefined for unexpected database errors. advanceTicket rethrows them as `throw new Error(error.message)` (utils/ticket-service.ts:167), which drops the Postgres code this line tries to log. The existing faults route and service follow the same pattern.",
+      "evidence": "console.error({ requestId, code: detail?.code, message: detail?.message });",
+      "fix": "In ticket-service.ts keep the code when rethrowing, for example `throw Object.assign(new Error(error.message), { code: error.code })`.",
+      "_from": "review-quality"
+    },
+    {
+      "id": "8c918469",
+      "severity": "P3",
+      "file": "frontend/src/components/hoc/header.tsx",
+      "line": 58,
+      "claim": "AC-045 screen: the approved mockup marks the Tickets header link as the current page with aria-current=\"page\", but the implemented link never sets it. The difference is not declared in plan.md or in the implementation-report.md rulings.",
+      "evidence": "href={AUTHENTICATED_PATH.TICKETS}",
+      "fix": "Set aria-current=\"page\" on the Tickets link when the current path is /tickets. The header is a server component, so this needs a small client link using usePathname. Alternatively, record the omission as a declared deviation, since the existing My bookings and Credits links do not set it either.",
+      "_from": "review-spec"
+    }
+  ],
+  "blocking_open": 0,
+  "p0": 0,
+  "p1": 0,
+  "p2": 2,
+  "p3": 4,
+  "code_hash": "d23fd5801b9a70786a958d61b30617d23af9db70007878705957ac1901d6a492",
+  "dropped_without_evidence": 0,
+  "dropped_findings": []
+}

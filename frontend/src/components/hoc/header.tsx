@@ -2,6 +2,8 @@ import Link from "next/link";
 import { createServerClient } from "@/utils/supabase/server";
 import { AUTHENTICATED_PATH } from "@/utils/routes";
 
+const TICKET_BOARD_ROLES = ["Lab Technician", "Lab Manager", "Auditor"];
+
 export default async function Header() {
   const supabase = await createServerClient();
   const {
@@ -50,6 +52,14 @@ export default async function Header() {
             style={{ color: "#fff", textDecoration: "underline" }}
           >
             Credits
+          </Link>
+        ) : null}
+        {TICKET_BOARD_ROLES.includes(role) ? (
+          <Link
+            href={AUTHENTICATED_PATH.TICKETS}
+            style={{ color: "#fff", textDecoration: "underline" }}
+          >
+            Tickets
           </Link>
         ) : null}
         <span className="sr-only">Signed in as </span>

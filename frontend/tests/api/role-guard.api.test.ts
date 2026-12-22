@@ -58,7 +58,8 @@ const ROUTES = [
     name: "PATCH /api/tickets/{id}/status",
     method: "PATCH",
     path: "/api/tickets/T-1/status",
-    allowed: ["Lab Technician", "Lab Manager"],
+    // LAB-9: only a Lab Technician moves tickets. No If-Match is sent, so nothing can change.
+    allowed: ["Lab Technician"],
   },
 ] as const;
 const ROLES = Object.keys(USERS) as Role[];
@@ -103,21 +104,21 @@ describe("role matrix (BR-013)", () => {
         ? "[TC-003][AC-003]"
         : isTechPostBookings
           ? "[TC-004][AC-004]"
-          : "[TC-003][AC-003]";
+          : route.path.startsWith("/api/tickets")
+            ? "[TC-044][AC-044]"
+            : "[TC-003][AC-003]";
       // LAB-8: the faults route is implemented, so an empty body is a 400 there too.
-      const implemented = route.path === "/api/bookings" || route.path.endsWith("/faults");
-      const expectation = allowed
-        ? implemented
-          ? "400 VALIDATION_ERROR"
-          : "501 NOT_IMPLEMENTED"
-        : "403 FORBIDDEN_ROLE";
-      it(`${tag} ${role} ${route.name} -> ${expectation}, X-Request-Id matches meta.requestId, no row written`, async () => {
+      // LAB-9: the ticket status route checks for If-Match before it reads the body.
+      const [status, code] = !allowed
+        ? ([403, "FORBIDDEN_ROLE"] as const)
+        : route.path.startsWith("/api/tickets")
+          ? ([428, "PRECONDITION_REQUIRED"] as const)
+          : ([400, "VALIDATION_ERROR"] as const);
+      it(`${tag} ${role} ${route.name} -> ${status} ${code}, X-Request-Id matches meta.requestId, no row written`, async () => {
         const s = sessions[role];
         const before = await s.count();
         const { res, body } = await call(route, s.cookie);
-        if (allowed && implemented) expectEnvelope(res, body, 400, "VALIDATION_ERROR");
-        else if (allowed) expectEnvelope(res, body, 501, "NOT_IMPLEMENTED");
-        else expectEnvelope(res, body, 403, "FORBIDDEN_ROLE");
+        expectEnvelope(res, body, status, code);
         const after = await s.count();
         expect(after).toBe(before);
       });
