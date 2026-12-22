@@ -18,8 +18,8 @@ function toIso(value: string): string {
 
 /**
  * Report a fault through the report_fault RPC, which saves the ticket, writes the
- * activity_log rows and, for Critical, takes the equipment out of service in one
- * transaction. The caller passes the injectable-clock time; this function never reads
+ * activity_log rows and, for Critical, takes the equipment out of service and flags and
+ * refunds its future bookings in one transaction. The caller passes the injectable-clock time; this function never reads
  * the wall clock.
  */
 export async function reportFault(
@@ -47,7 +47,11 @@ export async function reportFault(
     throw new Error(error.message);
   }
 
-  const result = data as { ticket: MaintenanceTicket; equipmentStatus: EquipmentStatus };
+  const result = data as {
+    ticket: MaintenanceTicket;
+    equipmentStatus: EquipmentStatus;
+    affectedBookings?: string[];
+  };
   const row = result.ticket;
   const ticket: MaintenanceTicket = {
     ticketId: row.ticketId,
@@ -63,8 +67,6 @@ export async function reportFault(
   return {
     ticket,
     equipmentStatus: result.equipmentStatus,
-    // Flagging and refunding future bookings arrives with US-010. The fault policy text on
-    // the form already promises it, so that sentence is not true until US-010 ships.
-    affectedBookings: [],
+    affectedBookings: result.affectedBookings ?? [],
   };
 }

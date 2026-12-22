@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import type { BookingRequest } from "@/types/booking-type";
+import type { BookingRequest, BookingStatus } from "@/types/booking-type";
 
 const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?Z$/;
 const MAX_KEY_LENGTH = 255;
@@ -24,6 +24,11 @@ export const bookingBodySchema = z.object({
 // Compile-time check that the schema output matches the shared request type.
 const _typeCheck: BookingRequest = {} as z.infer<typeof bookingBodySchema>;
 void _typeCheck;
+
+/** Maps the database booking status to the API value; only NeedsReschedule differs. */
+export function toBookingStatus(dbStatus: string): BookingStatus {
+  return dbStatus === "NeedsReschedule" ? "Needs Reschedule" : (dbStatus as BookingStatus);
+}
 
 export type ParseResult<T> = { ok: true; data: T } | { ok: false; fields: string[] };
 

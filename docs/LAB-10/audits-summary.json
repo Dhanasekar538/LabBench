@@ -1,0 +1,63 @@
+{
+  "audits": {
+    "security": {
+      "verdict": "CLEAR",
+      "findings": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "code_hash": "aa4ecc0a9c67b4bfc0a5942a31c341f09388757c557d1030340136273ccabe92",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    },
+    "a11y": {
+      "verdict": "CLEAR",
+      "findings": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "code_hash": "aa4ecc0a9c67b4bfc0a5942a31c341f09388757c557d1030340136273ccabe92",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    },
+    "design": {
+      "verdict": "CLEAR",
+      "findings": [
+        {
+          "id": "c663118a",
+          "severity": "P3",
+          "file": "frontend/src/components/bookings/index.tsx",
+          "line": 325,
+          "claim": "Below 768px the approved mockup right-aligns cell text (`table.resp td{...text-align:right}`, mockup.html:43), but RESP_CSS in the component (index.tsx:69) has no text-align. The rule gap predates this story, but the new, longer status text is likely to wrap inside its badge at 375px, where its lines would be left-aligned instead of right-aligned as in the mockup. Cosmetic only; read from the CSS, not seen rendered.",
+          "evidence": "? \"Needs reschedule - equipment out of service\"",
+          "fix": "In RESP_CSS add `text-align: right;` to the `table.resp td` rule and `text-align: left;` to `table.resp td::before`, as in mockup.html:43-44.",
+          "_from": "audit-design"
+        }
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 1,
+      "code_hash": "aa4ecc0a9c67b4bfc0a5942a31c341f09388757c557d1030340136273ccabe92",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    },
+    "hipaa": {
+      "verdict": "CLEAR",
+      "findings": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "code_hash": "aa4ecc0a9c67b4bfc0a5942a31c341f09388757c557d1030340136273ccabe92",
+      "dropped_without_evidence": 0,
+      "dropped_findings": [],
+      "escalation_triggers": []
+    }
+  }
+}

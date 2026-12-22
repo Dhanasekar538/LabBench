@@ -1,5 +1,5 @@
-import type { Booking, BookingRequest, BookingStatus } from "../types/booking-type";
-import { hashBookingRequest } from "./booking-query";
+import type { Booking, BookingRequest } from "../types/booking-type";
+import { hashBookingRequest, toBookingStatus } from "./booking-query";
 import { priceSlots, refundFor } from "./quote-pricing";
 import { createServiceClient } from "./supabase/service";
 
@@ -76,7 +76,7 @@ function toBooking(row: RpcBooking): Booking {
     groupId: row.groupId,
     start: toIso(row.start),
     end: toIso(row.end),
-    status: row.status as BookingStatus,
+    status: toBookingStatus(row.status),
     credits: Number(row.credits),
   };
 }
@@ -198,7 +198,7 @@ export async function listMyBookings(userId: string, now: Date): Promise<Booking
       groupId: row.group_id,
       start: toIso(row.start_at),
       end: toIso(row.end_at),
-      status: row.status as BookingStatus,
+      status: toBookingStatus(row.status),
       credits,
       version: Number(row.version),
       cancellable,
